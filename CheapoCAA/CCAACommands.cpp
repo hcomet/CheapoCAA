@@ -1,0 +1,508 @@
+// ******************************************************************
+// CheapoCAA Command processor
+// Cheap and easy Camera Angle Adjuster
+// Details at https://github.com/hcomet/CheapoCAA
+// (c) Copyright Stephen Hillier 2025. All Rights Reserved.
+// ******************************************************************
+#include <Arduino.h>
+#include "FS.h"
+#include <LittleFS.h>
+#include <map>
+#include "CCAADefines.h"
+#include "CCAAEasyLogger.h"
+#include "CCAARotator.h"
+#include "CCAAVars.h"
+#include "CCAASetup.h"
+#include "CDCWebSrvr.h"
+#include "CCAACommands.h"
+
+// ******************************************************************
+// CheapoCAA Command map
+// ******************************************************************
+std::map<std::string, CCAACommand> CCAACommands = {
+  {"TMFL", {CCAA_CMD_TMFL, 0, CCAA_UNITS_NONE}},   // 0 - Filelist
+  {"FW", {CCAA_CMD_FW, 1, CCAA_UNITS_NONE}},   // 1 - firmware version
+  {"HP", {CCAA_CMD_HP, 0, CCAA_UNITS_NONE}},   // 2 - Heap size
+  {"LFS", {CCAA_CMD_LFS, 0, CCAA_UNITS_NONE}},   // 3 - LittleFS remaining space
+  {"UPT", {CCAA_CMD_UPT, 0, CCAA_UNITS_NONE}},   // 4 - Uptime in seconds
+  {"LEDP", {CCAA_CMD_LEDP, 1, CCAA_UNITS_NONE}},   // 5 - Status LED GPIO pin
+  {"STPP", {CCAA_CMD_STPP, 1, CCAA_UNITS_NONE}},   // 6 - STEP GPIO pin
+  {"DIRP", {CCAA_CMD_DIRP, 1, CCAA_UNITS_NONE}},   // 7 - DIR GPIO pin
+  {"ENP", {CCAA_CMD_ENP, 1, CCAA_UNITS_NONE}},   // 8 - EN GPIO pin
+  {"TXP", {CCAA_CMD_TXP, 1, CCAA_UNITS_NONE}},   // 9 - Hardware Serial TX GPIO pin
+  {"RXP", {CCAA_CMD_RXP, 1, CCAA_UNITS_NONE}},   // 10 - Hardware Serial RX GPIO pin
+  {"MTPP", {CCAA_CMD_MTPP, 1, CCAA_UNITS_NONE}},   // 11 - Motor Temperature Sensor GPIO pin
+  {"MTP", {CCAA_CMD_MTP, 0, CCAA_UNITS_DEGREES_C}},   // 12 - Motor Temperature (degrees C)
+  {"WIFI", {CCAA_CMD_WIFI, 0, CCAA_UNITS_NONE}},   // 13 - WIFI mode AP (Access Point) or STA (Station Mode)
+  {"IP", {CCAA_CMD_IP, 0, CCAA_UNITS_NONE}},   // 14 - IP Address
+  {"HN", {CCAA_CMD_HN, 0, CCAA_UNITS_NONE}},   // 15 - Host name
+  {"RCUR", {CCAA_CMD_RCUR, 1, CCAA_UNITS_PERCENT}},   // 16 - Driver Run Current (0-100)
+  {"HCUR", {CCAA_CMD_HCUR, 1, CCAA_UNITS_PERCENT}},   // 20 - Driver Hold Current (0-100)
+  {"MSTS", {CCAA_CMD_MSTS, 1, CCAA_UNITS_NONE}},   // 24 - Motor Steps for one full rotation
+  {"RGR", {CCAA_CMD_RGR, 1, CCAA_UNITS_NONE}},   // 25 - Gear Ratio of stepper motor to rotator
+  {"MCST", {CCAA_CMD_MCST, 1, CCAA_UNITS_NONE}},   // 26 - Micro Steps of the stepper motor
+  {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // 27 - Backlash in steps
+  {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // 28 - Rotator Position in degrees
+  {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // 29 - Rotator Speed: High, Medium, Low (0-2)
+  {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // 32 - Rotator Acceleration: High, Medium, Low (0-2)
+  {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // 35 - Rotator Reverse (0 = Normal, 1 = Reverse)
+  {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // 38 - Rotator go to position (degrees)
+  {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // 39 - Rotator moving (0 = Not Moving, 1 = Moving)
+  {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 42 - Password Hash
+  {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 43 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
+  {"FWUP", {CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE}},   // 48 - Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
+  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}}   // 51 - Update URL - points to the HTTP OTA update manifest.json
+};  
+
+// ******************************************************************
+
+#if defined(CCAA_ENABLE_CMDQUEUE) || defined(CCAA_ENABLE_WEB_SOCKETS)
+// command queue processor for Web Socket transactions
+struct {
+    bool doWeatherQuery = false;
+    bool doUpdateOutput = false;
+} cmdPostProcessQueue;
+
+void clearCmdPostProcessQueue()
+{
+  cmdPostProcessQueue.doUpdateOutput = false;
+  cmdPostProcessQueue.doWeatherQuery = false;
+};
+
+void runCmdPostProcessQueue()
+{
+  if (cmdPostProcessQueue.doWeatherQuery)
+    theSetup->queryWeather();
+    
+  if (cmdPostProcessQueue.doUpdateOutput)
+    theDController->updateOutput();
+
+  clearCmdPostProcessQueue();
+};
+
+#endif // CCAA_ENABLE_CMDQUEUE
+
+// Process CCAA get commands and return results
+cmdResponse getCmdProcessor(const String &var)
+{
+  cmdResponse newResponse;
+  int command;
+
+  newResponse.response = String();
+  newResponse.units = String();
+
+  // std::unordered_map<std::string, int>::const_iterator found = CCAACommands.find(var.c_str());
+
+  if (CCAACommands.count(var.c_str()) == 0)
+  {
+    LOG_DEBUG("getCmdProcessor", "Command not found: " << var);
+    return newResponse;
+  }
+
+  command = CCAACommands.at(var.c_str()).number;
+  LOG_DEBUG("getCmdProcessor", "Get Command: " << var << " number " << command);
+
+  switch (command)
+  {
+  case CCAA_CMD_TMFL:
+  {
+    File root = LittleFS.open("/");
+    if (!root)
+    {
+      LOG_ERROR("processor", "Failed to open directory: /");
+      return newResponse;
+    }
+    newResponse.response = String("");
+    File file = root.openNextFile();
+    while (file)
+    {
+      if (file.isDirectory())
+      {
+        LOG_INFO("processor", "PATH: " << file.path());
+        newResponse.response += String("<h2>Directory: ") + String(file.path()) + String("</h2>");
+      }
+      else
+      {
+        LOG_INFO("processor", "--FILE: " << file.name() << " tSIZE: " << file.size());
+        newResponse.response += String("<div class=\"filelist\"><fileItem>") + String(file.name()) + String("</fileItem><fileAction1>");
+        newResponse.response += String(" <a href=\"./download?file=") + String(file.path()) + String("\" download=\"") + String(file.name()) + String("\">Download</a></fileAction1><fileAction2>");
+        newResponse.response += String("<div class=\"danger\" onclick=\"deleteFile('") + String(file.path()) + String("')\" >Delete</div></fileAction2></div></li>");
+      }
+      file = root.openNextFile();
+    }
+
+    break;
+  }
+  
+  case CCAA_CMD_FW:
+  {
+    newResponse.response = String(programVersion);
+
+    break;
+  }
+  case CCAA_CMD_HP:
+  {
+    char buf[10] = ""; 
+    sprintf(buf, "%'d", ESP.getFreeHeap());
+    newResponse.response = String(buf);
+
+    break;
+  }
+  case CCAA_CMD_LFS:
+  {
+    char buf[12] = ""; // buffer for bytes left in LittleFS partition
+    sprintf(buf, "%'d", (LittleFS.totalBytes() - LittleFS.usedBytes()));
+    newResponse.response = String(buf);
+
+    break;
+  }
+  case CCAA_CMD_UPT:
+  {
+    char buf[16] = "";
+    unsigned long upTime = millis();
+    unsigned long hours = upTime/3600000;
+    unsigned long mins = (upTime - (hours*3600000))/60000;
+    unsigned long secs = (upTime - (hours*3600000)-(mins*60000))/1000;
+    unsigned long msecs = upTime%1000;
+
+    sprintf(buf, "%03d:%02d:%02d:%03d", hours, mins, secs, msecs);
+    newResponse.response = String(buf);
+    break;
+  }
+  case CCAA_CMD_LEDP:
+  {
+    newResponse.response = String(theSetup->getStatusLEDPin());
+
+    break;
+  }
+  case CCAA_CMD_STPP:
+  {
+    newResponse.response = String(theRotator->getStepPin());
+
+    break;
+  }
+  case CCAA_CMD_DIRP:
+  {
+    newResponse.response = String(theRotator->getDirPin());
+
+    break;
+  }
+  case CCAA_CMD_ENP:
+  {
+    newResponse.response = String(theRotator->getEnPin());
+
+    break;
+  }
+  case CCAA_CMD_TXP:
+  {
+    newResponse.response = String(theRotator->getTxPin());
+
+    break;
+  }
+  case CCAA_CMD_RXP:
+  {
+    newResponse.response = String(theRotator->getRxPin());
+
+    break;
+  }
+  case CCAA_CMD_MTPP:
+  {
+    newResponse.response = String(theRotator->getMotorTemperaturePin());
+
+    break;
+  }
+  case CCAA_CMD_MTP:
+  {
+    char buf[8] = "";
+    sprintf(buf, "%3.1f", theRotator->getMotorTemperature());
+    newResponse.response = String(buf);
+
+    break;
+  }
+  case CCAA_CMD_WIFI:
+  {
+    if (theSetup->getInWiFiAPMode())
+      newResponse.response = String("AP");
+    else
+      newResponse.response = String("STA");
+    break;
+  }
+  case CCAA_CMD_IP:
+  {
+    newResponse.response = String(theSetup->getIPAddress());
+    break;
+  }
+  case CCAA_CMD_HN:
+  {
+    newResponse.response = String(theSetup->getWiFiHostname());
+    break;
+  }
+  case CCAA_CMD_RCUR:
+  {
+    newResponse.response = String(theRotator->getDriverRunCurrent());
+    break;
+  }
+  case CCAA_CMD_HCUR:
+  {
+    newResponse.response = String(theRotator->getDriverHoldCurrent());
+    break;
+  }
+  case CCAA_CMD_MSTS:
+  {
+    newResponse.response = String(theRotator->getMotorStepsPerRotation());
+    break;
+  }
+  case CCAA_CMD_RGR:
+  {
+    newResponse.response = String(theRotator->getGearRatio());
+    break;
+  }
+  case CCAA_CMD_MCST:
+  {
+    newResponse.response = String(theRotator->getMicroSteps());
+    break;
+  }
+  case CCAA_CMD_BKLS:
+  {
+    newResponse.response = String(theRotator->getBacklash());
+    break;
+  }
+  case CCAA_CMD_RPOS:
+  {
+    char buf[8] = "";
+    sprintf(buf, "%3.2f", theRotator->getRotatorPosition());
+    newResponse.response = String(buf);
+    break;
+  }
+  case CCAA_CMD_RSPD:
+  {
+    newResponse.response = String(theRotator->getRotatorSpeed());
+    break;
+  }
+  case CCAA_CMD_RACC:
+  {
+    newResponse.response = String(theRotator->getRotatorAcceleration());
+    break;
+  }
+  case CCAA_CMD_RR:
+  {
+    newResponse.response = String(theRotator->getRotatorReverse());
+    break;
+  }
+  case CCAA_CMD_RGTP:
+  {
+    newResponse.response = String(theRotator->getMoveToPosition());
+    break;
+  }
+  case CCAA_CMD_RMVG:
+  {
+    newResponse.response = String(theRotator->rotatorMoving() ? "1" : "0");
+    break;
+  }
+  case CCAA_CMD_PWDH:
+  {
+    newResponse.response = String(theSetup->getPasswordHash());
+    break;
+  }
+  case CCAA_CMD_LEDH:
+  {
+    newResponse.response = String(theSetup->getStatusLEDHigh());
+    break;
+  }
+  case CCAA_CMD_FWUP:
+  {
+    newResponse.response = String(httpFirmwareUpdateAvailable());
+    break;
+  }
+  case CCAA_CMD_UURL:
+  {
+    newResponse.response = String(theSetup->getHttpOTAURL());
+    break;
+  }
+  default:
+    LOG_ALERT("getCmdProcessor", "GET function not supported for: " << var);
+    return newResponse;
+    break;
+  }
+
+  newResponse.units = String(CCAACommands.at(var.c_str()).units.c_str());
+  return newResponse;
+}
+
+//************************************************************************************************
+// Process CDC set commands
+//************************************************************************************************
+bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
+{
+  int command;
+
+  if ((caller < 0) || ( caller >= MAXCMDCALLERS))
+  {
+    LOG_DEBUG("setCmdProcessor", "Invalid SET command caller: " << caller);
+    return false;
+  }
+
+  if (CCAACommands.count(var.c_str()) == 0)
+  {
+    LOG_DEBUG("setCmdProcessor", "Command not found: " << var);
+    return false;
+  }
+
+  LOG_DEBUG("setCmdProcessor", "SET Command: " << var << "  Value: " << newValue);
+
+  command = CCAACommands.at(var.c_str()).number;
+  LOG_DEBUG("setCmdProcessor", "SET Command: " << var << " maps to " << command);
+
+  switch (command)
+  {
+  case CCAA_CMD_LEDP:
+  {
+    theSetup->setStatusLEDPin(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_STPP:
+  {
+    theRotator->setStepPin(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_DIRP:
+  {
+    theRotator->setDirPin(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_ENP:
+  {
+    theRotator->setEnPin(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_TXP:
+  {
+    theRotator->setTxPin(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_RXP:
+  {
+    theRotator->setRxPin(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_MTPP:
+  {
+    theRotator->setMotorTemperaturePin(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_RCUR:
+  {
+    theRotator->setDriverRunCurrent(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_HCUR:
+  {
+    theRotator->setDriverHoldCurrent(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_MSTS:
+  {
+    theRotator->setMotorStepsPerRotation(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_RGR:
+  {
+    theRotator->setGearRatio(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_MCST:
+  {
+    theRotator->setMicroSteps(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_BKLS:
+  {
+    theRotator->setBacklash(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_RPOS:
+  {
+    theRotator->setRotatorPosition(newValue.toFloat());
+    break;
+  }
+  case CCAA_CMD_RSPD:
+  {
+    int speed = newValue.toInt();
+    if ((speed < 0) || (speed > 2)) {
+      LOG_ERROR("setCmdProcessor", "Invalid Rotator Speed: " << speed);
+      return false;
+    }
+    theRotator->setRotatorSpeed(speed);
+    break;
+  }
+  case CCAA_CMD_RACC:
+  {
+    int acceleration = newValue.toInt();
+    if ((acceleration < 0) || (acceleration > 2)) {
+      LOG_ERROR("setCmdProcessor", "Invalid Rotator Acceleration: " << acceleration);
+      return false;
+    }
+    theRotator->setRotatorAcceleration(acceleration);
+    break;
+  }
+  case CCAA_CMD_RR:
+  {
+    int reverse = newValue.toInt();
+    if ((reverse < 0) || (reverse > 1)) {
+      LOG_ERROR("setCmdProcessor", "Invalid Rotator Reverse: " << reverse);
+      return false;
+    }
+    theRotator->setRotatorReverse(reverse);
+    break;
+  }
+  case CCAA_CMD_RGTP:
+  {
+    float position = newValue.toFloat();
+    if ((position < CCAA_ROTATOR_MIN_POSITION) || (position > CCAA_ROTATOR_MAX_POSITION)) {
+      LOG_ERROR("setCmdProcessor", "Invalid Rotator Position: " << position);
+      return false;
+    }
+    theRotator->setMoveToPosition(position);
+    theSetup->setConfigUpdated();  // Set config updated although move to position is not save to config
+    break;
+  }
+  case CCAA_CMD_PWDH:
+  {
+    // Not allowed via TCPAPI for security reasons
+    if (caller == TCPAPI) {
+      return false;
+    }
+    theSetup->setPasswordHash(newValue);
+    break;
+  }
+  case CCAA_CMD_LEDH:
+  {
+    theSetup->setStatusLEDHigh(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_UURL:
+  {
+    if (caller != LOADCONFIG) {
+      return false;
+    }
+    theSetup->setHttpOTAURL(newValue);
+    break;
+  }
+  // Commands that have values in the configuration file but cannot be set 
+  case CCAA_CMD_FW:      // Set FW not supported but stored in the CDCConfig file for versioning 
+    return false;   
+    break;
+  default:
+  {
+    LOG_ALERT("setCmdProcessor", "SET function not supported for: " << var);
+    return false;
+    break;
+  }
+  }
+
+  if ((caller != LOADCONFIG) && (CCAACommands.at(var.c_str()).saveToConfig))
+  {
+    theSetup->setConfigUpdated();
+  };
+  return true;
+}
