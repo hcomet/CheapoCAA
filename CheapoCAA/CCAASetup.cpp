@@ -448,7 +448,7 @@ void CCAASetup::_writeStatusLED(uint8_t value)
   if (this->_statusLEDPin >= 0)
   {
     int writeValue = (value == this->_statusLEDHigh);
-    LOG_DEBUG("_writeStatusLED", "LedHIGH: " << this->_statusLEDHigh << " Write Value: " << value << " Written: " << writeValue);
+    //LOG_DEBUG("_writeStatusLED", "LedHIGH: " << this->_statusLEDHigh << " Write Value: " << value << " Written: " << writeValue);
     digitalWrite(this->_statusLEDPin, writeValue);
   }
 }

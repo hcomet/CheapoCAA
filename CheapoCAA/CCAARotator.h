@@ -53,16 +53,11 @@ const int CCAA_ROTATOR_DIRECTION[2] = {
     -1  // Reverse
 };
 
-struct rotatorSettings
+enum CCAA_ROTATOR_HOME_TYPE
 {
-        int stepsPerRotation;         // Steps for one full rotation of the stepper motor
-        int gearRatio;                // Gear ratio of stepper motor to rotator
-        int microSteps;               // MICRO STEPS of the stepper motor
-        int backlash;                 // Backlash in steps
-        int fullRotation;             // Full rotation of the rotator in degrees
-        float stepAngle;              // Step angle of the stepper motor in degrees
-        int maxSpeed;                 // Maximum speed of the stepper motor in steps per second
-        int acceleration;             // Acceleration of the stepper motor in steps per second squared
+    CCAA_ROTATOR_HOME_TO_ZERO = 0,      // Home then stay at zero
+    CCAA_ROTATOR_HOME_TO_OFFSET,        // Home then move to home offset
+    CCAA_ROTATOR_HOME_DETERMINE_OFFSET   // Home and save offset based on current position
 };
 
 class CCAARotator
@@ -74,24 +69,32 @@ public:
         void setDirPin(int pin) { this->_dirPin = pin; };
         void setStepPin(int pin) { this->_stepPin = pin; };
         void setEnPin(int pin) { this->_enPin = pin; };
+        void setMsPin(int pin) { this->_msPin = pin; };
         void setTxPin(int pin) { this->_txPin = pin; };
         void setRxPin(int pin) { this->_rxPin = pin; };
         void setDriverRunCurrent(int current) { this->_DriverRunCurrent = current; };
         void setDriverHoldCurrent(int current) { this->_DriverHoldCurrent = current; };
         void setMotorTemperaturePin(int pin) { this->_motorTemperaturePin = pin; };
         void setMotorStepsPerRotation(int steps) { this->_motorStepsPerRotation = steps; };
-        void setGearRatio(int ratio) { this->_gearRatio = ratio; };
+        void setGearRatio(float ratio) { this->_gearRatio = ratio; };
+        void setMotorGearTeethCount(int count);
+        void setRotatorGearTeethCount(int count);
         void setMicroSteps(int steps) { this->_microSteps = steps; };
         void setBacklash(int steps);
-        void setRotatorPosition(float position);
+        void setRotatorPosition(float position); // Set the current position of the rotator in degrees
         void setRotatorSpeed(int speed);
         void setRotatorAcceleration(int acceleration);
         void setRotatorReverse(int reverse);
         void setMoveToPosition(float position);
+        void setWrapOffset(long offset);
+        void setCurrentAsHomePosition();
+        void setRotatorHome(int reverse );
+        void setRotatorHomeType(CCAA_ROTATOR_HOME_TYPE homeType);
 
         int getDirPin() { return this->_dirPin; };
         int getStepPin() { return this->_stepPin; };
         int getEnPin() { return this->_enPin; };
+        int getMsPin() { return this->_msPin; };
         int getTxPin() { return this->_txPin; };
         int getRxPin() { return this->_rxPin; };
         int getDriverRunCurrent() { return this->_DriverRunCurrent; };
@@ -99,7 +102,9 @@ public:
         int getMotorTemperaturePin() { return this->_motorTemperaturePin; };    
         float getMotorTemperature() { return this->_motorTemperature; };
         int getMotorStepsPerRotation() { return this->_motorStepsPerRotation; };
-        int getGearRatio() { return this->_gearRatio; };
+        float getGearRatio() { return this->_gearRatio; };
+        int getMotorGearTeethCount() { return this->_motorGearTeethCount; };
+        int getRotatorGearTeethCount() { return this->_rotatorGearTeethCount; };
         int getMicroSteps() { return this->_microSteps; };
         int getBacklash() { return this->_backlash; };
         float getRotatorPosition();
@@ -107,22 +112,35 @@ public:
         int getRotatorSpeed() { return this->_rotatorSpeed; };
         int getRotatorAcceleration() { return this->_rotatorAcceleration; };
         int getRotatorReverse() { return (int)this->_rotatorReverseDirection; };
+        long getRotatorStepsPerRotation() { return this->_rotatorStepsPerRotation; };
+        long getWrapOffset() { return this->_wrapOffset; };
+        int getRotatorHome() { return (this->_rotatorHomingDirection == -1) ? 1 : 0; };
 
         bool abortMove();
         bool rotatorMoving();
+        void updateMotorTemperature();
+        void homeRotator();
 
+        ESP_FlexyStepper *stepper;
+        TMC2209 *driver;
+        OneWire *oneWire;
+        DallasTemperature *motorTemperatureSensor;
 
 private:
-        ESP_FlexyStepper *_stepper;
-        TMC2209 *_driver;
-        // OneWire *_oneWire; move to setup
 
         HardwareSerial & _serialStream = CCAA_DEFAULT_DRIVER_SERIAL_PORT;
+
+        long _degreesToSteps(float degrees) { return (long)(roundf(degrees * this->_rotatorStepsPerDegree)); };
+        float _stepsToDegrees(long steps) { return (float)steps / this->_rotatorStepsPerDegree; }; 
+        long _calculateTargetPositionInSteps(float position);
+        float _calculateCurrentPositionInDegrees(long currentPositionInSteps); 
+        //void _rotatorLimitSwitchTriggeredCallback(); // Callback for limit switch triggered    
 
         bool _rotatorEnabled;
         int _dirPin;                  // DIR GPIO pin
         int _stepPin;                 // STEP GPIO pin
         int _enPin;                   // EN GPIO pin
+        int _msPin;                  // Micro switch GPIO pin
         int _txPin;                   // Hardware Serial TX GPIO pin
         int _rxPin;                   // Hardware Serial RX GPIO pin
         int _DriverRunCurrent;     // TMC2209 Run Current (0-100)
@@ -130,16 +148,25 @@ private:
         int _motorTemperaturePin;     // Motor Temperature Sensor GPIO pin
         float _motorTemperature;        // Motor Temperature (degrees C)
         int _motorStepsPerRotation;         // Steps for one full rotation of the stepper motor
-        int _gearRatio;                // Gear ratio of stepper motor to rotator
+        float _gearRatio;                // Gear ratio of stepper motor to rotator
+        int _motorGearTeethCount; // Motor Gear Teeth Count
+        int _rotatorGearTeethCount; // Rotator Gear Teeth Count
         int _microSteps;               // MICRO STEPS of the stepper motor
         int _backlash;                 // Backlash in steps
-        float _rotatorPosition;             // Full rotation of the rotator in degrees
+        float _rotatorPosition;             // current position of the rotator in degrees
         float _lastMoveToPosition;              // last position moved to
         int _rotatorSpeed;                 // Maximum speed of the stepper motor in steps per second
         int _rotatorAcceleration;             // Acceleration of the stepper motor in steps per second squared
         long _rotatorStepsPerRotation; // Steps for one full rotation of the rotator
-        bool _rotatorReverseDirection;
+        float _rotatorStepsPerDegree; // Steps per degree of the rotator
+        bool _rotatorReverseDirection; 
         int _rotatorLastDirection; // Last direction of the rotator
+        long _homePosition = 0; // Home position in steps
+        long _wrapOffset; // Home offset in steps
+        bool _rotatorHoming; // Flag to indicate if the rotator is currently homing
+        int _rotatorHomingDirection; // Direction of homing
+        bool _rotatorHomeNow; // Flag to indicate if the rotator should home now
+        CCAA_ROTATOR_HOME_TYPE _rotatorHomeType;
 
 };
 

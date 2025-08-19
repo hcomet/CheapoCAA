@@ -24,6 +24,7 @@
 #define CCAA_DEFAULT_DRIVER_EN_PIN 7 // Pin to use for enabling the TMC2209 Driver
 #define CCAA_DEFAULT_DRIVER_STEP_PIN 3 // Pin to use for the TMC2209 Step
 #define CCAA_DEFAULT_DRIVER_DIR_PIN 1 // Pin to use for the TMC2209 Direction
+#define CCAA_DEFAULT_MICRO_SWITCH_PIN 4 // Pin to use for the Micro Switch
 #define CCAA_DEFAULT_DRIVER_SERIAL_PORT Serial0 // Hardware Serial port to use for the TMC2209 Driver
 #define CCAA_DEFAULT_DRIVER_SERIAL_BAUD 115200 // Baud rate for the TMC2209 Driver
 #define CCAA_DEFAULT_DRIVER_TX_PIN 43 // Pin to use for the TMC2209 UART TX
@@ -32,18 +33,22 @@
 #define CCAA_DEFAULT_DRIVER_RUN_CURRENT 55 // Default TMC2209 Run Current (0-100)
 #define CCAA_DEFAULT_DRIVER_HOLD_DELAY 0 // Default TMC2209 Hold Delay in milliseconds
 #define CCAA_DEFAULT_MOTOR_TEMPERATURE_PIN 6 // Pin to use for the Motor Temperature Sensor
+#define CCAA_DEFAULT_CHECK_MOTOR_TEMP_EVERY 15 // Check motor temperature every x seconds
 
 #define CCAA_DEFAULT_ROTATOR_STEPPER_STEPS 400 // Steps for one full rotation of the stepper motor
-#define CCAA_DEFAULT_ROTATOR_GEAR_RATIO 5 // Gear ratio of stepper motor to rotator
+#define CCAA_DEFAULT_ROTATOR_GEAR_RATIO 5.0F // Gear ratio of stepper motor to rotator
+#define CCAA_DEFAULT_MOTOR_GEAR_TEETH_COUNT 23 // Motor Gear Teeth Count
+#define CCAA_DEFAULT_ROTATOR_GEAR_TEETH_COUNT 120 // Rotator Gear Teeth Count
 #define CCAA_DEFAULT_ROTATOR_MICRO_STEPS 16 // MICRO STEPS of the stepper motor
-#define CCAA_DEFAULT_ROTATOR_FULL_ROTATION CCAA_ROTATOR_STEPPER_STEPS*CCAA_ROTATOR_GEAR_RATIO*CCAA_ROTATOR_GEAR_RATIO // Full rotation of the rotator in degrees
-#define CCAA_DEFAULT_ROTATOR_STEPPER_STEP_ANGLE (360.0 / CCAA_ROTATOR_FULL_ROTATION) // Step angle of the stepper motor in degrees
+#define CCAA_DEFAULT_ROTATOR_FULL_ROTATION 32000L // Full rotation of the rotator in steps (multiply previous 3 values)
 #define CCAA_DEFAULT_ROTATOR_SPEED 1 // Medium speed of the rotator (0 = Slow, 1 = Medium, 2 = Fast)
 #define CCAA_DEFAULT_ROTATOR_ACCELERATION 1 // Medium acceleration of the rotator (0 = Slow, 1 = Medium, 2 = Fast)
 #define CCAA_DEFAULT_ROTATOR_REVERSE_DIRECTION false // Default direction of the stepper motor (true = clockwise, false = counter-clockwise)
 #define CCAA_DEFAULT_ROTATOR_BACKLASH 0 // Backlash in steps
-#define CCAA_DEFAULT_ROTATOR_POSITION 0.0 // Default position of the rotator in degrees
-
+#define CCAA_DEFAULT_ROTATOR_POSITION 0.0F // Default position of the rotator in degrees
+#define CCAA_ROTATOR_HOME_IN_STEPS (CCAA_DEFAULT_ROTATOR_FULL_ROTATION/2L) // Default home position in steps is 180 degrees in steps   
+#define CCAA_DEFAULT_ROTATOR_HOME_OFFSET_STEPS  (CCAA_DEFAULT_ROTATOR_FULL_ROTATION/2L) // Default home offset in steps when using default home
+#define CCAA_DEFAULT_ROTATOR_HOME_DIRECTION 0 // Default home direction (0 = forward, 1 = reverse)
 #define MAXIMUM_GPIO_PIN_NUMBER 48 // Maximum GPIO pin number for ESP32 S3
 
 // *************************************************************************************
@@ -89,10 +94,10 @@
 // *************************************************************************************
 // Rotator related defines
 // *************************************************************************************
-#define CCAA_ROTATOR_MIN_POSITION 0.0 // Minimum position of the rotator in degrees
-#define CCAA_ROTATOR_MAX_POSITION 360.0  // Maximum position of the rotator
-#define CCAA_ROTATOR_DEFAULT_POSITION 180.0 // Default position of the rotator in degrees
-#define CCAA_ROTATOR_MAXIMUM_WRAP_ANGLE 20.0 // Wrap angle for the rotator in degrees
+#define CCAA_ROTATOR_MIN_POSITION 0.0F // Minimum position of the rotator in degrees
+#define CCAA_ROTATOR_MAX_POSITION 360.0F  // Maximum position of the rotator
+#define CCAA_ROTATOR_DEFAULT_POSITION 180.0F // Default position of the rotator in degrees
+#define CCAA_ROTATOR_MAXIMUM_WRAP_ANGLE 20.0F // Wrap angle for the rotator in degrees
 
 // Defaults for Web Authentication
 #define CCAA_DEFAULT_WEB_ID "admin"       // Change to change logon ID
@@ -206,18 +211,24 @@
 #define CCAA_CMD_HN 15    // Host name
 #define CCAA_CMD_RCUR 16 // Driver Run Current (0-100)
 #define CCAA_CMD_HCUR 20 // Driver Hold Current (0-100)
-#define CCAA_CMD_MSTS 24 // Motor Steps for one full rotation
+#define CCAA_CMD_RSTR 21     // Rotator Steps per full rotation (Calculated)
+#define CCAA_CMD_MSTS 22 // Motor Steps for one full rotation
+#define CCAA_CMD_MGTC 23 // Motor Gear Teeth Count
+#define CCAA_CMD_RGTC 24 // Rotator Gear Teeth Count
 #define CCAA_CMD_RGR 25 // Gear Ratio of stepper motor to rotator
 #define CCAA_CMD_MCST 26 // Micro Steps of the stepper motor
 #define CCAA_CMD_BKLS 27 // Backlash in steps
 #define CCAA_CMD_RPOS 28 // Rotator Position in degrees
-#define CCAA_CMD_RSPD 29 // Rotator Speed: High, Medium, Low (0-2)
-#define CCAA_CMD_RACC 32 // Rotator Acceleration: High, Medium, Low (0-2)
+#define CCAA_CMD_RWOS 29 // Wrap offset to prevent wire wrapping 
+#define CCAA_CMD_RHOM 30 // Rotator goto home (0 = Normal, 1 = Reverse)
+#define CCAA_CMD_RMSP 31 // Rotator Micro Switch Pin
+#define CCAA_CMD_RSPD 33 // Rotator Speed: High, Medium, Low (0-2)
+#define CCAA_CMD_RACC 34 // Rotator Acceleration: High, Medium, Low (0-2)
 #define CCAA_CMD_RR 35 // Rotator Reverse (0 = Normal, 1 = Reverse)
 #define CCAA_CMD_RGTP 38 // Rotator go to position (degrees)
 #define CCAA_CMD_RMVG 39 // Rotator moving (0 = Not Moving, 1 = Moving)
-#define CCAA_CMD_PWDH 42   // Password Hash
-#define CCAA_CMD_LEDH 43   // Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
+#define CCAA_CMD_PWDH 46   // Password Hash
+#define CCAA_CMD_LEDH 47   // Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
 #define CCAA_CMD_FWUP 48   // Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
 #define CCAA_CMD_UURL 51   // Update URL - points to the HTTP OTA update manifest.json
 
@@ -235,8 +246,8 @@
 // *************************************************************************************
 
 #define LOG_LEVEL LOG_LEVEL_DEBUG
-//#define LOG_FILTER "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
-#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
+//#define LOG_FILTER "setRotatorPosition,setMoveToPosition,setCurrentAsHomePosition,rotatorMoving"
+//#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
 
 /* LOG_FORMATTING can be set to LOG_FORMATTING_HMS, LOG_FORMATTING_MILLIS or LOG_FORMATTING_NOTIME
    If not defined, the standard will be LOG_FORMAT_HMS */

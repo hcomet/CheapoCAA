@@ -55,6 +55,10 @@ int runCmdQueueLast = 0;
 int saveConfigDelta = 0;
 int saveConfigLast = 0;
 
+// Update motor temperature in seconds
+int updateMotorTempDelta = 0;
+int updateMotorTempLast = 0;
+
 // Timer functions for scheduled services
 void ledTimer(int timeCheck)
 {
@@ -119,6 +123,25 @@ void saveConfigTimer(int timeCheck)
     {
       LOG_ALERT("saveConfigTimer", "Failure to save config file");
     }
+  }
+}
+
+void updateMotorTempTimer(int timeCheck)
+{
+  if ((timeCheck - updateMotorTempLast) < 0)
+  {
+     updateMotorTempDelta = 60 - updateMotorTempLast + timeCheck;
+  }
+  else
+  {
+    updateMotorTempDelta = timeCheck - updateMotorTempLast;
+  }
+
+  if (updateMotorTempDelta >= CCAA_DEFAULT_CHECK_MOTOR_TEMP_EVERY)
+  {
+    // Update config file too
+    updateMotorTempLast = timeCheck;
+    theRotator->updateMotorTemperature();
   }
 }
 
@@ -208,10 +231,15 @@ void loop()
 
       // call save config file timer
       saveConfigTimer(secCount);
+      theRotator->homeRotator();
       // Check for ask to do HTTP OTA Update
 #ifdef CCAA_ENABLE_HTTP_OTA
       updateFirmware();
-#endif
+#endif // CCAA_ENABLE_HTTP_OTA
+
+      // call update motor temperature timer
+      updateMotorTempTimer(secCount);
+
       // End Seconds check
 
       // Do minute timer items

@@ -38,18 +38,24 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"HN", {CCAA_CMD_HN, 0, CCAA_UNITS_NONE}},   // 15 - Host name
   {"RCUR", {CCAA_CMD_RCUR, 1, CCAA_UNITS_PERCENT}},   // 16 - Driver Run Current (0-100)
   {"HCUR", {CCAA_CMD_HCUR, 1, CCAA_UNITS_PERCENT}},   // 20 - Driver Hold Current (0-100)
-  {"MSTS", {CCAA_CMD_MSTS, 1, CCAA_UNITS_NONE}},   // 24 - Motor Steps for one full rotation
-  {"RGR", {CCAA_CMD_RGR, 1, CCAA_UNITS_NONE}},   // 25 - Gear Ratio of stepper motor to rotator
+  {"RSTR", {CCAA_CMD_RSTR, 0, CCAA_UNITS_NONE}},     // 21 - Rotator Steps per full rotation (Calculated)
+  {"MSTS", {CCAA_CMD_MSTS, 1, CCAA_UNITS_NONE}},   // 22 - Motor Steps for one full rotation
+  {"MGTC", {CCAA_CMD_MGTC, 1, CCAA_UNITS_NONE}},   // 23 - Motor Gear Teeth Count
+  {"RGTC", {CCAA_CMD_RGTC, 1, CCAA_UNITS_NONE}},   // 24 - Rotator Gear Teeth Count
+  {"RGR", {CCAA_CMD_RGR, 0, CCAA_UNITS_NONE}},   // 25 - Gear Ratio of stepper motor to rotator (Calculated)
   {"MCST", {CCAA_CMD_MCST, 1, CCAA_UNITS_NONE}},   // 26 - Micro Steps of the stepper motor
   {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // 27 - Backlash in steps
   {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // 28 - Rotator Position in degrees
-  {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // 29 - Rotator Speed: High, Medium, Low (0-2)
-  {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // 32 - Rotator Acceleration: High, Medium, Low (0-2)
+  {"RWOS", {CCAA_CMD_RWOS, 1, CCAA_UNITS_NONE}},   // 29 - Wrap offset to prevent wire wrapping
+  {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // 30 - Rotator goto home (0 = Normal, 1 = Reverse)
+  {"RMSP", {CCAA_CMD_RMSP, 1, CCAA_UNITS_NONE}},   // 31 - Rotator Micro Switch Pin
+  {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // 33 - Rotator Speed: High, Medium, Low (0-2)
+  {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // 34 - Rotator Acceleration: High, Medium, Low (0-2)
   {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // 35 - Rotator Reverse (0 = Normal, 1 = Reverse)
   {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // 38 - Rotator go to position (degrees)
   {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // 39 - Rotator moving (0 = Not Moving, 1 = Moving)
-  {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 42 - Password Hash
-  {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 43 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
+  {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 46 - Password Hash
+  {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 47 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
   {"FWUP", {CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE}},   // 48 - Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
   {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}}   // 51 - Update URL - points to the HTTP OTA update manifest.json
 };  
@@ -247,9 +253,24 @@ cmdResponse getCmdProcessor(const String &var)
     newResponse.response = String(theRotator->getDriverHoldCurrent());
     break;
   }
+  case CCAA_CMD_RSTR:
+  {
+    newResponse.response = String(theRotator->getRotatorStepsPerRotation());
+    break;
+  }
   case CCAA_CMD_MSTS:
   {
     newResponse.response = String(theRotator->getMotorStepsPerRotation());
+    break;
+  }
+  case CCAA_CMD_MGTC:
+  {
+    newResponse.response = String(theRotator->getMotorGearTeethCount());
+    break;
+  }
+  case CCAA_CMD_RGTC:
+  {
+    newResponse.response = String(theRotator->getRotatorGearTeethCount());
     break;
   }
   case CCAA_CMD_RGR:
@@ -272,6 +293,22 @@ cmdResponse getCmdProcessor(const String &var)
     char buf[8] = "";
     sprintf(buf, "%3.2f", theRotator->getRotatorPosition());
     newResponse.response = String(buf);
+    break;
+  }
+  case CCAA_CMD_RWOS:
+  {
+    // get the wrap offset
+    newResponse.response = String(theRotator->getWrapOffset());
+    break;
+  }
+  case CCAA_CMD_RHOM:
+  {
+    newResponse.response = String(theRotator->getRotatorHome());
+    break;
+  }
+  case CCAA_CMD_RMSP:
+  {
+    newResponse.response = String(theRotator->getMsPin());
     break;
   }
   case CCAA_CMD_RSPD:
@@ -405,9 +442,14 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     theRotator->setMotorStepsPerRotation(newValue.toInt());
     break;
   }
-  case CCAA_CMD_RGR:
+  case CCAA_CMD_MGTC:
   {
-    theRotator->setGearRatio(newValue.toInt());
+    theRotator->setMotorGearTeethCount(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_RGTC:
+  {
+    theRotator->setRotatorGearTeethCount(newValue.toInt());
     break;
   }
   case CCAA_CMD_MCST:
@@ -423,6 +465,26 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   case CCAA_CMD_RPOS:
   {
     theRotator->setRotatorPosition(newValue.toFloat());
+    break;
+  }
+  case CCAA_CMD_RWOS:
+  {
+    theRotator->setWrapOffset(newValue.toInt());
+    break;
+  }
+  case CCAA_CMD_RHOM:
+  {
+    int reverse = newValue.toInt();
+    if ((reverse < 0) || (reverse > 1)) {
+      LOG_ERROR("setCmdProcessor", "Invalid Rotator Home: " << reverse);
+      return false;
+    }
+    theRotator->setRotatorHome(reverse);
+    break;
+  }
+  case CCAA_CMD_RMSP:
+  {
+    theRotator->setMsPin(newValue.toInt());
     break;
   }
   case CCAA_CMD_RSPD:
@@ -458,6 +520,9 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   case CCAA_CMD_RGTP:
   {
     float position = newValue.toFloat();
+    if (position < 0.0) {
+      position += 360.0; // Allow negative values to wrap around
+    }
     if ((position < CCAA_ROTATOR_MIN_POSITION) || (position > CCAA_ROTATOR_MAX_POSITION)) {
       LOG_ERROR("setCmdProcessor", "Invalid Rotator Position: " << position);
       return false;
