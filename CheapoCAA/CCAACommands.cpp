@@ -46,18 +46,25 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"MCST", {CCAA_CMD_MCST, 1, CCAA_UNITS_NONE}},   // 26 - Micro Steps of the stepper motor
   {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // 27 - Backlash in steps
   {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // 28 - Rotator Position in degrees
-  {"RWOS", {CCAA_CMD_RWOS, 1, CCAA_UNITS_NONE}},   // 29 - Wrap offset to prevent wire wrapping
+  {"RWP", {CCAA_CMD_RWP, 1, CCAA_UNITS_NONE}},   // 29 - Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME) 
   {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // 30 - Rotator goto home (0 = Normal, 1 = Reverse)
   {"RMSP", {CCAA_CMD_RMSP, 1, CCAA_UNITS_NONE}},   // 31 - Rotator Micro Switch Pin
   {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // 33 - Rotator Speed: High, Medium, Low (0-2)
   {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // 34 - Rotator Acceleration: High, Medium, Low (0-2)
   {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // 35 - Rotator Reverse (0 = Normal, 1 = Reverse)
-  {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // 38 - Rotator go to position (degrees)
+  {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // 36 - Rotator go to position (degrees)
+  {"RRST", {CCAA_CMD_RRST, 0, CCAA_UNITS_NONE}},   // 37 - Rotator Raw Steps (Get for value, Set move to value postion in Steps)
   {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // 39 - Rotator moving (0 = Not Moving, 1 = Moving)
-  {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 46 - Password Hash
-  {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 47 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
-  {"FWUP", {CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE}},   // 48 - Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
-  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}}   // 51 - Update URL - points to the HTTP OTA update manifest.json
+  {"RHMT", {CCAA_CMD_RHMT, 1, CCAA_UNITS_NONE}},   // 40 - Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
+  {"RHMD", {CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE}},   // 41 - Rotator Home Direction (0 = Forward, 1 = Reverse)
+  {"RHOS", {CCAA_CMD_RHOS, 1, CCAA_UNITS_NONE}},   // 42 - Rotator Home Offset (in steps)
+  {"RHOP", {CCAA_CMD_RHOP, 1, CCAA_UNITS_NONE}},   // 43 - Rotator Home on Power Up (0 = false, 1 = true)
+  {"RHMG", {CCAA_CMD_RHMG, 0, CCAA_UNITS_NONE}},   // 44 - Rotator currently homing (0 = Not Homing, 1 = Homing)
+  {"RABM", {CCAA_CMD_RABM, 0, CCAA_UNITS_NONE}},   // 49 - Rotator Abort Move
+  {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 50 - Password Hash
+  {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 51 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
+  {"FWUP", {CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE}},   // 52 - Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
+  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}}   // 53 - Update URL - points to the HTTP OTA update manifest.json
 };  
 
 // ******************************************************************
@@ -295,17 +302,17 @@ cmdResponse getCmdProcessor(const String &var)
     newResponse.response = String(buf);
     break;
   }
-  case CCAA_CMD_RWOS:
+  case CCAA_CMD_RWP:
   {
-    // get the wrap offset
-    newResponse.response = String(theRotator->getWrapOffset());
+    // get the wrap postion
+    newResponse.response = String(theRotator->getRotatorWrapPosition());
     break;
   }
-  case CCAA_CMD_RHOM:
-  {
-    newResponse.response = String(theRotator->getRotatorHome());
-    break;
-  }
+  //case CCAA_CMD_RHOM:
+  //{
+  //  newResponse.response = String(theRotator->getRotatorHome());
+  //  break;
+  //}
   case CCAA_CMD_RMSP:
   {
     newResponse.response = String(theRotator->getMsPin());
@@ -331,9 +338,40 @@ cmdResponse getCmdProcessor(const String &var)
     newResponse.response = String(theRotator->getMoveToPosition());
     break;
   }
+  case CCAA_CMD_RRST:
+  {
+    newResponse.response = String(theRotator->getRotatorRawStepsPosition());
+    break;
+  }
   case CCAA_CMD_RMVG:
   {
-    newResponse.response = String(theRotator->rotatorMoving() ? "1" : "0");
+    newResponse.response = String(theRotator->getRotatorMoving() ? "1" : "0");
+    break;
+  }
+  case CCAA_CMD_RHMT:
+  {
+    newResponse.response = String(theRotator->getRotatorHomeType());
+    break;
+  }
+  case CCAA_CMD_RHMD:
+  {
+    newResponse.response = String(theRotator->getRotatorHomingDirection());
+    break;
+  }
+  case CCAA_CMD_RHOS:
+  {
+    newResponse.response = String(theRotator->getRotatorHomeOffset());
+    break;
+  }
+  case CCAA_CMD_RHOP:
+  {
+    newResponse.response = String(theRotator->getRotatorHomeOnPowerUp() ? "1" : "0");
+    break;
+  }
+  case CCAA_CMD_RHMG:
+  {
+    // Return if the rotator is currently homing
+    newResponse.response = String(theRotator->getRotatorHoming() ? "1" : "0");
     break;
   }
   case CCAA_CMD_PWDH:
@@ -467,9 +505,15 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     theRotator->setRotatorPosition(newValue.toFloat());
     break;
   }
-  case CCAA_CMD_RWOS:
+  case CCAA_CMD_RWP:
   {
-    theRotator->setWrapOffset(newValue.toInt());
+    int newWrapPosition = newValue.toInt();
+    if ((newWrapPosition < CCAA_ROTATOR_WRAP_0_DEGREES) || (newWrapPosition > CCAA_ROTATOR_WRAP_270_DEGREES))
+    {
+      LOG_ERROR("setCmdProcessor", "Invalid Rotator Wrap Position: " << newWrapPosition);
+      return false;
+    }
+    theRotator->setRotatorWrapPosition((CCAA_ROTATOR_WRAP_POSITION)newWrapPosition);
     break;
   }
   case CCAA_CMD_RHOM:
@@ -531,6 +575,65 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     theSetup->setConfigUpdated();  // Set config updated although move to position is not save to config
     break;
   }
+  case CCAA_CMD_RRST:
+  {
+    long steps = newValue.toInt();
+    if (steps < 0) {
+      LOG_ERROR("setCmdProcessor", "Invalid Rotator Raw Steps Position: " << steps);
+      return false;
+    }
+    theRotator->setRotatorRawStepsPosition(steps);
+    break;
+  }
+  case CCAA_CMD_RHMT:
+  {
+    int homeType = newValue.toInt();
+    if ((homeType < CCAA_ROTATOR_HOME_TO_ZERO) || (homeType > CCAA_ROTATOR_HOME_DETERMINE_OFFSET)) {
+      LOG_ERROR("setCmdProcessor", "Invalid Rotator Home Type: " << homeType);
+      return false;
+    }
+    theRotator->setRotatorHomeType((CCAA_ROTATOR_HOME_TYPE)homeType);
+    break;
+  }
+  case CCAA_CMD_RHMD:
+  {
+    int homeDirection = newValue.toInt();
+    if ((homeDirection < ROTATOR_REVERSE_NORMAL) || (homeDirection > ROTATOR_REVERSE_REVERSE))
+    {
+      LOG_ERROR("setCmdProcessor", "Invalid Homing direction: " << homeDirection);
+      return false;
+    }
+    theRotator->setRotatorHomingDirection(homeDirection);
+    break;
+  }
+  case CCAA_CMD_RHOS:
+  {
+    if (caller != LOADCONFIG) {
+      return false;
+    }
+    else 
+    {
+      long homeOffset = newValue.toInt();
+      theRotator->setRotatorHomeOffset(homeOffset);
+    }
+    break;
+  }
+  case CCAA_CMD_RHOP:
+  {
+    int homeOnPowerUp = newValue.toInt();
+    if ((homeOnPowerUp < 0) || (homeOnPowerUp > 1)) {
+      LOG_ERROR("setCmdProcessor", "Invalid Rotator Home on Power Up: " << homeOnPowerUp);
+      return false;
+    }
+    theRotator->setRotatorHomeOnPowerUp((bool)homeOnPowerUp);
+    break;
+  }
+  case CCAA_CMD_RABM:
+  {
+    // Abort any current rotator move
+    theRotator->rotatorAbortMove();
+    break;
+  }
   case CCAA_CMD_PWDH:
   {
     // Not allowed via TCPAPI for security reasons
@@ -571,3 +674,4 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   };
   return true;
 }
+

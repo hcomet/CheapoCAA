@@ -52,7 +52,7 @@ bool CCAASetup::SaveConfig(void)
   char valueBuf[128] = "";
   bool updateConfig = getConfigUpdated();
 
-  if (updateConfig && theRotator->rotatorMoving())
+  if (updateConfig && theRotator->getRotatorMoving())
   {
     LOG_ALERT("SaveConfig", "Save Config Skipped since Rotator is moving, will save at next timeout.");
     return false;
@@ -201,39 +201,12 @@ bool CCAASetup::LoadConfig(void)
         if (loadValue)
           setCmdProcessor(String(kv.key().c_str()), String(kv.value().as<const char *>()), LOADCONFIG);
       }
-      /* Check
-      if (String(kv.key().c_str()).compareTo(String("WAPI")) == 0)
-      {
-        upgradeConfigFile = true;
-        upgradeString = String(kv.value().as<const char *>());
-      }
-      */
     }
     else
     {
       LOG_ALERT("LoadConfig", "Config file value for: " << kv.key().c_str() << " is nullptr");
     }
   }
-
-  // Check for V1 config file with Source API value and use it to import and set the Weather Source
-  /* Check
-  if (upgradeConfigFile) {
-    LOG_DEBUG("LoadConfig", "Config file upgrade required, found WAPI: " << upgradeString.c_str())
-    if (upgradeString.indexOf("openweathermap") >= 0)
-    { 
-      this->setWeatherSource(OPENWEATHERSOURCE);
-      LOG_ALERT("LoadConfig", "V1 Config found setting WS to OPENWEATHER.");
-    }
-    else if (upgradeString.indexOf("open-meteo") >= 0)
-    {
-      this->setWeatherSource(OPENMETEO);
-      LOG_ALERT("LoadConfig", "V1 Config found setting WS to OPENMETEO.");
-    }
-    this->setConfigUpdated();
-    this->SaveConfig();
-
-  }
-  */
  
 #if defined(CCAA_ENABLE_CMDQUEUE) || defined(CDC_ENABLE_WEB_SOCKETS)
   runCmdPostProcessQueue();
@@ -532,117 +505,6 @@ bool CCAASetup::statusLEDDelayComplete()
 {
   return ((this->_statusLEDDelayEnabled) && (this->_statusLEDDelay <= 0));
 }
-/* check
-// Time and Date function
-String CCAASetup::getDateTime()
-{
-  char dtBuff[CCAA_MAX_DATETIME_STRING] = {};
-  struct tm lTime;
-
-  getLocalTime(&lTime);
-  
-  sprintf(dtBuff, CCAA_DATE_TIME, mydayShortStr[lTime.tm_wday], mymonthShortStr[lTime.tm_mon], lTime.tm_mday, (lTime.tm_year + 1900), lTime.tm_hour, lTime.tm_min, second(lTime.tm_sec));
-
-  return String(dtBuff);
-}
-
-String CCAASetup::getDateTime( time_t t )
-{
-  char dtBuff[CCAA_MAX_DATETIME_STRING];
-  struct tm lTime;
-  tmElements_t lTElements;
-  time_t local_t = t + this->_location.timezone;
-
-  getLocalTime(&lTime);
-
-  if (lTime.tm_isdst == 1)
-    local_t = local_t + this->_location.DSTOffset;
-
-  breakTime(local_t, lTElements);
-  
-  sprintf(dtBuff, CCAA_DATE_TIME, mydayShortStr[lTElements.Wday-1], mymonthShortStr[lTElements.Month-1], lTElements.Day, (lTElements.Year+1970), lTElements.Hour, lTElements.Hour, second(lTElements.Second));
-
-return String(dtBuff);
-}
-String CCAASetup::getDate( )
-{
-  char dtBuff[CCAA_MAX_DATETIME_STRING] = {};
-  struct tm lTime;
-
-  getLocalTime(&lTime);
-  
-  sprintf(dtBuff, CCAA_DATE, mydayShortStr[lTime.tm_wday], mymonthShortStr[lTime.tm_mon], lTime.tm_mday, (lTime.tm_year + 1900));
-
-return String(dtBuff);
-}
-
-String CCAASetup::getDate( time_t t )
-{
-  char dtBuff[CCAA_MAX_DATETIME_STRING] = {};
-  struct tm lTime;
-  tmElements_t lTElements;
-  time_t local_t = t + this->_location.timezone;
-
-  getLocalTime(&lTime);
-
-  if (lTime.tm_isdst == 1)
-    local_t = local_t + this->_location.DSTOffset;
-  
-  breakTime(local_t, lTElements);
-  
-  sprintf(dtBuff, CCAA_DATE, mydayShortStr[lTElements.Wday-1], mymonthShortStr[lTElements.Month-1], lTElements.Day, (lTElements.Year+1970));
-
-return String(dtBuff);
-}
-
-String CCAASetup::getTime( )
-{
-  char dtBuff[CCAA_MAX_DATETIME_STRING];
-  struct tm lTime;
-
-  getLocalTime(&lTime);
-  
-  sprintf(dtBuff, CCAA_TIME, lTime.tm_hour, lTime.tm_min, second(lTime.tm_sec));
-
-return String(dtBuff);
-}
-
-String CCAASetup::getTime( time_t t )
-{
-  char dtBuff[CCAA_MAX_DATETIME_STRING];
-  struct tm lTime;
-  tmElements_t lTElements;
-  time_t local_t = t + this->_location.timezone;
-
-  getLocalTime(&lTime);
-  
-  if (lTime.tm_isdst == 1)
-    local_t = local_t + this->_location.DSTOffset;
-
-  breakTime(local_t, lTElements);
-  sprintf(dtBuff, CCAA_TIME, lTElements.Hour, lTElements.Minute, second(lTElements.Second));
-
-return String(dtBuff);
-}
-
-int CCAASetup::getSecond()
-{
-  struct tm lTime;
-
-  getLocalTime(&lTime);
-
-  return lTime.tm_sec;
-}
-
-int CCAASetup::getMinute()
-{
-  struct tm lTime;
-
-  getLocalTime(&lTime);
-
-  return lTime.tm_min;
-}
-*/
 
 // Password Hash - MD5 (32 characters)
 void    CCAASetup::setPasswordHash( String pwdHash ) 

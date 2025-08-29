@@ -36,19 +36,22 @@
 #define CCAA_DEFAULT_CHECK_MOTOR_TEMP_EVERY 15 // Check motor temperature every x seconds
 
 #define CCAA_DEFAULT_ROTATOR_STEPPER_STEPS 400 // Steps for one full rotation of the stepper motor
-#define CCAA_DEFAULT_ROTATOR_GEAR_RATIO 5.0F // Gear ratio of stepper motor to rotator
-#define CCAA_DEFAULT_MOTOR_GEAR_TEETH_COUNT 23 // Motor Gear Teeth Count
-#define CCAA_DEFAULT_ROTATOR_GEAR_TEETH_COUNT 120 // Rotator Gear Teeth Count
+#define CCAA_DEFAULT_ROTATOR_GEAR_RATIO 10.0F // Gear ratio of stepper motor to rotator
+#define CCAA_DEFAULT_MOTOR_GEAR_TEETH_COUNT 16 // Motor Gear Teeth Count
+#define CCAA_DEFAULT_ROTATOR_GEAR_TEETH_COUNT 160 // Rotator Gear Teeth Count
 #define CCAA_DEFAULT_ROTATOR_MICRO_STEPS 16 // MICRO STEPS of the stepper motor
-#define CCAA_DEFAULT_ROTATOR_FULL_ROTATION 32000L // Full rotation of the rotator in steps (multiply previous 3 values)
-#define CCAA_DEFAULT_ROTATOR_SPEED 1 // Medium speed of the rotator (0 = Slow, 1 = Medium, 2 = Fast)
-#define CCAA_DEFAULT_ROTATOR_ACCELERATION 1 // Medium acceleration of the rotator (0 = Slow, 1 = Medium, 2 = Fast)
+#define CCAA_DEFAULT_ROTATOR_FULL_ROTATION 64000L // Full rotation of the rotator in steps (multiply previous 3 values)
+#define CCAA_DEFAULT_ROTATOR_SPEED ROTATOR_RATE_MEDIUM // Medium speed of the rotator (0 = Slow, 1 = Medium, 2 = Fast)
+#define CCAA_DEFAULT_ROTATOR_ACCELERATION ROTATOR_RATE_MEDIUM // Medium acceleration of the rotator (0 = Slow, 1 = Medium, 2 = Fast)
 #define CCAA_DEFAULT_ROTATOR_REVERSE_DIRECTION false // Default direction of the stepper motor (true = clockwise, false = counter-clockwise)
 #define CCAA_DEFAULT_ROTATOR_BACKLASH 0 // Backlash in steps
 #define CCAA_DEFAULT_ROTATOR_POSITION 0.0F // Default position of the rotator in degrees
 #define CCAA_ROTATOR_HOME_IN_STEPS (CCAA_DEFAULT_ROTATOR_FULL_ROTATION/2L) // Default home position in steps is 180 degrees in steps   
 #define CCAA_DEFAULT_ROTATOR_HOME_OFFSET_STEPS  (CCAA_DEFAULT_ROTATOR_FULL_ROTATION/2L) // Default home offset in steps when using default home
-#define CCAA_DEFAULT_ROTATOR_HOME_DIRECTION 0 // Default home direction (0 = forward, 1 = reverse)
+#define CCAA_DEFAULT_ROTATOR_HOMING_DIRECTION 1 // Default home direction (0 = forward, 1 = reverse)
+#define CCAA_DEFAULT_ROTATOR_HOME_TYPE CCAA_ROTATOR_HOME_TO_ZERO // Default home type (0 = Zero, 1 = Offset, 2 = Determine)
+#define CCAA_DEFAULT_ROTATOR_WRAP_POSITION CCAA_ROTATOR_WRAP_180_DEGREES // Default wrap position (0 = 0 degrees, 1 = 90 degrees, 2 = 180 degrees, 3 = 270 degrees)
+#define CCAA_DEFAULT_ROTATOR_HOME_ON_POWER_UP false // Default home on power up (true = home on power up, false = do not home on power up)
 #define MAXIMUM_GPIO_PIN_NUMBER 48 // Maximum GPIO pin number for ESP32 S3
 
 // *************************************************************************************
@@ -97,7 +100,7 @@
 #define CCAA_ROTATOR_MIN_POSITION 0.0F // Minimum position of the rotator in degrees
 #define CCAA_ROTATOR_MAX_POSITION 360.0F  // Maximum position of the rotator
 #define CCAA_ROTATOR_DEFAULT_POSITION 180.0F // Default position of the rotator in degrees
-#define CCAA_ROTATOR_MAXIMUM_WRAP_ANGLE 20.0F // Wrap angle for the rotator in degrees
+#define CCAA_DEFAULT_ROTATOR_WRAP_ANGLE 5.0F // Used to create a +/- wrap zone at the wrap position
 
 // Defaults for Web Authentication
 #define CCAA_DEFAULT_WEB_ID "admin"       // Change to change logon ID
@@ -219,22 +222,34 @@
 #define CCAA_CMD_MCST 26 // Micro Steps of the stepper motor
 #define CCAA_CMD_BKLS 27 // Backlash in steps
 #define CCAA_CMD_RPOS 28 // Rotator Position in degrees
-#define CCAA_CMD_RWOS 29 // Wrap offset to prevent wire wrapping 
+#define CCAA_CMD_RWP 29 // Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME) 
 #define CCAA_CMD_RHOM 30 // Rotator goto home (0 = Normal, 1 = Reverse)
 #define CCAA_CMD_RMSP 31 // Rotator Micro Switch Pin
 #define CCAA_CMD_RSPD 33 // Rotator Speed: High, Medium, Low (0-2)
 #define CCAA_CMD_RACC 34 // Rotator Acceleration: High, Medium, Low (0-2)
 #define CCAA_CMD_RR 35 // Rotator Reverse (0 = Normal, 1 = Reverse)
-#define CCAA_CMD_RGTP 38 // Rotator go to position (degrees)
+#define CCAA_CMD_RGTP 36 // Rotator go to position (degrees)
+#define CCAA_CMD_RRST 37 // Rotator Raw Steps (Get for value, Set move to value position in steps)
 #define CCAA_CMD_RMVG 39 // Rotator moving (0 = Not Moving, 1 = Moving)
-#define CCAA_CMD_PWDH 46   // Password Hash
-#define CCAA_CMD_LEDH 47   // Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
-#define CCAA_CMD_FWUP 48   // Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
-#define CCAA_CMD_UURL 51   // Update URL - points to the HTTP OTA update manifest.json
+#define CCAA_CMD_RHMT 40 // Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
+#define CCAA_CMD_RHMD 41 // Rotator Home Direction (0 = Forward, 1 = Reverse)
+#define CCAA_CMD_RHOS 42 // Rotator Home Offset (in steps)
+#define CCAA_CMD_RHOP 43 // Rotator Home on Power Up (0 = false, 1 = true)
+#define CCAA_CMD_RHMG 44 // Rotator currently homing (0 = Not Homing, 1 = Homing)
+#define CCAA_CMD_RABM 49 // Rotator Abort Move
+#define CCAA_CMD_PWDH 50   // Password Hash
+#define CCAA_CMD_LEDH 51   // Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
+#define CCAA_CMD_FWUP 52   // Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
+#define CCAA_CMD_UURL 53   // Update URL - points to the HTTP OTA update manifest.json
 
-// Constants for calculating Dew Point from Temperature & Humidity
-#define CCAA_MC_A 17.625
-#define CCAA_MC_B 243.04
+// *************************************************************************************
+// Homing needs:
+// 1 - Home type = zero, offset, determine (Determine resets to offset)
+// 2 - Home direction = forward, reverse
+// 3 - Home on power up = true, false
+// 4 - Home offset
+// 5 - home now
+// **************************************************************************************
 
 // *************************************************************************************
 // Defines for Logging via EasyLogger

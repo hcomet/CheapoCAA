@@ -68,27 +68,7 @@ class CCAASetup
         void    setStatusLEDPin( int pin );
         void    setStatusLEDHigh( int highValue );
         void    setHttpOTAURL( String url ) {strlcpy(this->_httpOTAURL, url.c_str(), sizeof(this->_httpOTAURL));};
-
-        // Time related helpers
-        // All return in local time based on time values in CCAALocation
-        // Will convert from GMT to Local if time_t returned
-        // Sting formats as follows:
-        // Date Time format string
-        /* Check
-#define CCAA_MAX_DATETIME_STRING 26
-#define CCAA_DATE "%s, %s %02d %4d" // DDD, MMM dd yyyy ie: Mon, Jan 01, 2024
-#define CCAA_TIME "%02d:%02d:%02d"  // hh:mm:ss ie: 22:00:00 in 24 hour time
-#define CCAA_DATE_TIME "%s, %s %02d %4d %02d:%02d:%02d" // DDD, MMM dd yyyy hh:mm:ss
-        String getDateTime( );
-        String getDateTime( time_t t );
-        String getDate( );
-        String getDate( time_t t );
-        String getTime( );
-        String getTime( time_t t );
-        int    getSecond();
-        int    getMinute();
-*/
-        
+      
         
      private:
         bool _connectWiFi(void);

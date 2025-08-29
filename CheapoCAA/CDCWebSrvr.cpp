@@ -75,7 +75,7 @@ void handleDoOTAUpdate(AsyncWebServerRequest *request, const String& filename, s
   if (final) {
     AsyncWebServerResponse *response = request->beginResponse(302, "text/plain", "Please wait while the device reboots");
     response->addHeader("Refresh", "20");  
-    response->addHeader("Location", "/otaIndex");
+    response->addHeader("Location", "/config");
     request->send(response);
     if (!Update.end(true)){
       Update.printError(Serial);
@@ -459,31 +459,27 @@ void setupServers(void) {
   CCAATCPServer->begin();
   
   // Webserver Handlers
-  CCAAWebServer->on("/CDCStyle.css", HTTP_GET, [](AsyncWebServerRequest *request){
-    request->send(LittleFS, "/CDCStyle.css", "text/css");
+  CCAAWebServer->on("/cheapoStyle.css", HTTP_GET, [](AsyncWebServerRequest *request){
+    request->send(LittleFS, "/cheapoStyle.css", "text/css");
   });
 
-  CCAAWebServer->on("/config", HTTP_GET, [](AsyncWebServerRequest *request) {
-    request->send(LittleFS, "/config.html", "text/html", false, processor);
+  CCAAWebServer->on("/control", HTTP_GET, [](AsyncWebServerRequest *request) {
+    request->send(LittleFS, "/control.html", "text/html", false, processor);
   });
 
   // javascript 
-  CCAAWebServer->on("/CDCjs.js", HTTP_GET, [](AsyncWebServerRequest *request) {
-   request->send(LittleFS, "/CDCjs.js", "text/javascript");
+  CCAAWebServer->on("/cheapoJS.js", HTTP_GET, [](AsyncWebServerRequest *request) {
+   request->send(LittleFS, "/cheapoJS.js", "text/javascript");
   });
 
-  // dashboard is default page
+  // rotator control is default page
   CCAAWebServer->on("/", HTTP_GET, [](AsyncWebServerRequest *request) {
-   request->send(LittleFS, "/dashboard.html", "text/html", false, processor);
+   request->send(LittleFS, "/control.html", "text/html", false, processor);
   });
 
-  CCAAWebServer->on("/dashboard", HTTP_GET, [](AsyncWebServerRequest *request) {
-    request->send(LittleFS, "/dashboard.html", "text/html", false, processor);
-  });
-
-  // Device management
-  CCAAWebServer->on("/otaIndex", HTTP_GET, [](AsyncWebServerRequest *request) {
-    request->send(LittleFS, "/otaindex.html",  "text/html", false, processor);
+  // Rotator configuration 
+  CCAAWebServer->on("/config", HTTP_GET, [](AsyncWebServerRequest *request) {
+    request->send(LittleFS, "/config.html",  "text/html", false, processor);
   });
 
   // File management
@@ -494,13 +490,6 @@ void setupServers(void) {
   CCAAWebServer->on("/filelist", HTTP_GET, [](AsyncWebServerRequest *request) {
     request->send(200, "text/html", filelist, processor);
   });
-
-  // Assorted special function pages and images
-  /* Check 
-  CCAAWebServer->on(CDC_EXTERNALSOURCE_ICONURL, HTTP_GET, [](AsyncWebServerRequest *request) {
-    request->send(LittleFS, CDC_EXTERNALSOURCE_ICONURL, "image/png");
-  });
-  */  // Check
 
   CCAAWebServer->on("/WiFiAPmode.png", HTTP_GET, [](AsyncWebServerRequest *request) {
     request->send(LittleFS, "/WiFiAPmode.png", "image/png");

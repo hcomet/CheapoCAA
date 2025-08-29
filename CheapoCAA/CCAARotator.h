@@ -53,6 +53,21 @@ const int CCAA_ROTATOR_DIRECTION[2] = {
     -1  // Reverse
 };
 
+enum CCAA_ROTATOR_WRAP_POSITION
+{
+        CCAA_ROTATOR_WRAP_0_DEGREES = 0, // 0
+        CCAA_ROTATOR_WRAP_90_DEGREES,     // 1
+        CCAA_ROTATOR_WRAP_180_DEGREES,    // 2
+        CCAA_ROTATOR_WRAP_270_DEGREES      // 3
+};
+
+const float CCAA_ROTATOR_WRAP_POSITION_DEGREES[4] = {
+    0.0,   // 0 degrees
+    -90.0,  // 90 degrees
+    180.0, // 180 degrees
+    90.0  // 270 degrees
+};
+
 enum CCAA_ROTATOR_HOME_TYPE
 {
     CCAA_ROTATOR_HOME_TO_ZERO = 0,      // Home then stay at zero
@@ -86,10 +101,16 @@ public:
         void setRotatorAcceleration(int acceleration);
         void setRotatorReverse(int reverse);
         void setMoveToPosition(float position);
-        void setWrapOffset(long offset);
+        void setRotatorWrapPosition(CCAA_ROTATOR_WRAP_POSITION wrapPosition);
         void setCurrentAsHomePosition();
         void setRotatorHome(int reverse );
         void setRotatorHomeType(CCAA_ROTATOR_HOME_TYPE homeType);
+        void setRotatorHomingDirection(int direction) {this->_rotatorHomingDirection = direction; };
+        void setRotatorHomeOffset(long offset);
+        void setRotatorHomeOnPowerUp(bool homeOnPowerUp) { this->_rotatorHomeOnPowerUp = homeOnPowerUp; };
+        void setRotatorRawStepsPosition(long steps);
+        void setRotatorNotMoving() { this->_rotatorMoving = false; };
+
 
         int getDirPin() { return this->_dirPin; };
         int getStepPin() { return this->_stepPin; };
@@ -113,13 +134,20 @@ public:
         int getRotatorAcceleration() { return this->_rotatorAcceleration; };
         int getRotatorReverse() { return (int)this->_rotatorReverseDirection; };
         long getRotatorStepsPerRotation() { return this->_rotatorStepsPerRotation; };
-        long getWrapOffset() { return this->_wrapOffset; };
+        CCAA_ROTATOR_WRAP_POSITION getRotatorWrapPosition() { return this->_rotatorWrapPosition; };
         int getRotatorHome() { return (this->_rotatorHomingDirection == -1) ? 1 : 0; };
+        CCAA_ROTATOR_HOME_TYPE getRotatorHomeType() { return this->_rotatorHomeType; };
+        int getRotatorHomingDirection() { return this->_rotatorHomingDirection; };
+        long getRotatorHomeOffset() { return this->_rotatorHomeOffset; };
+        bool getRotatorHomeOnPowerUp() { return this->_rotatorHomeOnPowerUp; };
+        bool getRotatorHoming() { return this->_rotatorHoming; };
+        long getRotatorRawStepsPosition();
+        bool getRotatorMoving();
 
-        bool abortMove();
-        bool rotatorMoving();
+        bool rotatorAbortMove();
         void updateMotorTemperature();
         void homeRotator();
+        bool isRotatorReady();
 
         ESP_FlexyStepper *stepper;
         TMC2209 *driver;
@@ -130,11 +158,12 @@ private:
 
         HardwareSerial & _serialStream = CCAA_DEFAULT_DRIVER_SERIAL_PORT;
 
+        void _performRotationTo(long targetSteps);
         long _degreesToSteps(float degrees) { return (long)(roundf(degrees * this->_rotatorStepsPerDegree)); };
         float _stepsToDegrees(long steps) { return (float)steps / this->_rotatorStepsPerDegree; }; 
         long _calculateTargetPositionInSteps(float position);
-        float _calculateCurrentPositionInDegrees(long currentPositionInSteps); 
-        //void _rotatorLimitSwitchTriggeredCallback(); // Callback for limit switch triggered    
+        float _calculateCurrentPositionInDegrees(long currentPositionInSteps);
+        void _calculateAndSetWrapZone();  
 
         bool _rotatorEnabled;
         int _dirPin;                  // DIR GPIO pin
@@ -162,11 +191,19 @@ private:
         bool _rotatorReverseDirection; 
         int _rotatorLastDirection; // Last direction of the rotator
         long _homePosition = 0; // Home position in steps
-        long _wrapOffset; // Home offset in steps
+        CCAA_ROTATOR_WRAP_POSITION _rotatorWrapPosition; // Wrap position to prevent wire wrapping
+        long _rotatorWrapOffset; // Wire wrap position offset in steps
+        float _rotatorWrapAngle;  // Wrap angle in degrees
+        long _rotatorWrapZone1; // Wrap zone 1 in steps
+        long _rotatorWrapZone2; // Wrap zone 2 in steps
+        int _rotatorWrapZoneEntry; 
+        bool _rotatorMoving; // Flag to indicate if the rotator is currently moving
         bool _rotatorHoming; // Flag to indicate if the rotator is currently homing
         int _rotatorHomingDirection; // Direction of homing
         bool _rotatorHomeNow; // Flag to indicate if the rotator should home now
         CCAA_ROTATOR_HOME_TYPE _rotatorHomeType;
+        long _rotatorHomeOffset; // Home offset in steps
+        bool _rotatorHomeOnPowerUp; // Flag to indicate if the rotator should home on power up
 
 };
 
