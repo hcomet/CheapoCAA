@@ -87,14 +87,13 @@ public:
         void setMsPin(int pin) { this->_msPin = pin; };
         void setTxPin(int pin) { this->_txPin = pin; };
         void setRxPin(int pin) { this->_rxPin = pin; };
-        void setDriverRunCurrent(int current) { this->_DriverRunCurrent = current; };
-        void setDriverHoldCurrent(int current) { this->_DriverHoldCurrent = current; };
-        void setMotorTemperaturePin(int pin) { this->_motorTemperaturePin = pin; };
+        void setDriverRunCurrent(int current);
+        void setDriverHoldCurrent(int current);
+        void setMotorTemperaturePin(int pin);
         void setMotorStepsPerRotation(int steps) { this->_motorStepsPerRotation = steps; };
-        void setGearRatio(float ratio) { this->_gearRatio = ratio; };
         void setMotorGearTeethCount(int count);
         void setRotatorGearTeethCount(int count);
-        void setMicroSteps(int steps) { this->_microSteps = steps; };
+        void setMicroSteps(int steps);
         void setBacklash(int steps);
         void setRotatorPosition(float position); // Set the current position of the rotator in degrees
         void setRotatorSpeed(int speed);
@@ -147,7 +146,8 @@ public:
         bool rotatorAbortMove();
         void updateMotorTemperature();
         void homeRotator();
-        bool isRotatorReady();
+        bool isRotatorReady() {return (this->_rotatorEnabled &&  !this->isRotatorBusy()); };;
+        bool isRotatorBusy() {return (this->_rotatorHoming || this->_rotatorMoving); };
 
         ESP_FlexyStepper *stepper;
         TMC2209 *driver;
@@ -158,12 +158,14 @@ private:
 
         HardwareSerial & _serialStream = CCAA_DEFAULT_DRIVER_SERIAL_PORT;
 
+        void _calculateAndSetMechanics();
         void _performRotationTo(long targetSteps);
         long _degreesToSteps(float degrees) { return (long)(roundf(degrees * this->_rotatorStepsPerDegree)); };
         float _stepsToDegrees(long steps) { return (float)steps / this->_rotatorStepsPerDegree; }; 
         long _calculateTargetPositionInSteps(float position);
         float _calculateCurrentPositionInDegrees(long currentPositionInSteps);
         void _calculateAndSetWrapZone();  
+        void _targetPositionReachedCallback(long steps);
 
         bool _rotatorEnabled;
         int _dirPin;                  // DIR GPIO pin
@@ -174,6 +176,7 @@ private:
         int _rxPin;                   // Hardware Serial RX GPIO pin
         int _DriverRunCurrent;     // TMC2209 Run Current (0-100)
         int _DriverHoldCurrent;    // TMC2209 Hold Current (0-100)
+        bool _motorTemperatureAvailable; // Motor temperature sensor configured
         int _motorTemperaturePin;     // Motor Temperature Sensor GPIO pin
         float _motorTemperature;        // Motor Temperature (degrees C)
         int _motorStepsPerRotation;         // Steps for one full rotation of the stepper motor

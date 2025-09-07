@@ -20,6 +20,8 @@
             <div class="hidden"> <!-- Set of items with values needed for JS to work but do not display-->
                 <input type="number" id="RMVGH" data-cdc="%RMVG%">
                 <input type="number" id="RHMGH" data-cdc="%RHMG%">
+                <input type="number" id="MTPP" data-cdc="%MTPP%">
+                <input type="number" id="MTP" data-cdc="%MTP%">
                 <div class="cfln">
                     <cfvl>
                         <div class="crdg"><input type="number" name="RSTR" step="1" min="1" class="cinp"
@@ -31,51 +33,72 @@
             <div class="rotatorBox">
                 <button type="button" class="homing" id="RHOM" onclick="homeRotator()">Home</button>
                 <button type="button" class="eStop" onclick="emergencyStop()">STOP</button>
-                <svg id="rotator" xmlns="http://www.w3.org/2000/svg" width="400" height="400"
+                <svg id="controlDisplay" xmlns="http://www.w3.org/2000/svg" width="400" height="400"
                     viewBox="0 0 610 600">
-                    <g id="face">
-                        <circle class="circle" cx="300" cy="300" r="230"></circle>
-                        <path class="degree-marks" d="M80 300 100 300M87.5 243.06 106.81 248.24M109.47 190 126.79 200M144.44 144.44 158.58 158.58M190 109.47 200 126.79M243.06 87.5 248.24 106.81M300 80 300 100M356.94 87.5 351.76 106.81M410 109.47 400 126.79M455.56 144.44 441.42 158.58M490.53 190 473.21 200M512.5 243.06 493.19 248.24
-                        "></path>
-                        <path class="degree-marks"
-                            d="M87.5 356.94 106.81 351.76M109.47 410 126.79 400M144.44 455.56 158.58 441.42M190 490.53 200 473.21M243.06 512.5 248.24 493.19M300 520 300 500M356.94 512.5 351.76 493.19M410 490.53 400 473.21M455.56 455.56 441.42 441.42M490.53 410 473.21 400M512.5 356.94 493.19 351.76M520 300 500 300">
-                        </path>
-                        <text id="0DegreeText" x="305" y="45" font-size="24" text-anchor="middle">0&deg;</text>
-                        <text id="90DegreeText" x="45" y="308" font-size="24" text-anchor="end">90&deg;</text>
-                        <text id="270DegreeText" x="555" y="308" font-size="24" text-anchor="start">270&deg;</text>
-                        <text id="180DegreeText" x="305" y="570" font-size="24" text-anchor="middle">180&deg;</text>
-                        <!-- <circle class="mid-circle" cx="300" cy="300" r="16.2"/>-->
+                    <g id="rotator">
+                        <g id="face">
+                            <circle class="circle" cx="300" cy="300" r="230"></circle>
+                            <path class="degree-marks" d="M80 300 100 300M87.5 243.06 106.81 248.24M109.47 190 126.79 200M144.44 144.44 158.58 158.58M190 109.47 200 126.79M243.06 87.5 248.24 106.81M300 80 300 100M356.94 87.5 351.76 106.81M410 109.47 400 126.79M455.56 144.44 441.42 158.58M490.53 190 473.21 200M512.5 243.06 493.19 248.24
+                                    "></path>
+                            <path class="degree-marks"
+                                d="M87.5 356.94 106.81 351.76M109.47 410 126.79 400M144.44 455.56 158.58 441.42M190 490.53 200 473.21M243.06 512.5 248.24 493.19M300 520 300 500M356.94 512.5 351.76 493.19M410 490.53 400 473.21M455.56 455.56 441.42 441.42M490.53 410 473.21 400M512.5 356.94 493.19 351.76M520 300 500 300">
+                            </path>
+                            <text id="0DegreeText" x="305" y="45" font-size="24"
+                                text-anchor="middle">0&deg;</text>
+                            <text id="90DegreeText" x="45" y="308" font-size="24"
+                                text-anchor="end">90&deg;</text>
+                            <text id="270DegreeText" x="555" y="308" font-size="24"
+                                text-anchor="start">270&deg;</text>
+                            <text id="180DegreeText" x="305" y="570" font-size="24"
+                                text-anchor="middle">180&deg;</text>
+                            <!-- <circle class="mid-circle" cx="300" cy="300" r="16.2"/>-->
+                        </g>
+                        <g id="cameraBox"
+                            style="fill:white;stroke:blue;stroke-width:5;fill-opacity:0.8;stroke-opacity:0.9;transform-origin: 300px 300px;">
+                            <rect x="130" y="180" width="340" height="240" />
+                            <path d="M230 420 L230 390 L135 390 L300 185 L465 390 L370 390 L370 420 Z" />
+                            <text id="rawStepsText" x="300" text-anchor="middle" font-size="24" y="410"
+                                style="stroke-width:1;">30500</text>
+                        </g>
+                        <g id="wrapPointer">
+                            <!--<path d="M300 550V500" style="stroke:red;stroke-width:15;"/>
+                                    <polygon points="280,520 320,520 300,480" style="stroke:red;fill:red;"></polygon>
+                                    <text x="300" y="517" text-anchor="middle" style="stroke:white;fill:white" font-size="20">W</text>-->
+                            <path d="M300 50V100" style="stroke:red;stroke-width:15;" />
+                            <polygon points="280,80 320,80 300,120" style="stroke:red;fill:red;"></polygon>
+                            <text x="300" y="97" text-anchor="middle" style="stroke:white;fill:white"
+                                font-size="20">W</text>
+                        </g>
+                        <g id="homePointer">
+                            <path d="M300 50V100" style="stroke:green;stroke-width:15;" />
+                            <polygon points="280,80 320,80 300,120" style="stroke:green;fill:green;"></polygon>
+                            <text x="300" y="97" text-anchor="middle" style="stroke:white;fill:white"
+                                font-size="20">H</text>
+                        </g>
+                        <g id="positionDegrees">
+                            <text id="positionDegreesText" text-anchor="middle" x="300" y="320" font-size="48"
+                                fill="black" stroke="black">20&deg;</text>
+                        </g>
                     </g>
-                    <g id="cameraBox"
-                        style="fill:white;stroke:blue;stroke-width:5;fill-opacity:0.8;stroke-opacity:0.9;transform-origin: 300px 300px;">
-                        <rect x="130" y="180" width="340" height="240" />
-                        <path d="M230 420 L230 390 L135 390 L300 185 L465 390 L370 390 L370 420 Z" />
-                        <text id="rawStepsText" x="300" text-anchor="middle" font-size="24" y="410"
-                            style="stroke-width:1;">30500</text>
-                    </g>
-                    <g id="wrapPointer">
-                        <!--<path d="M300 550V500" style="stroke:red;stroke-width:15;"/>
-                        <polygon points="280,520 320,520 300,480" style="stroke:red;fill:red;"></polygon>
-                        <text x="300" y="517" text-anchor="middle" style="stroke:white;fill:white" font-size="20">W</text>-->
-                        <path d="M300 50V100" style="stroke:red;stroke-width:15;" />
-                        <polygon points="280,80 320,80 300,120" style="stroke:red;fill:red;"></polygon>
-                        <text x="300" y="97" text-anchor="middle" style="stroke:white;fill:white"
-                            font-size="20">W</text>
-                    </g>
-                    <g id="homePointer">
-                        <path d="M300 50V100" style="stroke:green;stroke-width:15;" />
-                        <polygon points="280,80 320,80 300,120" style="stroke:green;fill:green;"></polygon>
-                        <text x="300" y="97" text-anchor="middle" style="stroke:white;fill:white"
-                            font-size="20">H</text>
-                    </g>
-                    <g id="positionDegrees">
-                        <text id="positionDegreesText" text-anchor="middle" x="300" y="320" font-size="48"
-                            fill="black" stroke="black">20&deg;</text>
+                    <g id="tempGauge" transform="translate(0 -25)">
+                        <path d="M 16.7 575  A 50 50 0 1 1 103.3 575" stroke="black" fill="none"
+                            stroke-width="16" stroke-linecap="round"></path>
+                        <path d="M 16.7 575 A 50 50 0 0 1 60 500" stroke="lightgreen" fill="none" stroke-width="10"
+                            stroke-linecap="round"></path>
+                        <path d="M 60 500 A 50 50 0 0 1 103.3 575" stroke="red" fill="none" stroke-width="10"
+                            stroke-linecap="round"></path>
+                        <path d="M 27.9 511.7 A 50 50 0 0 1 92.1 511.7" stroke="yellow" fill="none"
+                            stroke-width="10"></path>
+                        <text id="motorTempDegrees" text-anchor="middle" x="60" y="600" font-size="24"
+                            fill="black" stroke="black"></text>
+                        <path id="tempIndicator" d="M 60 560 L55 570 L60 497.5 L65 570 Z" fill="none"
+                            stroke="none"></path>
+                        <circle cx="60" cy="550" r="7.5" fill="black" stroke="black"></circle>
                     </g>
                 </svg>
                 <span class="flipRotatorBox">
-                <input type="checkbox" id="flipRotatorBox"  />
-                <label for="0">Check to flip.</label></span>
+                    <input type="checkbox" id="flipRotatorBox" />
+                    <label for="0">Check to flip.</label></span>
             </div><!-- .rotatorbox -->
             <hr class="confighr" >
             <h2>Rotator Positioning</h2>

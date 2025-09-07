@@ -60,6 +60,16 @@ function onLoad(event) {
             }
             orientRotatorBox();
         });
+        // if flip is present then Motor temp is also present
+        if (document.getElementById("MTPP").dataset.cdc < 0) {
+            // Hide the temperature gauge
+            document.getElementById("tempGauge").style = "display: none;";
+        } else {
+            var motorTemp = removeUnits(document.getElementById("MTP").dataset.cdc);
+            
+            displayMotorTemp(motorTemp);
+            setTimeout(updateMotorTemp(), 30000);
+        }
     }
     if (homingElement) {
         if (homingElement.dataset.cdc == "1") {
@@ -280,7 +290,7 @@ function orientRotatorBox() {
         degreeText180.style.transform="matrix(-1, 0, 0, 1, 600, 0)";
         rawStepsText.style.transform="matrix(-1, 0, 0, 1, 600, 0)";
         positionDegreesText.style.transform="matrix(-1, 0, 0, 1, 600, 0)";
-        rotator.style.transform="matrix(-1, 0, 0, 1, 0, 0)";
+        rotator.style.transform="matrix(-1, 0, 0, 1, 600, 0)";
     } else {
         console.log("unFlip the rotator.")
         degreeText0.style.transform="matrix(1, 0, 0, 1, 0, 0)";
@@ -352,6 +362,65 @@ function updateHAndWPointers() {
 
         document.getElementById("rawStepsText").textContent = rawPosition;
     }
+}
+
+function displayMotorTemp( motorTemp ) {
+    var tempTextElement = document.getElementById("motorTempDegrees");
+    var dialIndicatorElement = document.getElementById("tempIndicator");
+    var rotateBy = 0;
+
+    if (motorTemp > -100) {
+        dialIndicatorElement.setAttribute("stroke", "none");
+        dialIndicatorElement.setAttribute("fill", "none");
+        tempTextElement.textContent = motorTemp + "\u00B0C";
+
+        if (motorTemp < 0) {
+            rotateBy = -120;  // min
+        } else if (motorTemp < 50) {
+            rotateBy = ((motorTemp/50) * 80) - 120;  // green
+        } else if (motorTemp < 60) {
+            rotateBy = (((motorTemp-50)/10) * 80) - 40;  // yellow
+        } else if (motorTemp < 80) {
+            rotateBy = (((motorTemp-60)/20) * 80) + 40;  // red
+        } else {
+            rotateBy = 120;
+        }
+        
+        dialIndicatorElement.style= "transform-origin: 60px 550px; transform: rotate(" + rotateBy + "deg)";
+        dialIndicatorElement.setAttribute("stroke", "black");
+        dialIndicatorElement.setAttribute("fill", "black");
+    } else {
+        tempTextElement.textContent = "-NA-";
+        dialIndicatorElement.setAttribute("stroke", "none");
+        dialIndicatorElement.setAttribute("fill", "none");
+    }
+
+}
+
+function updateMotorTemp()
+{
+    var motorTempCmd = "MTP";
+    var xhr = new XMLHttpRequest();
+    var txId = Math.random() * 1000; // Generate a random transaction ID
+    xhr.open('POST', "/getvalue", true);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.responseType = "json";
+    xhr.onreadystatechange = () => {
+        if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
+            var jsonResponse = xhr.response;
+            console.log( txId + " JSON Response: ", jsonResponse);
+            var itemId = Object.keys(jsonResponse)[0];
+            if (itemId == motorTempCmd) {
+                var value = Object.values(jsonResponse)[0];
+                displayMotorTemp(removeUnits(value));
+            } else {
+                console.log("Motor temp check out of sync with other requests: " + itemId);
+            }
+        }
+    };
+    console.log("Send motor temp POST request: " + txId);
+    xhr.send("get=" + motorTempCmd);
+    setTimeout(updateMotorTemp, 30000);
 }
 
 function checkIfRotatorMoving() {
@@ -500,8 +569,10 @@ function setChangeItem( item ) {
 
     if (document.getElementById(inputId)) {
         var element = document.getElementById(inputId);
-        element.oninput = (event) => { document.getElementById(itemId).disabled = false;
-            document.getElementById(itemId).onclick = function() {sendValue(itemId);};};
+        element.oninput = (event) => { 
+                    document.getElementById(itemId).disabled = false;
+                    document.getElementById(itemId).onclick = function() {sendValue(itemId);};
+            };
         // console.log("Found inputID: " + inputId + " type: " + element.type);
         switch (element.type){
             case "number":
@@ -554,7 +625,8 @@ function setChangeItem( item ) {
                 element.value = 3;
                 break;
             default:
-                console.log("Bad Select value: <" + element.dataset.cdc + "> for " + itemId);
+                element.value = Number(element.dataset.cdc);
+                //console.log("Bad Select value: <" + element.dataset.cdc + "> for " + itemId);
                 break;
         }
 
@@ -582,7 +654,7 @@ function logoutCDC() {
     var xhr = new XMLHttpRequest();
     xhr.open("GET", "/logout", true);
     xhr.send();
-    setTimeout(function(){ window.open("/dashboard","_self"); }, 1000);
+    setTimeout(function(){ window.open("/","_self"); }, 1000);
 }
 
 function httpOTAAvailability( value) {
