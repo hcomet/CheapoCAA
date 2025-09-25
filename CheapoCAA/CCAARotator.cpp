@@ -13,28 +13,36 @@
 #include "CCAASetup.h"
 #include "CCAARotator.h"
 
-// Error messages
-const char rotatorNotReady[] = "Rotator is not ready.";
-const char rotatorIsBusy[] = "Rotator is busy.";
-const char invalidValue[] = "Invalid value: ";
+// Globals used in interrupt handler and callback
+long targetBacklashOffsetSteps = 0L;
+bool limitSwitchTriggered = false; // Global flag to indicate if limit switch is triggered
+
+void rotatorLimitSwitchInterruptHandler()
+{
+    theRotator->stepper->emergencyStop( true ); // Stop the stepper motor immediately
+    limitSwitchTriggered = true; // Set the limit switch triggered flag
+}
 
 void targetPositionReachedCallback(long steps)
 {
     if (!theRotator->getRotatorHoming()) {
-        long targetSteps = theRotator->stepper->getCurrentPositionInSteps();
+        long targetSteps = steps; 
         long maxSteps = theRotator->getRotatorStepsPerRotation();
-        
+
+        if (targetBacklashOffsetSteps != 0L) {
+            targetSteps -= targetBacklashOffsetSteps;
+            targetBacklashOffsetSteps = 0L;
+        }
+
         if (targetSteps < 0) {
             targetSteps += maxSteps;
-            theRotator->stepper->setCurrentPositionInSteps(targetSteps);
-            theRotator->stepper->setTargetPositionInSteps(targetSteps);
         } else if (targetSteps > maxSteps) {
             targetSteps -= maxSteps;
-            theRotator->stepper->setCurrentPositionInSteps(targetSteps);
-            theRotator->stepper->setTargetPositionInSteps(targetSteps);
         }
+
+        theRotator->stepper->setCurrentPositionInSteps(targetSteps);
+        theRotator->stepper->setTargetPositionInSteps(targetSteps);
         theRotator->setRotatorNotMoving();
-       //currentPosition = theRotator->getRotatorPosition();
     }
 }
 
@@ -46,14 +54,15 @@ CCAARotator::CCAARotator(void)
     this->stepper = new ESP_FlexyStepper();
     this->stepper->startAsService(0); // Start the stepper service on core 0
     this->driver = new TMC2209();
-    // this->oneWire = new OneWire(this->); move to setup
     this->_DriverHoldCurrent = CCAA_DEFAULT_DRIVER_HOLD_CURRENT;
     this->_DriverRunCurrent = CCAA_DEFAULT_DRIVER_RUN_CURRENT;
     this->_dirPin = CCAA_DEFAULT_DRIVER_DIR_PIN;
     this->_stepPin = CCAA_DEFAULT_DRIVER_STEP_PIN;
     this->_enPin = CCAA_DEFAULT_DRIVER_EN_PIN;
     this->_msPin = CCAA_DEFAULT_MICRO_SWITCH_PIN; 
+    this->_rotatorMode = CCAA_DEFAULT_ROTATOR_MODE;
     this->_backlash = CCAA_DEFAULT_ROTATOR_BACKLASH;
+    this->_rotatorStepAdjustment = 0L;
     this->_txPin = CCAA_DEFAULT_DRIVER_TX_PIN;
     this->_rxPin = CCAA_DEFAULT_DRIVER_RX_PIN;
     this->_microSteps = CCAA_DEFAULT_ROTATOR_MICRO_STEPS;
@@ -67,7 +76,8 @@ CCAARotator::CCAARotator(void)
     this->_rotatorHomingDirection = CCAA_DEFAULT_ROTATOR_HOMING_DIRECTION;
     this->_rotatorWrapPosition = CCAA_DEFAULT_ROTATOR_WRAP_POSITION;
     this->_rotatorWrapOffset = this->_stepsToDegrees(CCAA_ROTATOR_WRAP_POSITION_DEGREES[this->_rotatorWrapPosition]);
-    this->_rotatorWrapAngle = CCAA_DEFAULT_ROTATOR_WRAP_ANGLE; // Set the wrap angle in degrees
+    this->_rotatorAbsolutePositionOffset = 0L;
+    this->_rotatorActiveDegrees = CCAA_DEFAULT_ROTATOR_ACTIVE_DEGREES; // Set the active degrees
     this->_rotatorPosition = CCAA_DEFAULT_ROTATOR_POSITION;
     this->_lastMoveToPosition = CCAA_DEFAULT_ROTATOR_POSITION;
     this->_rotatorSpeed = CCAA_DEFAULT_ROTATOR_SPEED;
@@ -94,7 +104,9 @@ bool CCAARotator::setEnabled()
     this->_rotatorEnabled = true;
     LOG_DEBUG("setEnabled", "Rotator enabling rotator.");
     // Set driver configuration
-    this->driver->setup(this->_serialStream, CCAA_DEFAULT_DRIVER_SERIAL_BAUD, TMC2209::SERIAL_ADDRESS_0, this->_rxPin, this->_txPin);
+    this->driver->setup(this->_serialStream, CCAA_DEFAULT_DRIVER_SERIAL_BAUD, TMC2209::SERIAL_ADDRESS_0, this->_rxPin, this->_txPin);  
+    this->driver->clearReset();
+    this->driver->clearDriveError();
     this->driver->setHardwareEnablePin(this->_enPin);
     this->driver->setMicrostepsPerStep(this->_microSteps);
     this->driver->setPowerDownDelay(10);
@@ -125,8 +137,7 @@ bool CCAARotator::setEnabled()
     this->setRotatorSpeed(this->_rotatorSpeed);
     this->setRotatorAcceleration(this->_rotatorAcceleration);
     this->setRotatorWrapPosition(this->_rotatorWrapPosition);
-    this->_calculateAndSetWrapZone();
-    this->_rotatorWrapZoneEntry = 0;
+    this->_rotatorWrapZoneExit = 0;
 
     // Set the target reached callback
     this->stepper->registerTargetPositionReachedCallback(targetPositionReachedCallback);
@@ -168,6 +179,8 @@ bool CCAARotator::setEnabled()
         this->stepper->setTargetPositionInSteps(setPositionInSteps);
     }
     this->_lastMoveToPosition = this->_rotatorPosition; // Initialize last move to position
+    this->_calculateActiveZone();
+
     
     LOG_DEBUG("setEnabled", "Rotator enabled with Stepper and TMC2209 configured");
 
@@ -204,114 +217,128 @@ void CCAARotator::setMoveToPosition(float position)
 
 void CCAARotator::_performRotationTo(long targetSteps)
 {
+    auto adjustStepRange = [this](long a) -> long {
+        if (a <= 0L) {return a + this->_rotatorStepsPerRotation;}
+        if (a >= this->_rotatorStepsPerRotation) {return a - this->_rotatorStepsPerRotation;}
+        return a; 
+    };
+
     if (this->isRotatorReady())
     {
-        if (targetSteps >= 0L && targetSteps <= this->_rotatorStepsPerRotation) 
+        if (((targetSteps >= 0L) && (targetSteps <= this->_rotatorStepsPerRotation) && 
+            (this->_testPositionInZone(targetSteps, this->_rotatorActiveZoneStart, this->_degreesToSteps(this->_rotatorActiveDegrees)))) ||
+            (this->_rotatorMode == 1)) // Check target position is valid or in configure mode
         {
             long currentPosition = this->stepper->getCurrentPositionInSteps();
-            long stepsToMove = targetSteps - currentPosition;
+            long stepsToMove = abs(targetSteps - currentPosition);
             long moveDirection = (targetSteps > currentPosition) ? 1L : -1L;
+            bool wrapZoneMove = false;
 
             if (stepsToMove == 0) {
                 LOG_DEBUG("_performRotationTo", "Steps to move is zero. Return without moving.");
                 return;
             }
 
+            if ((stepsToMove > (this->_rotatorStepsPerRotation / 2L)) && (this->_rotatorMode == 0)) {
+                // If the distance to move is more than half a rotation, take the shorter path. Check for wrap issues later.
+                LOG_DEBUG("_performRotationTo", "Take shortest path. Adjusting steps to move.");
+                stepsToMove = (this->_rotatorStepsPerRotation - stepsToMove);
+                moveDirection *= -1;
+            }
+
             this->_rotatorMoving = true; // Set moving flag to true
-            LOG_DEBUG("_performRotationTo", "Check for Wrap Zone target zone1: " << this->_rotatorWrapZone1 << " zone2: " << this->_rotatorWrapZone2);
-            if ((targetSteps <= this->_rotatorWrapZone1) || (targetSteps >= this->_rotatorWrapZone2))
-            {
-                // target is inside the wrap zone
-                if (this->_rotatorWrapZoneEntry == 0)
-                {
-                    this->_rotatorWrapZoneEntry = (targetSteps <= this->_rotatorWrapZone1) ? 1 : 2;
-                    // Take shortest distance to wrap zone and set zone entry appropriately
-                    if (abs(stepsToMove) > (this->_rotatorStepsPerRotation/2L)) {
-                        stepsToMove = this->_rotatorStepsPerRotation - abs(stepsToMove);
-                        moveDirection *= -1;
-                        this->_rotatorWrapZoneEntry = (currentPosition <= (this->_rotatorStepsPerRotation/2L)) ? 1 : 2;
-                    } else {
-                        this->_rotatorWrapZoneEntry = (targetSteps <= this->_rotatorWrapZone1) ? 1 : 2;
-                    }
 
-                    LOG_DEBUG("setMoveToPosition", "Entering wrap zone for the first time. Wrap zone entry: " << this->_rotatorWrapZoneEntry);
+            if ((this->_rotatorActiveDegrees > 360.0F) && (this->_rotatorMode == 0)) {
+                // Active zone is full rotation plus buffer need to handle wrap zones 
+                // For active zone > 360, wrap zone goes from active end to start
 
-                }
-                else
+                LOG_DEBUG("_performRotationTo", "Possible wrap zone move. ActiveStart: " << this->_rotatorActiveZoneStart
+                            << ", activeEnd: " << this->_rotatorActiveZoneEnd << ", targetSteps: " << targetSteps << ", currentPosition: " << currentPosition <<
+                            ", stepsToMove: " << stepsToMove << ", moveDirection: " << moveDirection << ", wrapZoneExit: " << this->_rotatorWrapZoneExit);
+                if ((targetSteps >= this->_rotatorActiveZoneEnd) && (targetSteps <= this->_rotatorActiveZoneStart))
                 {
-                    if (abs(stepsToMove) > this->_rotatorWrapZone1)
+                    // target is inside the wrap zone
+                    if (this->_rotatorWrapZoneExit == 0)
                     {
-                        // target is in the other half of the wrap zone, recalculate the steps to move
-                        if (moveDirection == 1)
-                        {
-                            // Moving from wrap zone 1 to wrap zone 2
-                            LOG_DEBUG("setMoveToPosition", "Moving from wrap zone 1 to wrap zone 2");
-                            stepsToMove = currentPosition + (this->_rotatorStepsPerRotation - targetSteps);
-                        }
-                        else
-                        {
-                            // Moving from wrap zone 2 to wrap zone 1
-                            LOG_DEBUG("setMoveToPosition", "Moving from wrap zone 2 to wrap zone 1");
-                            stepsToMove = (this->_rotatorStepsPerRotation - currentPosition) + targetSteps;
+                        // First time entering the wrap zone, set the exit direction
+                        this->_rotatorWrapZoneExit = -1 * moveDirection;
+
+                        LOG_DEBUG("_performRotationTo", "Entering wrap zone for the first time. Wrap zone exit: " << this->_rotatorWrapZoneExit);
+
+                    } 
+
+                    wrapZoneMove = true;
+                
+                } else if (this->_rotatorWrapZoneExit != 0)
+                {
+                    // Moving from inside the wrap zone to outside the wrap zone
+                    LOG_DEBUG("_performRotationTo", "Exiting wrap zone. Wrap zone exit: " << this->_rotatorWrapZoneExit);
+                    if (this->_rotatorWrapZoneExit != moveDirection) {
+                        if (stepsToMove > this->_rotatorStepsPerRotation) {
+                            stepsToMove -= this->_rotatorStepsPerRotation;
+                        } else {
+                            stepsToMove = this->_rotatorStepsPerRotation - abs(stepsToMove);
                         }
                         moveDirection *= -1;
+                        LOG_DEBUG("_performRotationTo", "Exiting wrap zone, needed to be reversed, move direction now: " << moveDirection);
                     }
                     
+                    this->_rotatorWrapZoneExit = 0;
+                    wrapZoneMove = true;
                 }
 
             }
-            else
-            {
-                // target is outside the wrap zone
-                if (this->_rotatorWrapZoneEntry != 0)
-                {
-                    // Leaving a wrap zone but must exit through the same zone as entered
-                    if ((currentPosition <= this->_rotatorWrapZone1) && (this->_rotatorWrapZoneEntry == 2))
-                    {
-                        // Must exit back through zone 2
-                        stepsToMove = currentPosition + (this->_rotatorStepsPerRotation - targetSteps);
+
+            // Check to see if path crosses the wrap position and not a wrap zone move
+            if ((!wrapZoneMove) && (this->_rotatorMode == 0)) {
+                if (this->_rotatorActiveZoneStart <= this->_rotatorActiveZoneEnd) {
+                    if (((moveDirection == 1)) && (currentPosition <= this->_rotatorActiveZoneStart) && (targetSteps >= this->_rotatorActiveZoneEnd)) {
+                        LOG_DEBUG("_performRotationTo", "Crossing wrap position (case 1). Adjusting steps to move.");
+                        stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
                         moveDirection = -1;
-                    }
-                    else if ((currentPosition >= this->_rotatorWrapZone2) && (this->_rotatorWrapZoneEntry == 1))
-                    {
-                        // Must exit back through zone 1
-                        stepsToMove = (this->_rotatorStepsPerRotation - currentPosition) + targetSteps;
+                    } else if (((moveDirection == -1)) && (currentPosition >= this->_rotatorActiveZoneEnd) && (targetSteps <= this->_rotatorActiveZoneStart)) {
+                        LOG_DEBUG("_performRotationTo", "Crossing wrap position (case 2). Adjusting steps to move.");
+                        stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
                         moveDirection = 1;
                     }
-                    this->_rotatorWrapZoneEntry = 0;
+                } else {
+                    if (((moveDirection == 1)) && (currentPosition <= this->_rotatorActiveZoneEnd) && (targetSteps >= this->_rotatorActiveZoneStart)) {
+                        LOG_DEBUG("_performRotationTo", "Crossing wrap position (case 3). Adjusting steps to move.");
+                        stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
+                        moveDirection = -1;
+                    } else if (((moveDirection == -1)) && (currentPosition >= this->_rotatorActiveZoneStart) && (targetSteps <= this->_rotatorActiveZoneEnd)) {
+                        LOG_DEBUG("_performRotationTo", "Crossing wrap position (case 2). Adjusting steps to move.");
+                        stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
+                        moveDirection = 1;
+                    }
                 }
-
             }
+            
 
             // If the direction has changed, apply backlash compensation
             if ((this->_backlash != 0) && (this->_rotatorLastDirection !=0) && (moveDirection != this->_rotatorLastDirection))
             {
-                //int backlashSteps = (moveDirection * this->_backlash);
-                LOG_DEBUG("setMoveToPosition", "Applying backlash: " << String(this->_backlash) << " steps.");
-                //LOG_DEBUG("setMoveToPosition", "Current position before backlash: " << String(currentPosition) << " steps.");
-                //LOG_DEBUG("setMoveToPosition", "New current position after backlash: " << String(currentPosition + backlashSteps) << " steps.");
-                //this->stepper->setCurrentPositionInSteps(currentPosition + backlashSteps);
-                //this->stepper->setTargetPositionInSteps(currentPosition + backlashSteps);
+                LOG_DEBUG("_performRotationTo", "Applying backlash: " << String(this->_backlash) << " steps.");
                 stepsToMove += this->_backlash;
+                targetBacklashOffsetSteps = moveDirection * this->_backlash;
             }
 
             this->_rotatorLastDirection = moveDirection; // Update last direction
-            
-            //this->stepper->setTargetPositionInSteps(targetSteps);
+                
             this->stepper->setTargetPositionRelativeInSteps(moveDirection * abs(stepsToMove));
 
-            LOG_DEBUG("setMoveToPosition", "Current position: " << String(currentPosition) <<
+            LOG_DEBUG("_performRotationTo", "Current position: " << String(currentPosition) <<
                       "wrapOffset: " << String(this->_rotatorWrapOffset) << " steps, targetSteps: " << String(targetSteps) <<
                       " steps, stepsToMove: " << String(stepsToMove) << " steps), moving " << (moveDirection == 1 ? "forward" : "backward") );
         }
         else
         {
-            LOG_ERROR("setMoveToPosition", "Target postion out of bounds: " << targetSteps);
+            LOG_ERROR("_performRotationTo", "Target postion out of bounds: " << targetSteps);
         }
     }
     else
     {
-        LOG_ERROR("setMoveToPosition", "Rotator is not ready. Cannot set move to position.");
+        LOG_ERROR("_performRotationTo", "Rotator is not ready. Cannot set move to position.");
     }
     
 }
@@ -322,10 +349,10 @@ void CCAARotator::setRotatorPosition(float position)
     {
         if (this->_rotatorEnabled)
         {
-        // Recalculate wrap offset to maintain wrap position
+        // Calculate the offset from the absolute angle to position
             LOG_DEBUG("setRotatorPosition", "Rotator Enabled: Current position: " << String(this->stepper->getCurrentPositionInSteps()) << " steps");
-            LOG_DEBUG("setRotatorPosition", "Current wrap Offset: " << String(this->_rotatorWrapOffset) << " steps");
-            this->_rotatorWrapOffset = this->stepper->getCurrentPositionInSteps() - this->_degreesToSteps(position);
+            LOG_DEBUG("setRotatorPosition", "Current absolute Offset: " << String(this->_rotatorAbsolutePositionOffset) << " steps");
+            this->_rotatorAbsolutePositionOffset = this->stepper->getCurrentPositionInSteps() - this->_degreesToSteps(position);
             this->_rotatorPosition = position;
             LOG_DEBUG("setRotatorPosition", "New current position set to: " << String(position) << " degrees (Offset:" << String(this->_rotatorWrapOffset) << " steps)");
         }
@@ -334,7 +361,7 @@ void CCAARotator::setRotatorPosition(float position)
             // Use current Home Offset to set the position in steps
             long targetSteps = this->_calculateTargetPositionInSteps(position);
             LOG_DEBUG("setRotatorPosition", "Rotator NOT Enabled: Current position: " << String(this->stepper->getCurrentPositionInSteps()) << " steps");
-            LOG_DEBUG("setRotatorPosition", "Current Wrap Offset: " << String(this->_rotatorWrapOffset) << " steps");
+            LOG_DEBUG("setRotatorPosition", "Current absolute Offset: " << String(this->_rotatorAbsolutePositionOffset) << " steps");
             this->stepper->setCurrentPositionInSteps(targetSteps);
             this->stepper->setTargetPositionInSteps(targetSteps);
             this->_rotatorPosition = position;
@@ -386,19 +413,24 @@ float CCAARotator::getRotatorPosition() {
 
 void CCAARotator::setRotatorReverse(int reverse)
 {
+    bool previousDirection = this->_rotatorReverseDirection;
+
     if (this->isRotatorBusy())
     {
         LOG_ERROR("setRotatorReverse", rotatorIsBusy);
         return;
     }
     this->_rotatorReverseDirection = (reverse >= 1);
-    if (this->_rotatorEnabled)
+    if ((previousDirection != this->_rotatorReverseDirection) && this->_rotatorEnabled)
     {
         if (this->_rotatorReverseDirection) {
             this->driver->enableInverseMotorDirection();
         } else {
             this->driver->disableInverseMotorDirection();
         }
+
+        // flip the homing direction
+        this->_rotatorHomingDirection *= -1;
     }   
     LOG_DEBUG("setRotatorReverse", "Rotator direction set to: " << (this->_rotatorReverseDirection ? "Forward" : "Reverse"));
 }
@@ -468,7 +500,7 @@ void CCAARotator::setBacklash(int steps)
 
 long CCAARotator::_calculateTargetPositionInSteps(float position)
 {
-    long targetSteps = this->_degreesToSteps(position) + this->_rotatorWrapOffset;
+    long targetSteps = this->_degreesToSteps(position) + this->_rotatorAbsolutePositionOffset;
 
     if (targetSteps <0)
     {
@@ -485,7 +517,7 @@ long CCAARotator::_calculateTargetPositionInSteps(float position)
 float CCAARotator::_calculateCurrentPositionInDegrees(long currentPositionInSteps)
 {
     // Convert steps to degrees and adjust for home offset
-    float position = this->_stepsToDegrees(currentPositionInSteps - this->_rotatorWrapOffset);
+    float position = this->_stepsToDegrees(currentPositionInSteps - this->_rotatorAbsolutePositionOffset);
     LOG_DEBUG("_calculateCurrentPositionInDegrees", "Current position in steps: " << String(currentPositionInSteps) 
                 << ", Wrap offset: " << String(this->_rotatorWrapOffset) << ", Calculated position: " << String(position) << " degrees");
     // Ensure position is within bounds
@@ -500,6 +532,8 @@ float CCAARotator::_calculateCurrentPositionInDegrees(long currentPositionInStep
 
 void CCAARotator::setRotatorWrapPosition(CCAA_ROTATOR_WRAP_POSITION wrapPosition)
 {
+    CCAA_ROTATOR_WRAP_POSITION previousWrapPosition = this->_rotatorWrapPosition;
+
     if (this->isRotatorBusy())
     {
         LOG_ERROR("setRotatorWrapPosition", rotatorIsBusy);
@@ -509,19 +543,49 @@ void CCAARotator::setRotatorWrapPosition(CCAA_ROTATOR_WRAP_POSITION wrapPosition
         LOG_ERROR("setRotatorWrapPosition", invalidValue << wrapPosition);
         return;
     }   
+
+    if ((wrapPosition == CCAA_ROTATOR_WRAP_0_DEGREES) && (this->_rotatorActiveDegrees < 360.0F)) {
+        LOG_ERROR("setRotatorWrapPosition", "Wrap position cannot be set to 0 degrees when active degrees is less than 360 degrees.");
+        return;
+    }
+
     // Set the home offset in steps
     this->_rotatorWrapPosition = wrapPosition;
     this->_rotatorWrapOffset = this->_degreesToSteps(CCAA_ROTATOR_WRAP_POSITION_DEGREES[this->_rotatorWrapPosition]);
 
-    if (this->_rotatorEnabled) {
-        // Adjust the position for the wrap offset
-        long currentPositionInSteps = this->_calculateTargetPositionInSteps(this->_rotatorPosition);
-        this->stepper->setCurrentPositionInSteps(currentPositionInSteps);
-        this->stepper->setTargetPositionInSteps(currentPositionInSteps);
-        LOG_DEBUG("setRotatorWrapPosition", "Wrap offset set to: " << String(this->_rotatorWrapOffset) << " steps, current position adjusted to: " 
-                    << String(this->stepper->getCurrentPositionInSteps()) << " steps");
+    if (!this->_calculateActiveZone()) {
+        LOG_ERROR("setRotatorWrapPosition", "New wrap position cannot be set to: " << wrapPosition << " because active zone calculation failed");
+        this->_rotatorWrapPosition = previousWrapPosition;
+        this->_rotatorWrapOffset = this->_degreesToSteps(CCAA_ROTATOR_WRAP_POSITION_DEGREES[this->_rotatorWrapPosition]);
+        this->_calculateActiveZone();
+        return;
     }
+
     LOG_DEBUG("setRotatorWrapPosition", "Wrap offset set to: " << String(this->_rotatorWrapOffset) << " steps");
+}
+
+void CCAARotator::setMotorStepsPerRotation(int steps)
+{
+    if (steps <= 0) {
+        LOG_ERROR("setMotorStepsPerRotation", invalidValue << steps);
+        return;
+    }
+
+    if (this->isRotatorBusy()) {
+        LOG_ERROR("setMotorStepsPerRotation", rotatorIsBusy);
+        return;
+    }
+    
+    this->_motorStepsPerRotation = steps;
+    LOG_DEBUG("setMotorStepsPerRotation", "Motor steps per rotation set to: " << steps);
+
+    if (this->_rotatorEnabled)
+    {
+        this->_calculateAndSetMechanics();
+        this->setRotatorWrapPosition(this->_rotatorWrapPosition);
+        this->setRotatorSpeed(this->_rotatorSpeed);
+        this->setRotatorAcceleration(this->_rotatorAcceleration);
+    }
 }
 
 void CCAARotator::setMotorGearTeethCount(int count)
@@ -543,7 +607,6 @@ void CCAARotator::setMotorGearTeethCount(int count)
     {
         this->_calculateAndSetMechanics();
         this->setRotatorWrapPosition(this->_rotatorWrapPosition);
-        this->_calculateAndSetWrapZone();
         this->setRotatorSpeed(this->_rotatorSpeed);
         this->setRotatorAcceleration(this->_rotatorAcceleration);
     }
@@ -568,7 +631,6 @@ void CCAARotator::setRotatorGearTeethCount(int count)
     {
         this->_calculateAndSetMechanics();
         this->setRotatorWrapPosition(this->_rotatorWrapPosition);
-        this->_calculateAndSetWrapZone();
         this->setRotatorSpeed(this->_rotatorSpeed);
         this->setRotatorAcceleration(this->_rotatorAcceleration);
     }
@@ -593,7 +655,7 @@ void CCAARotator::updateMotorTemperature()
         LOG_DEBUG("getMotorTemperature", "Current motor temperature: " << String(this->_motorTemperature) << " °C");
     } else {
         this->_motorTemperature = -127.0F; // Invalid temperature
-        LOG_WARNING("getMotorTemperature", "Rotator is not enabled or temperature sensor is not initialized");
+        LOG_DEBUG("getMotorTemperature", "Rotator is not enabled or temperature sensor is not initialized");
     }
 }   
 
@@ -643,19 +705,33 @@ void CCAARotator::setRotatorHomeType(CCAA_ROTATOR_HOME_TYPE homeType)
     LOG_DEBUG("setRotatorHomeType", "Rotator home type set to: " << this->_rotatorHomeType);
 }
 
-bool limitSwitchTriggered = false; // Global flag to indicate if limit switch is triggered
-
-void rotatorLimitSwitchInterruptHandler()
-{
-    theRotator->stepper->emergencyStop( true ); // Stop the stepper motor immediately
-    limitSwitchTriggered = true; // Set the limit switch triggered flag
-    //LOG_DEBUG("rotatorLimitSwitchInterruptHandler", "Rotator limit switch triggered");
-}
-
 void CCAARotator::homeRotator()
 {
     if (this->_rotatorHomeNow) {
-        
+        auto homeToTarget = [this](long steps, bool force = false) -> bool {
+            
+                limitSwitchTriggered = false; // Reset limit switch triggered flag
+                if (!force) {
+                    attachInterrupt(this->_msPin, rotatorLimitSwitchInterruptHandler, CHANGE);
+                }
+                this->stepper->releaseEmergencyStop();
+                // Move to homing switch 
+                LOG_DEBUG("homeRotator", "homeToTarget: " << steps << " steps with force = " << (force ? "true" : "false"));
+                this->stepper->setTargetPositionRelativeInSteps(steps); 
+
+                while (!limitSwitchTriggered) {
+                    if (this->stepper->motionComplete()) {
+                        LOG_DEBUG("homeRotator", "homeToTarget: Move completed " << (force ? "with force" : "without interrupt") );
+                        break; // Exit loop if motion is complete
+                    }
+                    vTaskDelay(10);
+                } 
+                if (!force) {
+                    detachInterrupt(this->_msPin);  
+                }
+
+                return limitSwitchTriggered || force;
+            };
         float speedInStepsPerSecond = (ROTATOR_SPEED_RATE[this->_rotatorSpeed] / 360.0F) * (float)this->_rotatorStepsPerRotation ;
         float accelerationInStepsPerSecond = ROTATOR_ACCELERATION_RATE[this->_rotatorAcceleration] * speedInStepsPerSecond;
         float homingSpeed = (ROTATOR_SPEED_RATE[this->_rotatorSpeed] * (float)this->_rotatorStepsPerRotation / 360.0)/2.0;
@@ -665,8 +741,52 @@ void CCAARotator::homeRotator()
         long homingMaxSteps = this->_rotatorStepsPerRotation + (this->_rotatorStepsPerRotation / 100L); // Set max steps to 101% of a rotation
         long startPosition = this->stepper->getCurrentPositionInSteps();
         long stepsToHome = 0L;
-        long homingDirection = CCAA_ROTATOR_DIRECTION[this->_rotatorHomingDirection];
+        long sumStepsToHome = 0L;
+        long homingDirection = this->_rotatorHomingDirection;
         const long reverseDirection = -1L;
+        const long zeroOffset = CCAA_DEFAULT_HOMING_ZERO_OFFSET; // Offset to move away from the switch when homing to zero
+        int homingRepeats = 0;
+        const int maxHomingRepeats = CCAA_DEFAULT_ROTATOR_HOMING_REPEATS;
+        long homingRepeatResults[maxHomingRepeats];
+        auto calculateStepsToHome = [&homingRepeatResults,&maxHomingRepeats]() -> long {
+                double sum =0.0;
+                double mean =0.0;
+                double stddev =0.0;
+                double zScore =0.0;
+                for (int i=0; i<maxHomingRepeats; i++) {
+                    sum += homingRepeatResults[i];
+                }
+                mean = sum / (double)maxHomingRepeats;
+                LOG_DEBUG("homeRotator", "calculateStepsToHome: Mean steps to home: " << mean);
+                sum =0.0;
+                for (int i=0; i<maxHomingRepeats; i++) {
+                    sum += ((double)homingRepeatResults[i] - mean) * ((double)homingRepeatResults[i] - mean);
+                }
+                stddev = sqrt(sum / (double)(maxHomingRepeats -1));
+                LOG_DEBUG("homeRotator", "calculateStepsToHome: Standard deviation of steps to home: " << stddev);
+                
+                // Remove outliers using z-score method
+                sum =0.0;   
+
+                int count =0;
+                for (int i=0; i<maxHomingRepeats; i++) {
+                    if (stddev == 0.0) {
+                        zScore = 0.0;
+                    } else {
+                        zScore = fabs((homingRepeatResults[i] - mean) / stddev);
+                    }
+                    if (zScore <= 1.0) { // Consider as non-outlier if z-score is less than or equal to 1
+                        sum += homingRepeatResults[i];
+                        count++;
+                    } else {
+                        LOG_DEBUG("calculateStepsToHome", "Excluding outlier: " << (i+1) << " = " << homingRepeatResults[i] << " steps (z-score: " << zScore << ")");
+                    }
+                }   
+                if (count == 0) {
+                    return (long)round(mean); // If all were outliers, return the mean
+                }
+                return (long)round(sum / (double)count); // Return mean of non-outliers 
+            };
 
         if (!this->isRotatorReady()) {
             LOG_ERROR("homeRotator", "Rotator not in ready state, cannot home rotator.");
@@ -682,103 +802,77 @@ void CCAARotator::homeRotator()
         this->_rotatorHoming = true; // Set homing flag to true
         
         pinMode(this->_msPin, INPUT_PULLUP);
-        attachInterrupt(this->_msPin, rotatorLimitSwitchInterruptHandler, CHANGE);
         LOG_DEBUG("homeRotator", "Start homing from position: " << startPosition << " steps.");
         this->stepper->setSpeedInStepsPerSecond(homingSpeed);
         this->stepper->setAccelerationInStepsPerSecondPerSecond(homingAcceleration);
         // move towards the limit switch at regular speed if it is not currently triggered
         if (digitalRead(this->_msPin) == HIGH) {
-            limitSwitchTriggered = false; // Reset limit switch triggered flag
             // Move to homing switch based on homing direction
             LOG_DEBUG("homeRotator", "Move towards limit switch");
-            this->stepper->setTargetPositionRelativeInSteps(homingDirection* homingMaxSteps); // Move backwards to find the limit switch
-
-            while (!limitSwitchTriggered) {
-                if (this->stepper->motionComplete()) {
-                    LOG_DEBUG("homeRotator", "Homing completed without limit switch being triggered");
-                    break; // Exit loop if motion is complete
-                }
-                //delay(10); // Small delay to prevent busy-waiting
-                vTaskDelay(10);
-            } 
-            detachInterrupt(this->_msPin);  
-            //delay(25); // Small delay to ensure the limit switch state is stable
-
-            if (!limitSwitchTriggered) {
+            // Move backwards to find the limit switch
+            if (!homeToTarget(homingDirection* homingMaxSteps, false)) {
                 LOG_ERROR("homeRotator", "Limit switch was not triggered during homing");
                 this->_rotatorHoming = false; // Reset homing flag
                 this->_rotatorHomeNow = false; // Reset home now flag
-                
                 return;
             }
+
+            stepsToHome = startPosition - this->stepper->getCurrentPositionInSteps();
+            LOG_DEBUG("homeRotator", "Steps to home after P1: " << stepsToHome << " steps");
         }
 
-
-        // Move off of the limit switch
-        LOG_DEBUG("homeRotator", "Limit switch triggered, moving off the limit switch");
-        LOG_DEBUG("homeRotator", "Limit switch state: " << (digitalRead(this->_msPin) == LOW ? "LOW" : "HIGH"));
-        limitSwitchTriggered = false; // Reset limit switch triggered flag
-        // Move off homing switch. 
-        this->stepper->releaseEmergencyStop();
-        LOG_DEBUG("homeRotator", "Stop released, now moving off the limit switch");
-        LOG_DEBUG("homeRotator", "Current position: " << String(this->stepper->getCurrentPositionInSteps()) << " steps");
-        stepsToHome = startPosition - this->stepper->getCurrentPositionInSteps();
-        LOG_DEBUG("homeRotator", "Steps to home after P1: " << stepsToHome << " steps");
-        attachInterrupt(this->_msPin, rotatorLimitSwitchInterruptHandler, CHANGE);
-        this->stepper->setSpeedInStepsPerSecond(fineHomingSpeed); // Set speed for moving off the limit switch
+        // Set up for fine homing
+        this->stepper->setSpeedInStepsPerSecond(fineHomingSpeed); 
         this->stepper->setAccelerationInStepsPerSecondPerSecond(fineHomingAcceleration);
-        LOG_DEBUG("homeRotator", "Now moving off the limit switch");
-        LOG_DEBUG("homeRotator", "Limit switch state: " << (digitalRead(this->_msPin) == LOW ? "LOW" : "HIGH"));
-        this->stepper->setTargetPositionRelativeInSteps(reverseDirection * homingDirection* homingMaxSteps);
-        while (!limitSwitchTriggered) {
-            if (this->stepper->motionComplete()) {
-                LOG_DEBUG("homeRotator", "Homing completed without limit switch being triggered");
-                break; // Exit loop if motion is complete
-            }
-            //delay(10); // Small delay to prevent busy-waiting
-            vTaskDelay(10);
-        } 
-        detachInterrupt(this->_msPin);  
-        //delay(25); // Small delay to ensure the limit switch state is stable
 
-        if (!limitSwitchTriggered) {
-            LOG_ERROR("homeRotator", "Limit switch was not triggered during homing");
-            this->_rotatorHoming = false; // Reset homing flag
-            this->_rotatorHomeNow = false; // Reset home now flag
-            return;
-        }
-        LOG_DEBUG("homeRotator", "P2: Moved off limit switch to " << String(this->stepper->getCurrentPositionInSteps()) << " in " << 
-                    String ( startPosition + stepsToHome - this->stepper->getCurrentPositionInSteps() ) << " steps");
-        // Move back to the limit switch slowly for accurate homing
-        LOG_DEBUG("homeRotator", "Moving back to the limit switch slowly for accurate homing");
-        limitSwitchTriggered = false; // Reset limit switch triggered flag
-        this->stepper->releaseEmergencyStop();
-        attachInterrupt(this->_msPin, rotatorLimitSwitchInterruptHandler, CHANGE);
-        this->stepper->setTargetPositionRelativeInSteps(homingDirection * homingMaxSteps); // Move back to find the limit switch again
-        while (!limitSwitchTriggered) {
-            if (this->stepper->motionComplete()) {
-                LOG_DEBUG("homeRotator", "Homing completed without limit switch being triggered");
-                break; // Exit loop if motion is complete
+        while (homingRepeats < maxHomingRepeats) {
+            // Move off of the limit switch
+            LOG_DEBUG("homeRotator", "Limit switch triggered, moving off the limit switch");
+            LOG_DEBUG("homeRotator", "Limit switch state: " << (digitalRead(this->_msPin) == LOW ? "LOW" : "HIGH"));
+            LOG_DEBUG("homeRotator", "Current position: " << String(this->stepper->getCurrentPositionInSteps()) << " steps");
+            
+            // Move of the switch if still triggered
+            if (digitalRead(this->_msPin) == LOW) {
+                if (!homeToTarget(reverseDirection * homingDirection* homingMaxSteps, false)) {
+                    LOG_ERROR("homeRotator", "Limit switch was not triggered during homing");
+                    this->_rotatorHoming = false; // Reset homing flag
+                    this->_rotatorHomeNow = false; // Reset home now flag
+                    return;
+                }
             }
-            //delay(10); // Small delay to prevent busy-waiting
-            vTaskDelay(10);
-        }
-        detachInterrupt(this->_msPin);
 
-        if (!limitSwitchTriggered) {
-            LOG_ERROR("homeRotator", "Limit switch was not triggered during homing");
-            this->_rotatorHoming = false; // Reset homing flag
-            this->_rotatorHomeNow = false; // Reset home now flag
-            return;
+            LOG_DEBUG("homeRotator", "P2: Moved off limit switch to " << String(this->stepper->getCurrentPositionInSteps()) << " in " << 
+                        String ( startPosition + stepsToHome - this->stepper->getCurrentPositionInSteps() ) << " steps");
+
+            // Move an additional 50 steps off the switch to ensure it is fully released
+            homeToTarget(reverseDirection * homingDirection * zeroOffset, true);
+
+            // Move back to the limit switch slowly
+            if (!homeToTarget(homingDirection * homingMaxSteps, false)) {
+                LOG_ERROR("homeRotator", "Limit switch was not triggered during homing");
+                this->_rotatorHoming = false; // Reset homing flag
+                this->_rotatorHomeNow = false; // Reset home now flag
+                return;
+            }
+
+            homingRepeatResults[homingRepeats] = this->stepper->getCurrentPositionInSteps() - startPosition; // Calculate steps to home
+            homingRepeats++;
+            LOG_DEBUG("homeRotator", "P3: Loop: " << homingRepeats << " New steps to home: " << homingRepeatResults[homingRepeats-1] << " steps at position " << String(this->stepper->getCurrentPositionInSteps()));
         }
+
+        // Calculate the average steps to home excluding outliers
+        stepsToHome = calculateStepsToHome();
+
+        // Now move to homing zeroOffset while adjusting for current position versus stepsToHome
+        homeToTarget(homingDirection * (stepsToHome - homingRepeatResults[homingRepeats-1]) + (reverseDirection * homingDirection * zeroOffset), true);
+        LOG_DEBUG("homeRotator", "P4: Moved to final home position at " << String(this->stepper->getCurrentPositionInSteps()) << " steps");
+        stepsToHome = abs(stepsToHome) - zeroOffset;
         
-        stepsToHome = this->stepper->getCurrentPositionInSteps() - startPosition; // Calculate steps to home
-        LOG_DEBUG("homeRotator", "P3: New steps to home: " << String(stepsToHome) << " steps at position " << String(this->stepper->getCurrentPositionInSteps()));
-
-        // Restore normal speed
+        // Restore normal speed/acceleration
         this->stepper->setSpeedInStepsPerSecond(speedInStepsPerSecond); 
         this->stepper->setAccelerationInStepsPerSecondPerSecond(accelerationInStepsPerSecond);
         this->stepper->releaseEmergencyStop();
+
         switch (this->_rotatorHomeType) {
             case CCAA_ROTATOR_HOME_TO_ZERO:
             {
@@ -790,14 +884,14 @@ void CCAARotator::homeRotator()
             case CCAA_ROTATOR_HOME_TO_OFFSET:
             {
                 // Move to the home offset position
-                LOG_DEBUG("homeRotator", "Home to offset set to: " << String(this->_rotatorHomeOffset) << " steps");
+                LOG_DEBUG("homeRotator", "Homing to offset: " << String(this->_rotatorHomeOffset) << " steps");
                 break; 
             }
             case CCAA_ROTATOR_HOME_DETERMINE_OFFSET:
             {
                 // Determine the homing offset based on the starting position
                 LOG_DEBUG("homeRotator", "Homing to determine offset position");
-                this->_rotatorHomeOffset = abs(startPosition - this->stepper->getCurrentPositionInSteps());
+                this->_rotatorHomeOffset = abs(stepsToHome);
                 LOG_DEBUG("homeRotator", "Home offset set to: " << String(this->_rotatorHomeOffset) << " steps");
                 this->_rotatorHomeType = CCAA_ROTATOR_HOME_TO_OFFSET; // Set home type to offset after determining it
                 break;
@@ -805,22 +899,25 @@ void CCAARotator::homeRotator()
         }
 
         if (this->_rotatorHomeOffset != 0L) {
-            this->stepper->setTargetPositionRelativeInSteps(reverseDirection * homingDirection * this->_rotatorHomeOffset); // Move to home offset position
-            while (!this->stepper->motionComplete()) {
-                // Wait for the stepper to complete the motion
-                //delay(10); // Small delay to prevent busy-waiting
-                vTaskDelay(10);
-            } 
+            homeToTarget(reverseDirection * homingDirection * this->_rotatorHomeOffset, true); // Move to home offset position
+            LOG_DEBUG("homeRotator", "Moved to home offset position: " << String(this->stepper->getCurrentPositionInSteps()) << " steps");
+            this->_rotatorLastDirection = reverseDirection * homingDirection; // Update last direction
+        } else {
+            this->_rotatorLastDirection = homingDirection; // Update last direction
         }
 
         this->_rotatorHoming = false; // Reset homing flag
 
-        this->setRotatorPosition(0.0F); // Set the rotator position to 0 degrees
+        this->stepper->setCurrentPositionInSteps(0L); // Set current position to 0 steps
+        this->stepper->setTargetPositionInSteps(0L); // Set target position to 0 steps
+        this->_rotatorPosition = 0.0F; // Set current position to 0 degrees
+        this->_rotatorAbsolutePositionOffset = 0.0F; // Reset absolute position offset
+
         this->setRotatorWrapPosition(this->_rotatorWrapPosition); 
         LOG_DEBUG("homeRotator", "**** Homing completed after moving: " << String(startPosition - this->stepper->getCurrentPositionInSteps()) << " steps.");
         LOG_DEBUG("homeRotator", "Homing completed, setting current position as home position");
         
-        this->_rotatorHomeNow = false; // Reset home now flag
+        // Save the configuration after homing
         theSetup->setConfigUpdated();
 
     }
@@ -831,23 +928,56 @@ void CCAARotator::homeRotator()
     
 }
 
+float CCAARotator::getRotatorAbsolutePosition()
+{
+    if (!this->isRotatorReady()) {
+        LOG_ERROR("getRotatorAbsolutePosition", rotatorIsBusy);
+        return 0.0F;
+    } else {
+        float absolutePosition = this->_stepsToDegrees(this->stepper->getCurrentPositionInSteps());
+        if (absolutePosition < 0.0F) {
+            absolutePosition += 360.0F;
+        } else if (absolutePosition >= 360.0F) {
+            absolutePosition -= 360.0F;
+        }
+        LOG_DEBUG("getRotatorAbsolutePosition", "Current absolute position: " << String(absolutePosition) << " degrees");
+        return roundf(absolutePosition*100.0)/100.0;
+    }
+}
+
+void CCAARotator::setRotatorAbsolutePosition(float position)
+{
+    if (!this->isRotatorReady())
+    {
+        LOG_ERROR("setRotatorAbsolutePosition", rotatorNotReady);
+        return;
+    }
+    if (position < 0.0F || position > 360.0F) {
+        LOG_ERROR("setRotatorAbsolutePosition", invalidValue << position);
+        return;
+    }
+    // Move to the absolute position
+    long targetSteps = this->_degreesToSteps(position);
+    this->_performRotationTo(targetSteps);
+    this->_lastMoveToPosition = this->_calculateCurrentPositionInDegrees( targetSteps );
+}
+
 long CCAARotator::getRotatorRawStepsPosition()
 {
-  if (!this->isRotatorReady())
-  {
-    LOG_ERROR("getRotatorRawStepsPosition", "Rotator is not ready");
-    return 0L;
-  //} else {
-    //long rawSteps = this->stepper->getCurrentPositionInSteps();
+    long rawSteps = 0L;
+    if (!this->isRotatorReady())
+    {
+        LOG_ERROR("getRotatorRawStepsPosition", "Rotator is not ready");
+    } else {
+        rawSteps = this->stepper->getCurrentPositionInSteps();
 
-    //if (rawSteps < 0 ) {
-    //    rawSteps += this->_rotatorStepsPerRotation;
-    // } else if ( rawSteps > this->_rotatorStepsPerRotation) {
-    //    rawSteps -= this->_rotatorStepsPerRotation;
-    // }
-    // return rawSteps;
-  }
-  return this->stepper->getCurrentPositionInSteps();
+        if (rawSteps < 0 ) {
+        rawSteps += this->_rotatorStepsPerRotation;
+        } else if ( rawSteps > this->_rotatorStepsPerRotation) {
+        rawSteps -= this->_rotatorStepsPerRotation;
+        }
+    }
+    return rawSteps;
 }
 
 void CCAARotator::setRotatorRawStepsPosition(long steps)
@@ -862,15 +992,58 @@ void CCAARotator::setRotatorRawStepsPosition(long steps)
   this->_lastMoveToPosition = this->_calculateCurrentPositionInDegrees( steps );
 }
 
-void CCAARotator::_calculateAndSetWrapZone() 
+bool CCAARotator::_calculateActiveZone()
 {
-    long wrapAngleInSteps = this->_degreesToSteps(this->_rotatorWrapAngle);
-    this->_rotatorWrapZone1 = wrapAngleInSteps;
-    this->_rotatorWrapZone2 = this->_rotatorStepsPerRotation - wrapAngleInSteps;
-    LOG_DEBUG("_calculateAndSetWrapZone", "Wrap angle: " << String(this->_rotatorWrapAngle) << " degrees, Zone1: " << String(this->_rotatorWrapZone1) 
-                << " steps, Zone2: " << String(this->_rotatorWrapZone2) << " steps");
+    long wrapAngleInSteps = this->_degreesToSteps((this->_rotatorActiveDegrees)/2.0F);
+    long ActiveMidPointInSteps = this->_degreesToSteps(CCAA_ROTATOR_WRAP_POSITION_DEGREES[this->_rotatorWrapPosition]) + (this->_rotatorStepsPerRotation/2L);
+    long activeStartSteps = ActiveMidPointInSteps - wrapAngleInSteps;
+    long activeEndSteps = ActiveMidPointInSteps + wrapAngleInSteps;
+    long currentPosition = this->stepper->getCurrentPositionInSteps();
+
+    if (activeStartSteps < 0) {
+        activeStartSteps += this->_rotatorStepsPerRotation;
+    } else if (activeStartSteps > this->_rotatorStepsPerRotation) {
+        activeStartSteps -= this->_rotatorStepsPerRotation;
+    }
+    if (activeEndSteps < 0) {
+        activeEndSteps += this->_rotatorStepsPerRotation;
+    } else if (activeEndSteps > this->_rotatorStepsPerRotation) {
+        activeEndSteps -= this->_rotatorStepsPerRotation;
+    }
+
+    if ((wrapAngleInSteps* 2L) > this->_rotatorStepsPerRotation) {
+        long temp = activeStartSteps;
+        activeStartSteps = activeEndSteps;  
+        activeEndSteps = temp;
+    }
+
+    if (!this->_testPositionInZone(currentPosition, activeStartSteps, this->_degreesToSteps(this->_rotatorActiveDegrees))) {
+        LOG_ERROR("_calculateActiveZone", "Current position: " << String(currentPosition) << " steps is outside the active zone: " 
+                    << String(activeStartSteps) << " to " << String(activeEndSteps) << " steps");
+        return false;
+    }
+    LOG_DEBUG("_calculateActiveZone", "Active zone calculated: " << String(activeStartSteps) << " to " << String(activeEndSteps) << " steps");
+    this->_rotatorActiveZoneStart = activeStartSteps;
+    this->_rotatorActiveZoneEnd = activeEndSteps;
+
+    return true;
 }
 
+bool CCAARotator::_testPositionInZone(long position, long zoneStart, long zoneSize)
+{
+    if ((zoneSize >= this->_rotatorStepsPerRotation) || (this->_rotatorMode == 1)) {
+        return true; // Entire rotation is active
+    } else {
+        long zoneEnd = zoneStart + zoneSize;
+        if (zoneEnd > this->_rotatorStepsPerRotation) {
+            zoneEnd -= this->_rotatorStepsPerRotation;
+        }
+        if ((position < zoneStart) && (position > zoneEnd)) {
+            return false; // Position is outside the zone
+        }
+    }
+    return true; // Position is within the zone
+}
 
 void CCAARotator::setMicroSteps(int steps)
 { 
@@ -894,12 +1067,31 @@ void CCAARotator::setMicroSteps(int steps)
             
             this->_calculateAndSetMechanics();
             this->setRotatorWrapPosition(this->_rotatorWrapPosition);
-            this->_calculateAndSetWrapZone();
             this->setRotatorSpeed(this->_rotatorSpeed);
             this->setRotatorAcceleration(this->_rotatorAcceleration);
         }
     } else {
         LOG_ERROR("setMicroSteps", invalidValue << steps);
+    }
+}
+
+void CCAARotator::setRotatorStepAdjustment(long steps)
+{
+    if (this->isRotatorBusy())
+    {
+        LOG_ERROR("setRotatorStepAdjustment", rotatorIsBusy);
+        return;
+    }
+
+    this->_rotatorStepAdjustment = steps;
+    LOG_DEBUG("setRotatorStepAdjustment", "Rotator step adjustment set to: " << steps);
+
+    if (this->_rotatorEnabled)
+    {
+        this->_calculateAndSetMechanics();
+        this->setRotatorWrapPosition(this->_rotatorWrapPosition);
+        this->setRotatorSpeed(this->_rotatorSpeed);
+        this->setRotatorAcceleration(this->_rotatorAcceleration);
     }
 }
 
@@ -909,10 +1101,10 @@ void CCAARotator::_calculateAndSetMechanics()
     this->_gearRatio = (float)this->_rotatorGearTeethCount / (float)this->_motorGearTeethCount;
     LOG_DEBUG("_calculateAndSetMechanics", "Gear Ratio: " << String(this->_gearRatio));
     // Recalculate the rotator steps per rotation based on the new gear ratio   
-    this->_rotatorStepsPerRotation = roundf((float)(this->_motorStepsPerRotation * this->_microSteps) * this->_gearRatio);
+    this->_rotatorStepsPerRotation = (long)(roundf((float)(this->_motorStepsPerRotation * this->_microSteps) * this->_gearRatio)) + this->_rotatorStepAdjustment;
     LOG_DEBUG("_calculateAndSetMechanics", "Rotator Steps per Rotation: " << String(this->_rotatorStepsPerRotation));
     // Recalculate the steps per degree of the rotator
-    this->_rotatorStepsPerDegree = ((float)(this->_motorStepsPerRotation * this->_microSteps) * this->_gearRatio) / 360.0F;
+    this->_rotatorStepsPerDegree = (((float)(this->_motorStepsPerRotation * this->_microSteps) * this->_gearRatio) + (float)(this->_rotatorStepAdjustment)) / 360.0F;
     LOG_DEBUG("_calculateAndSetMechanics", "Rotator Steps per Degree: " << String(this->_rotatorStepsPerDegree));
 }
 
@@ -923,6 +1115,7 @@ void CCAARotator::setDriverRunCurrent(int current)
         LOG_ERROR("setDriverRunCurrent", invalidValue << current);
         return;
     }
+    this->_DriverRunCurrent = current;
     theRotator->driver->setRunCurrent(current);
     LOG_DEBUG("setDriverRunCurrent", "Driver run current set to: " << current << "%");
 }
@@ -935,6 +1128,50 @@ void CCAARotator::setDriverHoldCurrent(int current)
         LOG_ERROR("setDriverHoldCurrent", invalidValue << current);
         return;
     }
+    this->_DriverHoldCurrent = current;
     theRotator->driver->setHoldCurrent(current);
     LOG_DEBUG("setDriverHoldCurrent", "Driver hold current set to: " << current << "%");
+}
+
+void CCAARotator::setRotatorHomingDirection(int direction) 
+{
+    if (direction == 0) {
+        this->_rotatorHomingDirection = 1;
+    } else if (direction == 1) {
+        this->_rotatorHomingDirection = -1;
+    } else {
+        LOG_ERROR("setRotatorHomingDirection", invalidValue << direction);
+    }
+}
+
+int CCAARotator::getRotatorHomingDirection() 
+{
+    return (this->_rotatorHomingDirection == 1) ? 0 : 1;
+}
+
+void CCAARotator::setRotatorActiveZone(float degrees) 
+{
+    float previousActiveDegrees = this->_rotatorActiveDegrees;
+
+    if (this->isRotatorBusy()) {
+        LOG_ERROR("setRotatorActiveDegrees", rotatorIsBusy);
+        return;
+    }
+
+    if (degrees < CCAA_ROTATOR_MIN_ACTIVE_ZONE || degrees > CCAA_ROTATOR_MAX_ACTIVE_ZONE) {
+        LOG_ERROR("setRotatorActiveDegrees", invalidValue << degrees);
+        return;
+    }
+
+    this->_rotatorActiveDegrees = degrees;
+    LOG_DEBUG("setRotatorActiveDegrees", "Rotator active degrees set to: " << String(degrees) << " degrees");
+
+    if (this->_rotatorEnabled)
+    {
+        if (!this->_calculateActiveZone()) {
+            LOG_ERROR("setRotatorActiveDegrees", "Active zone calculation failed with active degrees: " << String(degrees));
+            this->_rotatorActiveDegrees = previousActiveDegrees; 
+            this->_calculateActiveZone(); // Recalculate active zone
+        }
+    }
 }

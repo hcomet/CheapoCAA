@@ -209,7 +209,18 @@
                     href="#rebootDevice">reboot</a> before they take effect.</p>
             <hr class="confighr">
             <h2>Rotator Mechanical and Stepper Settings</h2>
-
+            <div class="cfln">
+                <cfitm>Rotator Mode:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RTMD" id="RTMDS" data-cdc="%RTMD%">
+                            <option id="Normal Mode" value="0">Normal Mode</option>
+                            <option id="Configure Mode" value="1">Configure Mode</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="RTMD">Update</button></cfact>
+            </div>
             <div class="cfln">
                 <cfitm>Motor Steps:</cfitm>
                 <cfvl>
@@ -274,6 +285,17 @@
                 <cfact><button type="button" class="cbtn hidden" id="RGR">Update</button></cfact>
             </div>
             <div class="cfln">
+                <cfitm>Rotator Step Adjustment:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="SADJ" step="1" min="0" class="cinp"
+                            id="SADJI" data-cdc="%SADJ%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Steps</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="SADJ">Update</button></cfact>
+            </div>
+            <div class="cfln">
                 <cfitm>Total Rotator Steps:</cfitm>
                 <cfvl>
                     <div class="crdg"><input type="number" name="RSTR" step="1" min="1" class="cinp"
@@ -283,6 +305,32 @@
                     <div class="crdg">Steps/360&deg;</div>
                 </cfcmt>
                 <cfact><button type="button" class="cbtn hidden" id="RSTR">Update</button></cfact>
+            </div>
+            <br/>
+            <div class="cfln">
+                <cfitm>Wrap location:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RWP" id="RWPS" data-cdc="%RWP%">
+                            <option id="Wrap 0" value="0">0 Degrees</option>
+                            <option id="Wrap 90" value="1">90 Degrees</option>
+                            <option id="Wrap 180" value="2">180 Degrees</option>
+                            <option id="Wrap 270" value="3">270 Degrees</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="RWP">Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Active Zone:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" step="1" min="180.0" max="540.0" name="RACZ" class="cinp" id="RACZI" 
+                            data-cdc="%RACZ%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Degrees</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RACZ">Update</button></cfact>
             </div>
             <br/>
             <div class="cfln">

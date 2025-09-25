@@ -20,4 +20,12 @@ extern CCAASetup    *theSetup;                               // main setup class
 class CCAARotator;
 extern CCAARotator    *theRotator;
 
+// Common error messages
+const char rotatorNotReady[] = "Rotator is not ready.";
+const char rotatorIsBusy[] = "Rotator is busy.";
+const char invalidValue[] = "Invalid value: ";
+const char fileSystemError[] = "File system error: ";
+const char serializationError[] = "Serialization error: ";
+const char deserializationError[] = "Deserialization error: ";
+
 #endif // MY_CCAAVARS_H

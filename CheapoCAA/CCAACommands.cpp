@@ -37,13 +37,15 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"IP", {CCAA_CMD_IP, 0, CCAA_UNITS_NONE}},   // 14 - IP Address
   {"HN", {CCAA_CMD_HN, 0, CCAA_UNITS_NONE}},   // 15 - Host name
   {"RCUR", {CCAA_CMD_RCUR, 1, CCAA_UNITS_PERCENT}},   // 16 - Driver Run Current (0-100)
-  {"HCUR", {CCAA_CMD_HCUR, 1, CCAA_UNITS_PERCENT}},   // 20 - Driver Hold Current (0-100)
-  {"RSTR", {CCAA_CMD_RSTR, 0, CCAA_UNITS_NONE}},     // 21 - Rotator Steps per full rotation (Calculated)
-  {"MSTS", {CCAA_CMD_MSTS, 1, CCAA_UNITS_NONE}},   // 22 - Motor Steps for one full rotation
-  {"MGTC", {CCAA_CMD_MGTC, 1, CCAA_UNITS_NONE}},   // 23 - Motor Gear Teeth Count
-  {"RGTC", {CCAA_CMD_RGTC, 1, CCAA_UNITS_NONE}},   // 24 - Rotator Gear Teeth Count
-  {"RGR", {CCAA_CMD_RGR, 0, CCAA_UNITS_NONE}},   // 25 - Gear Ratio of stepper motor to rotator (Calculated)
-  {"MCST", {CCAA_CMD_MCST, 1, CCAA_UNITS_NONE}},   // 26 - Micro Steps of the stepper motor
+  {"HCUR", {CCAA_CMD_HCUR, 1, CCAA_UNITS_PERCENT}},   // 17 - Driver Hold Current (0-100)
+  {"RSTR", {CCAA_CMD_RSTR, 0, CCAA_UNITS_NONE}},     // 18 - Rotator Steps per full rotation (Calculated)
+  {"MSTS", {CCAA_CMD_MSTS, 1, CCAA_UNITS_NONE}},   // 19 - Motor Steps for one full rotation
+  {"MGTC", {CCAA_CMD_MGTC, 1, CCAA_UNITS_NONE}},   // 20 - Motor Gear Teeth Count
+  {"RGTC", {CCAA_CMD_RGTC, 1, CCAA_UNITS_NONE}},   // 21 - Rotator Gear Teeth Count
+  {"RGR", {CCAA_CMD_RGR, 0, CCAA_UNITS_NONE}},   // 22 - Gear Ratio of stepper motor to rotator (Calculated)
+  {"MCST", {CCAA_CMD_MCST, 1, CCAA_UNITS_NONE}},   // 23 - Micro Steps of the stepper motor
+  {"RTMD", {CCAA_CMD_RTMD, 0, CCAA_UNITS_NONE}},   // 24 - Rotator Mode: 0=Normal, 1=Setup
+  {"SADJ", {CCAA_CMD_SADJ, 1, CCAA_UNITS_NONE}},   // 25 - Rotator Step Adjustment in steps
   {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // 27 - Backlash in steps
   {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // 28 - Rotator Position in degrees
   {"RWP", {CCAA_CMD_RWP, 1, CCAA_UNITS_NONE}},   // 29 - Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME) 
@@ -54,12 +56,14 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // 35 - Rotator Reverse (0 = Normal, 1 = Reverse)
   {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // 36 - Rotator go to position (degrees)
   {"RRST", {CCAA_CMD_RRST, 0, CCAA_UNITS_NONE}},   // 37 - Rotator Raw Steps (Get for value, Set move to value postion in Steps)
+  {"RABP", {CCAA_CMD_RABP, 0, CCAA_UNITS_DEGREES}},   // 38 - Rotator Absolute Position (Get for value, Set move to value position in degrees)
   {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // 39 - Rotator moving (0 = Not Moving, 1 = Moving)
   {"RHMT", {CCAA_CMD_RHMT, 1, CCAA_UNITS_NONE}},   // 40 - Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
   {"RHMD", {CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE}},   // 41 - Rotator Home Direction (0 = Forward, 1 = Reverse)
   {"RHOS", {CCAA_CMD_RHOS, 1, CCAA_UNITS_NONE}},   // 42 - Rotator Home Offset (in steps)
   {"RHOP", {CCAA_CMD_RHOP, 1, CCAA_UNITS_NONE}},   // 43 - Rotator Home on Power Up (0 = false, 1 = true)
   {"RHMG", {CCAA_CMD_RHMG, 0, CCAA_UNITS_NONE}},   // 44 - Rotator currently homing (0 = Not Homing, 1 = Homing)
+  {"RACZ", {CCAA_CMD_RACZ, 1, CCAA_UNITS_DEGREES}},   // 45 - Rotator Active Zone in degrees
   {"RABM", {CCAA_CMD_RABM, 0, CCAA_UNITS_NONE}},   // 49 - Rotator Abort Move
   {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 50 - Password Hash
   {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 51 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
@@ -290,6 +294,16 @@ cmdResponse getCmdProcessor(const String &var)
     newResponse.response = String(theRotator->getMicroSteps());
     break;
   }
+  case CCAA_CMD_RTMD:
+  {
+    newResponse.response = String(theRotator->getRotatorMode());
+    break;
+  }
+  case CCAA_CMD_SADJ:
+  {
+    newResponse.response = String(theRotator->getRotatorStepAdjustment());
+    break;
+  }
   case CCAA_CMD_BKLS:
   {
     newResponse.response = String(theRotator->getBacklash());
@@ -343,6 +357,13 @@ cmdResponse getCmdProcessor(const String &var)
     newResponse.response = String(theRotator->getRotatorRawStepsPosition());
     break;
   }
+  case CCAA_CMD_RABP:
+  {
+    char buf[8] = "";
+    sprintf(buf, "%3.2f", theRotator->getRotatorAbsolutePosition());
+    newResponse.response = String(buf);
+    break;
+  }
   case CCAA_CMD_RMVG:
   {
     newResponse.response = String(theRotator->getRotatorMoving() ? "1" : "0");
@@ -372,6 +393,13 @@ cmdResponse getCmdProcessor(const String &var)
   {
     // Return if the rotator is currently homing
     newResponse.response = String(theRotator->getRotatorHoming() ? "1" : "0");
+    break;
+  }
+  case CCAA_CMD_RACZ:
+  {
+    char buf[8] = "";
+    sprintf(buf, "%3.2f", theRotator->getRotatorActiveZone());
+    newResponse.response = String(buf);
     break;
   }
   case CCAA_CMD_PWDH:
@@ -495,6 +523,22 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     theRotator->setMicroSteps(newValue.toInt());
     break;
   }
+  case CCAA_CMD_RTMD:
+  {
+    int mode = newValue.toInt();
+    if ((mode < 0) || (mode > 1))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << mode);
+      return false;
+    }
+    theRotator->setRotatorMode(mode);
+    break;
+  }
+  case CCAA_CMD_SADJ:
+  {
+    theRotator->setRotatorStepAdjustment(newValue.toInt());
+    break;
+  }
   case CCAA_CMD_BKLS:
   {
     theRotator->setBacklash(newValue.toInt());
@@ -510,7 +554,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     int newWrapPosition = newValue.toInt();
     if ((newWrapPosition < CCAA_ROTATOR_WRAP_0_DEGREES) || (newWrapPosition > CCAA_ROTATOR_WRAP_270_DEGREES))
     {
-      LOG_ERROR("setCmdProcessor", "Invalid Rotator Wrap Position: " << newWrapPosition);
+      LOG_ERROR("setCmdProcessor", invalidValue << newWrapPosition);
       return false;
     }
     theRotator->setRotatorWrapPosition((CCAA_ROTATOR_WRAP_POSITION)newWrapPosition);
@@ -520,7 +564,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   {
     int reverse = newValue.toInt();
     if ((reverse < 0) || (reverse > 1)) {
-      LOG_ERROR("setCmdProcessor", "Invalid Rotator Home: " << reverse);
+      LOG_ERROR("setCmdProcessor", invalidValue << reverse);
       return false;
     }
     theRotator->setRotatorHome(reverse);
@@ -535,7 +579,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   {
     int speed = newValue.toInt();
     if ((speed < 0) || (speed > 2)) {
-      LOG_ERROR("setCmdProcessor", "Invalid Rotator Speed: " << speed);
+      LOG_ERROR("setCmdProcessor", invalidValue << speed);
       return false;
     }
     theRotator->setRotatorSpeed(speed);
@@ -545,7 +589,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   {
     int acceleration = newValue.toInt();
     if ((acceleration < 0) || (acceleration > 2)) {
-      LOG_ERROR("setCmdProcessor", "Invalid Rotator Acceleration: " << acceleration);
+      LOG_ERROR("setCmdProcessor", invalidValue << acceleration);
       return false;
     }
     theRotator->setRotatorAcceleration(acceleration);
@@ -555,7 +599,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   {
     int reverse = newValue.toInt();
     if ((reverse < 0) || (reverse > 1)) {
-      LOG_ERROR("setCmdProcessor", "Invalid Rotator Reverse: " << reverse);
+      LOG_ERROR("setCmdProcessor", invalidValue << reverse);
       return false;
     }
     theRotator->setRotatorReverse(reverse);
@@ -568,7 +612,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
       position += 360.0; // Allow negative values to wrap around
     }
     if ((position < CCAA_ROTATOR_MIN_POSITION) || (position > CCAA_ROTATOR_MAX_POSITION)) {
-      LOG_ERROR("setCmdProcessor", "Invalid Rotator Position: " << position);
+      LOG_ERROR("setCmdProcessor", invalidValue << position);
       return false;
     }
     theRotator->setMoveToPosition(position);
@@ -579,17 +623,28 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   {
     long steps = newValue.toInt();
     if (steps < 0) {
-      LOG_ERROR("setCmdProcessor", "Invalid Rotator Raw Steps Position: " << steps);
+      LOG_ERROR("setCmdProcessor", invalidValue << steps);
       return false;
     }
     theRotator->setRotatorRawStepsPosition(steps);
+    break;
+  }
+  case CCAA_CMD_RABP:
+  {
+    float position = newValue.toFloat();
+    if ((position < CCAA_ROTATOR_MIN_POSITION) || (position > CCAA_ROTATOR_MAX_POSITION)) {
+      LOG_ERROR("setCmdProcessor", invalidValue << position);
+      return false;
+    }
+    theRotator->setRotatorAbsolutePosition(position);
+    theSetup->setConfigUpdated();  // Set config updated although absolute position is not saved to config
     break;
   }
   case CCAA_CMD_RHMT:
   {
     int homeType = newValue.toInt();
     if ((homeType < CCAA_ROTATOR_HOME_TO_ZERO) || (homeType > CCAA_ROTATOR_HOME_DETERMINE_OFFSET)) {
-      LOG_ERROR("setCmdProcessor", "Invalid Rotator Home Type: " << homeType);
+      LOG_ERROR("setCmdProcessor", invalidValue << homeType);
       return false;
     }
     theRotator->setRotatorHomeType((CCAA_ROTATOR_HOME_TYPE)homeType);
@@ -600,7 +655,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     int homeDirection = newValue.toInt();
     if ((homeDirection < ROTATOR_REVERSE_NORMAL) || (homeDirection > ROTATOR_REVERSE_REVERSE))
     {
-      LOG_ERROR("setCmdProcessor", "Invalid Homing direction: " << homeDirection);
+      LOG_ERROR("setCmdProcessor", invalidValue << homeDirection);
       return false;
     }
     theRotator->setRotatorHomingDirection(homeDirection);
@@ -622,10 +677,20 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   {
     int homeOnPowerUp = newValue.toInt();
     if ((homeOnPowerUp < 0) || (homeOnPowerUp > 1)) {
-      LOG_ERROR("setCmdProcessor", "Invalid Rotator Home on Power Up: " << homeOnPowerUp);
+      LOG_ERROR("setCmdProcessor", invalidValue << homeOnPowerUp);
       return false;
     }
     theRotator->setRotatorHomeOnPowerUp((bool)homeOnPowerUp);
+    break;
+  }
+  case CCAA_CMD_RACZ:
+  {
+    float activeZone = newValue.toFloat();
+    if ((activeZone < CCAA_ROTATOR_MIN_ACTIVE_ZONE) || (activeZone > CCAA_ROTATOR_MAX_ACTIVE_ZONE)) {
+      LOG_ERROR("setCmdProcessor", invalidValue << activeZone);
+      return false;
+    }
+    theRotator->setRotatorActiveZone(activeZone);
     break;
   }
   case CCAA_CMD_RABM:

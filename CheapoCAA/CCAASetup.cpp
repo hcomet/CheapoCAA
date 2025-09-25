@@ -37,7 +37,7 @@ CCAASetup::CCAASetup(void)
   LOG_DEBUG("CCAASetup", "Setup LittleFS");
   if (!LittleFS.begin(FORMAT_LITTLEFS_IF_FAILED))
   {
-    LOG_ERROR("CCAASetup", "LittleFS Mount Failed");
+    LOG_ERROR("CCAASetup", fileSystemError << "Mount Failed");
     return;
   } else {
     LOG_ALERT("CCAASetup", "LittleFS Mounted. Size: " << LittleFS.totalBytes() << " Used: " << LittleFS.usedBytes());
@@ -65,7 +65,7 @@ bool CCAASetup::SaveConfig(void)
     File file = LittleFS.open(CCAA_CONFIG_FILE, FILE_WRITE);
     if (!file)
     {
-      LOG_ERROR("SaveConfig", "Failed to open: " << CCAA_CONFIG_FILE);
+      LOG_ERROR("SaveConfig", fileSystemError << CCAA_CONFIG_FILE);
       return false;
     }
 
@@ -88,7 +88,7 @@ bool CCAASetup::SaveConfig(void)
 
     if (serializeJson(doc, file) == 0)
     {
-      LOG_ERROR("SaveConfig", "Failed to serialize config to: " << CCAA_CONFIG_FILE);
+      LOG_ERROR("SaveConfig", serializationError << CCAA_CONFIG_FILE);
       file.close();
       return false;
     }
@@ -169,7 +169,7 @@ bool CCAASetup::LoadConfig(void)
   File file = LittleFS.open(CCAA_CONFIG_FILE, FILE_READ);
   if (!file)
   {
-    LOG_ERROR("LoadConfig", "Failed to open: " << CCAA_CONFIG_FILE);
+    LOG_ERROR("LoadConfig", fileSystemError << CCAA_CONFIG_FILE);
     return false;
   }
   else
@@ -177,7 +177,7 @@ bool CCAASetup::LoadConfig(void)
     DeserializationError error = deserializeJson(doc, file);
     if (error)
     {
-      LOG_ERROR("LoadConfig", "Failed to deserialize: " << CCAA_CONFIG_FILE);
+      LOG_ERROR("LoadConfig", deserializationError << CCAA_CONFIG_FILE);
       return false;
     }
   }
@@ -299,7 +299,7 @@ bool CCAASetup::setupWiFi(void)
     DeserializationError error = deserializeJson(doc, file);
     if (error)
     {
-      LOG_ERROR("setupWiFi", "Failed to deserialize: " << CCAA_WIFI_CONFIG);
+      LOG_ERROR("setupWiFi", deserializationError << CCAA_WIFI_CONFIG);
       useDefaults = true;
     }
   }
@@ -411,7 +411,7 @@ void CCAASetup::setStatusLEDHigh( int highValue )
   }
   else
   {
-    LOG_ERROR("setStatusLEDHigh", "Invalid value for LED High: " << highValue);
+    LOG_ERROR("setStatusLEDHigh", invalidValue << highValue);
   }
 }
 
@@ -516,7 +516,7 @@ bool CCAASetup::backupConfig() {
   File file = LittleFS.open(CCAA_WIFI_CONFIG,FILE_READ);
   if (!file)
   {
-    LOG_ERROR("backupConfig", "Failed to open: " << CCAA_WIFI_CONFIG);
+    LOG_ERROR("backupConfig", fileSystemError << CCAA_WIFI_CONFIG);
     return false;
   }
   else
@@ -524,7 +524,7 @@ bool CCAASetup::backupConfig() {
     DeserializationError error = deserializeJson(this->_backupWiFiConfig, file);
     if (error)
     {
-      LOG_ERROR("backupConfig", "Failed to deserialize: " << CCAA_WIFI_CONFIG);
+      LOG_ERROR("backupConfig", deserializationError << CCAA_WIFI_CONFIG);
       return false;
     }
 
@@ -543,7 +543,7 @@ bool CCAASetup::restoreConfig() {
   File file = LittleFS.open(CCAA_WIFI_CONFIG,FILE_WRITE);
   if (serializeJson(this->_backupWiFiConfig, file) == 0)
   {
-    LOG_ERROR("restoreConfig", "Failed to serialize config to: " << CCAA_WIFI_CONFIG);
+    LOG_ERROR("restoreConfig", serializationError << CCAA_WIFI_CONFIG);
     file.close();
     return false;
   }
@@ -559,7 +559,7 @@ bool CCAASetup::saveWiFiConfig( String wifiConfigJson ) {
   DeserializationError error = deserializeJson(doc, wifiConfigJson, DeserializationOption::Filter(filter));
   if (error)
   {
-    LOG_ERROR("saveWiFiConfig", "Failed to deserialize and parse: " << wifiConfigJson.c_str());
+    LOG_ERROR("saveWiFiConfig", deserializationError << wifiConfigJson.c_str());
     return false;
   }
   
@@ -578,18 +578,18 @@ bool CCAASetup::saveWiFiConfig( String wifiConfigJson ) {
   error = deserializeJson(this->_backupWiFiConfig, wifiConfigJson);
   if (error)
   {
-    LOG_ERROR("saveWiFiConfig", "Failed to deserialize: " << wifiConfigJson.c_str());
+    LOG_ERROR("saveWiFiConfig", deserializationError << wifiConfigJson.c_str());
     return false;
   } else {
     File file = LittleFS.open(CCAA_WIFI_CONFIG,FILE_WRITE);
     if (!file)
     {
-      LOG_ERROR("saveWiFiConfig", "Failed to open: " << CCAA_WIFI_CONFIG);
+      LOG_ERROR("saveWiFiConfig", fileSystemError << CCAA_WIFI_CONFIG);
       return false;
     }
     if (!file.print(wifiConfigJson.c_str()))
     {
-      LOG_ERROR("saveWiFiConfig", "Failed to write to config to: " << wifiConfigJson.c_str());
+      LOG_ERROR("saveWiFiConfig", fileSystemError << wifiConfigJson.c_str());
       file.close();
       return false;
     }

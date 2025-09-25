@@ -3,7 +3,8 @@ var outstandingQueries = 0;
 var refreshCount = 0;
 var rotatorIsMoving = false;
 var rotatorIsHoming = false;
-var gotoRotatorPosition = 0.0;
+var absolutePositionOffset = 0.0;
+
 // MD5 function from https://github.com/simetrio/md5-js-tools
 var MD5;(()=>{"use strict";var r={d:(n,t)=>{for(var e in t)r.o(t,e)&&!r.o(n,e)&&Object.defineProperty(n,e,{enumerable:!0,get:t[e]})},o:(r,n)=>Object.prototype.hasOwnProperty.call(r,n),r:r=>{"undefined"!=typeof Symbol&&Symbol.toStringTag&&Object.defineProperty(r,Symbol.toStringTag,{value:"Module"}),Object.defineProperty(r,"__esModule",{value:!0})}},n={};(()=>{r.r(n),r.d(n,{MD5:()=>d,generate:()=>e});var t=function(r){r=r.replace(/\r\n/g,"\n");for(var n="",t=0;t<r.length;t++){var e=r.charCodeAt(t);e<128?n+=String.fromCharCode(e):e>127&&e<2048?(n+=String.fromCharCode(e>>6|192),n+=String.fromCharCode(63&e|128)):(n+=String.fromCharCode(e>>12|224),n+=String.fromCharCode(e>>6&63|128),n+=String.fromCharCode(63&e|128))}return n};function e(r){var n,e,o,d,l,C,h,v,S,m;for(n=function(r){for(var n,t=r.length,e=t+8,o=16*((e-e%64)/64+1),u=Array(o-1),a=0,f=0;f<t;)a=f%4*8,u[n=(f-f%4)/4]=u[n]|r.charCodeAt(f)<<a,f++;return a=f%4*8,u[n=(f-f%4)/4]=u[n]|128<<a,u[o-2]=t<<3,u[o-1]=t>>>29,u}(t(r)),h=1732584193,v=4023233417,S=2562383102,m=271733878,e=0;e<n.length;e+=16)o=h,d=v,l=S,C=m,h=a(h,v,S,m,n[e+0],7,3614090360),m=a(m,h,v,S,n[e+1],12,3905402710),S=a(S,m,h,v,n[e+2],17,606105819),v=a(v,S,m,h,n[e+3],22,3250441966),h=a(h,v,S,m,n[e+4],7,4118548399),m=a(m,h,v,S,n[e+5],12,1200080426),S=a(S,m,h,v,n[e+6],17,2821735955),v=a(v,S,m,h,n[e+7],22,4249261313),h=a(h,v,S,m,n[e+8],7,1770035416),m=a(m,h,v,S,n[e+9],12,2336552879),S=a(S,m,h,v,n[e+10],17,4294925233),v=a(v,S,m,h,n[e+11],22,2304563134),h=a(h,v,S,m,n[e+12],7,1804603682),m=a(m,h,v,S,n[e+13],12,4254626195),S=a(S,m,h,v,n[e+14],17,2792965006),h=f(h,v=a(v,S,m,h,n[e+15],22,1236535329),S,m,n[e+1],5,4129170786),m=f(m,h,v,S,n[e+6],9,3225465664),S=f(S,m,h,v,n[e+11],14,643717713),v=f(v,S,m,h,n[e+0],20,3921069994),h=f(h,v,S,m,n[e+5],5,3593408605),m=f(m,h,v,S,n[e+10],9,38016083),S=f(S,m,h,v,n[e+15],14,3634488961),v=f(v,S,m,h,n[e+4],20,3889429448),h=f(h,v,S,m,n[e+9],5,568446438),m=f(m,h,v,S,n[e+14],9,3275163606),S=f(S,m,h,v,n[e+3],14,4107603335),v=f(v,S,m,h,n[e+8],20,1163531501),h=f(h,v,S,m,n[e+13],5,2850285829),m=f(m,h,v,S,n[e+2],9,4243563512),S=f(S,m,h,v,n[e+7],14,1735328473),h=i(h,v=f(v,S,m,h,n[e+12],20,2368359562),S,m,n[e+5],4,4294588738),m=i(m,h,v,S,n[e+8],11,2272392833),S=i(S,m,h,v,n[e+11],16,1839030562),v=i(v,S,m,h,n[e+14],23,4259657740),h=i(h,v,S,m,n[e+1],4,2763975236),m=i(m,h,v,S,n[e+4],11,1272893353),S=i(S,m,h,v,n[e+7],16,4139469664),v=i(v,S,m,h,n[e+10],23,3200236656),h=i(h,v,S,m,n[e+13],4,681279174),m=i(m,h,v,S,n[e+0],11,3936430074),S=i(S,m,h,v,n[e+3],16,3572445317),v=i(v,S,m,h,n[e+6],23,76029189),h=i(h,v,S,m,n[e+9],4,3654602809),m=i(m,h,v,S,n[e+12],11,3873151461),S=i(S,m,h,v,n[e+15],16,530742520),h=c(h,v=i(v,S,m,h,n[e+2],23,3299628645),S,m,n[e+0],6,4096336452),m=c(m,h,v,S,n[e+7],10,1126891415),S=c(S,m,h,v,n[e+14],15,2878612391),v=c(v,S,m,h,n[e+5],21,4237533241),h=c(h,v,S,m,n[e+12],6,1700485571),m=c(m,h,v,S,n[e+3],10,2399980690),S=c(S,m,h,v,n[e+10],15,4293915773),v=c(v,S,m,h,n[e+1],21,2240044497),h=c(h,v,S,m,n[e+8],6,1873313359),m=c(m,h,v,S,n[e+15],10,4264355552),S=c(S,m,h,v,n[e+6],15,2734768916),v=c(v,S,m,h,n[e+13],21,1309151649),h=c(h,v,S,m,n[e+4],6,4149444226),m=c(m,h,v,S,n[e+11],10,3174756917),S=c(S,m,h,v,n[e+2],15,718787259),v=c(v,S,m,h,n[e+9],21,3951481745),h=u(h,o),v=u(v,d),S=u(S,l),m=u(m,C);return g(h)+g(v)+g(S)+g(m)}function o(r,n){return r<<n|r>>>32-n}function u(r,n){var t,e,o,u,a;return o=2147483648&r,u=2147483648&n,a=(1073741823&r)+(1073741823&n),(t=1073741824&r)&(e=1073741824&n)?2147483648^a^o^u:t|e?1073741824&a?3221225472^a^o^u:1073741824^a^o^u:a^o^u}function a(r,n,t,e,a,f,i){return r=u(r,u(u(function(r,n,t){return r&n|~r&t}(n,t,e),a),i)),u(o(r,f),n)}function f(r,n,t,e,a,f,i){return r=u(r,u(u(function(r,n,t){return r&t|n&~t}(n,t,e),a),i)),u(o(r,f),n)}function i(r,n,t,e,a,f,i){return r=u(r,u(u(function(r,n,t){return r^n^t}(n,t,e),a),i)),u(o(r,f),n)}function c(r,n,t,e,a,f,i){return r=u(r,u(u(function(r,n,t){return n^(r|~t)}(n,t,e),a),i)),u(o(r,f),n)}function g(r){var n,t="",e="";for(n=0;n<=3;n++)t+=(e="0"+(r>>>8*n&255).toString(16)).substr(e.length-2,2);return t}var d={generate:e}})(),MD5=n})();
 
@@ -27,18 +28,7 @@ function onLoad(event) {
             initButtons();
         }
     });  
-    //if (cameraBox) {
-    //    var rpos = document.getElementById("RPOSI");
-    //    console.log("found cameraBox");
-    //    if (rpos) {
-    //        rpos.addEventListener('change',function() {
-    //            console.log("Rotate cameraBox to: " + this.value);
-    //            updateCameraBox(this.value);
-    //            updateHAndWPointers(this.value);
-    //        });
-    //        console.log("Event listener set for RPOSI");    
-    //    }
-    //}
+    
     if (flipRotatorElement) {
         const flipSetting = localStorage.getItem("flipRotator");
 
@@ -60,7 +50,10 @@ function onLoad(event) {
             }
             orientRotatorBox();
         });
-        // if flip is present then Motor temp is also present
+        // Update the Home and Wrap pointers
+        updateAbsoluteOffset();
+        updateHAndWPointers();
+        // if flip is present then Motor temp is possibly present
         if (document.getElementById("MTPP").dataset.cdc < 0) {
             // Hide the temperature gauge
             document.getElementById("tempGauge").style = "display: none;";
@@ -178,7 +171,7 @@ function fProgressHandler(event) {
   var percent = (event.loaded / event.total) * 100;
   document.getElementById("status").innerHTML = "Completed: " + Math.round(percent) + "&percnt;";
   if (percent >= 100) {
-    document.getElementById("status").innerHTML = "Completed: 100%";
+    document.getElementById("status").innerHTML = (fileListItem+1) + " of " + fileListCount + " files completed: 100%";
   }
 }
 function completeHandler(event) {
@@ -196,7 +189,7 @@ function completeHandler(event) {
     };
     xmlhttp.open("GET", "/filelist", true);
     xmlhttp.send();
-    document.getElementById("status").innerHTML = "Files Uploaded: " + (fileListItem + 1);
+    document.getElementById("status").innerHTML = "Upload of all (" + (fileListItem + 1) + ") files successful.";
     document.getElementById("file2").outerHTML = "<input type=\"file\" name=\"file2\" id=\"file2\" multiple/>";
     document.getElementById('iupload').disabled = true;
     document.getElementById('file2').addEventListener('change', function() {document.getElementById('iupload').disabled = false;  });
@@ -222,6 +215,7 @@ function deleteFile(filename) {
 // Button handling
 // ----------------------------------------------------------------------------
 
+// Send HTTP request to set the value for the item
 function setValue( item ) {
     var itemId = item.id;
     var xhr = new XMLHttpRequest();
@@ -252,6 +246,12 @@ function setValue( item ) {
 
             if (refreshCount<=0) {
                 refreshCount = 0;
+                if (document.getElementById("RPOSI")) {
+                    updateHAndWPointers();
+                    if (!(rotatorIsHoming || rotatorIsMoving)) {
+                        updateAbsoluteOffset();
+                    }
+                }
                 initButtons();
             }
         }
@@ -260,6 +260,7 @@ function setValue( item ) {
     refreshCount = refreshCount + 1;
 }
 
+// refresh the data for all inputs with cbtn class buttons
 function refreshData() {
     //console.log("***Refresh Data***");
     allcButtons = [...document.getElementsByClassName("cbtn")];
@@ -268,8 +269,10 @@ function refreshData() {
 }
 
 function updateCameraBox( value ) {
+    var absolutePosition = parseFloat(value) + absolutePositionOffset;
     document.getElementById("cameraBox").style.transform="rotate(-" + value + "deg)";
     document.getElementById("positionDegreesText").textContent = value + "\u00B0";
+    document.getElementById("rawStepsText").textContent = absolutePosition.toFixed(2) + "\u00B0";
 }
 
 function orientRotatorBox() {
@@ -283,7 +286,7 @@ function orientRotatorBox() {
     var positionDegreesText = document.getElementById("positionDegreesText");
 
     if (flipRotator) {
-        console.log("Flip the rotator.")
+        //console.log("Flip the rotator.")
         degreeText0.style.transform="matrix(-1, 0, 0, 1, 600, 0)";
         degreeText90.style.transform="matrix(-1, 0, 0, 1, 45, 0)";
         degreeText270.style.transform="matrix(-1, 0, 0, 1, 1155, 0)";
@@ -292,7 +295,7 @@ function orientRotatorBox() {
         positionDegreesText.style.transform="matrix(-1, 0, 0, 1, 600, 0)";
         rotator.style.transform="matrix(-1, 0, 0, 1, 600, 0)";
     } else {
-        console.log("unFlip the rotator.")
+        //console.log("unFlip the rotator.")
         degreeText0.style.transform="matrix(1, 0, 0, 1, 0, 0)";
         degreeText90.style.transform="matrix(1, 0, 0, 1, 0, 0)";
         degreeText270.style.transform="matrix(1, 0, 0, 1, 0, 0)";
@@ -303,66 +306,74 @@ function orientRotatorBox() {
     }
 }
 
+function updateAbsoluteOffset() {
+    var absolutePosition = removeUnits(document.getElementById("RABPI").dataset.cdc);
+    var rotatorPosDegrees = removeUnits(document.getElementById("RPOSI").dataset.cdc);
+    
+    absolutePositionOffset = absolutePosition - rotatorPosDegrees;
+    //console.log("Absolute position offset: " + absolutePositionOffset);
+}
+
 function updateHAndWPointers() {
     if (!(rotatorIsHoming || rotatorIsMoving)) {
         var wrapPosition = document.getElementById("RWPS").value;
-        var rawPosition = document.getElementById("RRSTI").value;
-        var rotatorPosDegrees = document.getElementById("RPOSI").value;
-        var rotatorTotalSteps = Number(document.getElementById("RSTRI").value);
-        var rotatorPosSteps = (rotatorPosDegrees/360.0)*rotatorTotalSteps;
-        var wrapOffset = 0;
-        var homePointerDegrees = 0;
+        var absolutePosition = removeUnits(document.getElementById("RABPI").dataset.cdc);
+        var rotatorPosDegrees = removeUnits(document.getElementById("RPOSI").dataset.cdc);
+        var homePointerDegrees = rotatorPosDegrees - absolutePosition;
         var wrapPointerDegrees = 0;
+        var activeZoneDegrees = removeUnits(document.getElementById("RACZH").dataset.cdc);
+        var wrapZonePath = document.getElementById("wrapZone");
 
         switch (wrapPosition) {
             case "0":
-                wrapOffset = 0;
                 wrapPointerDegrees = 0;
                 break;
             case "1":
-                wrapOffset = 0.75 * rotatorTotalSteps;
                 wrapPointerDegrees = -90;
                 break;
             case "2":
-                wrapOffset = 0.5 * rotatorTotalSteps;
                 wrapPointerDegrees = 180;
                 break;
             case "3":
-                wrapOffset = 0.25 * rotatorTotalSteps;
                 wrapPointerDegrees = 90;
                 break;
             default:
-                console.log("Invalid wrap Offset type: " + wrapOffset);
+                console.log("Invalid wrap position type: " + wrapPosition);
                 break;
         }
 
-        
-        console.log("Rotate position before wrapOffset: " + rotatorPosSteps + " steps.");
-        rotatorPosSteps = rotatorPosSteps + wrapOffset;
-        console.log("Rotate position after wrapOffset: " + rotatorPosSteps + " steps.");
-        if (rotatorPosSteps < 0) {
-            rotatorPosSteps += rotatorTotalSteps;
-        } else if (rotatorPosSteps > rotatorTotalSteps) {
-            rotatorPosSteps = rotatorPosSteps - rotatorTotalSteps;
-        }
-        console.log("Rotate position adjusted for range: " + rotatorPosSteps + " steps.");
-        console.log("Rotate position raw steps: " + rawPosition + " steps.");
-
-        homePointerDegrees = 360.0 *(rotatorPosSteps - rawPosition) / rotatorTotalSteps;
         wrapPointerDegrees = homePointerDegrees - wrapPointerDegrees;
-        console.log("Rotate homePointer: " + homePointerDegrees);
-        console.log("Rotate wrapPointer: " + wrapPointerDegrees);
+        //console.log("Rotate homePointer: " + homePointerDegrees);
+        //console.log("Rotate wrapPointer: " + wrapPointerDegrees);
         document.getElementById("homePointer").style.transform="rotate(" + (-1*homePointerDegrees) + "deg)";
         if (homePointerDegrees == wrapPointerDegrees) {
             document.getElementById("wrapPointer").style.transform="rotate(" + (-1*wrapPointerDegrees) + "deg) translate(0px,40px)";
-            console.log("Translate W");
         } else {
             document.getElementById("wrapPointer").style.transform="rotate(" + (-1*wrapPointerDegrees) + "deg)";
         }
 
-        document.getElementById("rawStepsText").textContent = rawPosition;
+        document.getElementById("rawStepsText").textContent = absolutePosition + "\u00B0";
+
+        // Draw the wrap zone if active zone is less than 360 degrees
+        if (activeZoneDegrees < 360) {
+            var startPointx = (210 * Math.cos(((activeZoneDegrees/2)-90) * (Math.PI/180)));
+            var startPointy = (210 * Math.sin(((activeZoneDegrees/2)-90) * (Math.PI/180)));
+            wrapZonePath.setAttribute("d", "M" + (300-startPointx) + " " + (300-startPointy) + " A 210 210 0 0 1 " + (300+startPointx) + " " + (300-startPointy));
+            wrapZonePath.setAttribute("stroke", "red");
+            wrapZonePath.setAttribute("stroke-width", "30");
+            wrapZonePath.setAttribute("fill", "none");
+            wrapZonePath.setAttribute('transform', 'rotate(' + -1*wrapPointerDegrees + ' 300 300)')
+        } else {
+            var startPointx = (210 * Math.cos((((activeZoneDegrees-360)/2)-90) * (Math.PI/180)));
+            var startPointy = (210 * Math.sin((((activeZoneDegrees-360)/2)-90) * (Math.PI/180)));
+            wrapZonePath.setAttribute("d", "M" + (300-startPointx) + " " + (300+startPointy) + " A 210 210 0 0 1 " + (300+startPointx) + " " + (300+startPointy));
+            wrapZonePath.setAttribute("stroke", "green");
+            wrapZonePath.setAttribute("stroke-width", "30");
+            wrapZonePath.setAttribute("fill", "none");
+            wrapZonePath.setAttribute('transform', 'rotate(' + -1*wrapPointerDegrees + ' 300 300)')
+        }
     }
-}
+}        
 
 function displayMotorTemp( motorTemp ) {
     var tempTextElement = document.getElementById("motorTempDegrees");
@@ -418,7 +429,7 @@ function updateMotorTemp()
             }
         }
     };
-    console.log("Send motor temp POST request: " + txId);
+    //console.log("Send motor temp POST request: " + txId);
     xhr.send("get=" + motorTempCmd);
     setTimeout(updateMotorTemp, 30000);
 }
@@ -433,7 +444,7 @@ function checkIfRotatorMoving() {
     xhr.onreadystatechange = () => {
         if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
             var jsonResponse = xhr.response;
-            console.log( txId + " JSON Response: ", jsonResponse);
+            //console.log( txId + " JSON Response: ", jsonResponse);
             var itemId = Object.keys(jsonResponse)[0];
             if (itemId == isMovingCmd) {
                 var value = Object.values(jsonResponse)[0];
@@ -442,15 +453,14 @@ function checkIfRotatorMoving() {
                     setTimeout(updateRotatorPosition, 1500);
                 } else {
                     rotatorIsMoving = false;
-                    setValue(document.getElementById("RRST"));
-                    initButtons();
+                    refreshData();
                 }
             } else {
                 console.log("Rotator moving check out of sync with other requests: " + itemId);
             }
         }
     };
-    console.log("Send is movinging POST request: " + txId);
+    //console.log("Send is movinging POST request: " + txId);
     xhr.send("get=" + isMovingCmd);
 }
 
@@ -463,7 +473,7 @@ function checkIfRotatorHoming() {
     xhr.onreadystatechange = () => {
         if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
             var jsonResponse = xhr.response;
-            console.log( txId + " JSON Response: ", jsonResponse);
+            //console.log( txId + " JSON Response: ", jsonResponse);
             var itemId = Object.keys(jsonResponse)[0];
             if (itemId == "RHMG") {
                 var value = Object.values(jsonResponse)[0];
@@ -473,7 +483,6 @@ function checkIfRotatorHoming() {
                 } else {
                     rotatorIsHoming = false;
                     document.getElementById('RHOM').disabled = false;
-                    //initButtons();
                     refreshData();
                 }
             } else {
@@ -481,7 +490,7 @@ function checkIfRotatorHoming() {
             }
         }
     };
-    console.log("Send is homing get request: " + txId);
+    //console.log("Send is homing get request: " + txId);
     xhr.send("get=RHMG");
 }
 
@@ -495,13 +504,15 @@ function updateRotatorPosition() {
     xhr.onreadystatechange = () => {
         if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
             var jsonResponse = xhr.response;
-            console.log( txId + " JSON Response: ", jsonResponse);
+            //console.log( txId + " JSON Response: ", jsonResponse);
             var itemId = Object.keys(jsonResponse)[0];
             if (itemId == "RPOS") {
                 var inputId = itemId + "I";
                 var value = Object.values(jsonResponse)[0];
-                document.getElementById(inputId).dataset.cdc = removeUnits(value);
+                var absolutePosition = parseFloat(removeUnits(value)) + absolutePositionOffset;
+                document.getElementById(inputId).dataset.cdc = value;
                 document.getElementById(inputId).value = removeUnits(value);
+                document.getElementById("RABPI").value = absolutePosition.toFixed(2);
                 updateCameraBox(removeUnits(value));
                 checkIfRotatorMoving();
             } else {
@@ -509,15 +520,17 @@ function updateRotatorPosition() {
             }
         }
     };
-    console.log("Send rotator position POST request: " + txId);
+    //console.log("Send rotator position POST request: " + txId);
     xhr.send("get=" + itemId);
 }
 
+// send item value to server, disable button and set button action
 function sendValue( itemId ) {
     var inputId = itemId + "I";
     var selectId = itemId + "S";
     var value;
 
+    // display the loading spinner
     document.getElementById("loader").style.display = "block";
 
     if (document.getElementById(inputId)) {
@@ -536,29 +549,27 @@ function sendValue( itemId ) {
     xhr.onreadystatechange = () => {
         // Call a function when the state changes.
         if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
-          refreshData();
+            if (!(rotatorIsHoming || rotatorIsMoving)) {
+                refreshData();
+            }
         }
       };
     xhr.send(itemId + "=" + encodeForHTTP(value));
     // console.log("Sending: " + itemId + "=" + encodeForHTTP(value));
     document.getElementById(itemId).disabled = true;
 
-    if (itemId == "RGTP") {
-        // Set timer to update the rotator position every second until movement stops
+    if ((itemId == "RGTP") || (itemId == "RABP")) {
+        // Set timer to update the rotator position every 1500 msec until movement stops
         var newGotoPosition = parseFloat(value);
         if ((newGotoPosition >= -360.0) && (newGotoPosition <= 360.0)) {
             setTimeout(updateRotatorPosition, 1500);
-            gotoRotatorPosition = newGotoPosition;
             rotatorIsMoving = true;
         }
-    }
-    if (itemId == "RRST") {
-        setTimeout(updateRotatorPosition, 1500);
-        rotatorIsMoving = true;
     }
     return;
 }
 
+// update item value from dataset.cdc, enable update button and set button action
 function setChangeItem( item ) {
     var itemId = item.id;
     var inputId = itemId + "I";
@@ -644,9 +655,6 @@ function initButtons() {
     allcButtons.forEach( function(element){setChangeItem(element);} );
     if (!(rotatorIsMoving || rotatorIsHoming)) {
         document.getElementById("loader").style.display = "none";
-    }
-    if (document.getElementById("RPOSI")) {
-        updateHAndWPointers();
     }
 }
 

@@ -22,6 +22,7 @@
                 <input type="number" id="RHMGH" data-cdc="%RHMG%">
                 <input type="number" id="MTPP" data-cdc="%MTPP%">
                 <input type="number" id="MTP" data-cdc="%MTP%">
+                <input type="number" id="RACZH" data-cdc="%RACZ%" />
                 <div class="cfln">
                     <cfvl>
                         <div class="crdg"><input type="number" name="RSTR" step="1" min="1" class="cinp"
@@ -38,6 +39,7 @@
                     <g id="rotator">
                         <g id="face">
                             <circle class="circle" cx="300" cy="300" r="230"></circle>
+                            <path id="wrapZone" class="wrap-zone"></path>
                             <path class="degree-marks" d="M80 300 100 300M87.5 243.06 106.81 248.24M109.47 190 126.79 200M144.44 144.44 158.58 158.58M190 109.47 200 126.79M243.06 87.5 248.24 106.81M300 80 300 100M356.94 87.5 351.76 106.81M410 109.47 400 126.79M455.56 144.44 441.42 158.58M490.53 190 473.21 200M512.5 243.06 493.19 248.24
                                     "></path>
                             <path class="degree-marks"
@@ -125,9 +127,20 @@
                 <cfact><button type="button" class="cbtn" id="RPOS">Update</button></cfact>
             </div>
             <div class="cfln">
-                <cfitm>Raw Position:</cfitm>
+                <cfitm>Absolute Position:</cfitm>
                 <cfvl>
-                    <div class="crdg"><input type="number" name="RRST" step="1" min="0" max="%RSTR%" class="cinp" id="RRSTI" 
+                    <div class="crdg"><input type="number" name="RABP" step="1" min="0" class="cinp" id="RABPI" 
+                            data-cdc="%RABP%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Degrees</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RABP">Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Raw Steps:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="RRST" step="1" class="cinp" id="RRSTI" 
                             data-cdc="%RRST%" /></div>
                 </cfvl>
                 <cfcmt>

@@ -63,9 +63,9 @@ enum CCAA_ROTATOR_WRAP_POSITION
 
 const float CCAA_ROTATOR_WRAP_POSITION_DEGREES[4] = {
     0.0,   // 0 degrees
-    -90.0,  // 90 degrees
+    90.0,  // 90 degrees
     180.0, // 180 degrees
-    90.0  // 270 degrees
+    -90.0  // 270 degrees
 };
 
 enum CCAA_ROTATOR_HOME_TYPE
@@ -90,10 +90,12 @@ public:
         void setDriverRunCurrent(int current);
         void setDriverHoldCurrent(int current);
         void setMotorTemperaturePin(int pin);
-        void setMotorStepsPerRotation(int steps) { this->_motorStepsPerRotation = steps; };
+        void setMotorStepsPerRotation(int steps);
         void setMotorGearTeethCount(int count);
         void setRotatorGearTeethCount(int count);
         void setMicroSteps(int steps);
+        void setRotatorMode(int mode) { this->_rotatorMode = mode; };
+        void setRotatorStepAdjustment(long steps);
         void setBacklash(int steps);
         void setRotatorPosition(float position); // Set the current position of the rotator in degrees
         void setRotatorSpeed(int speed);
@@ -104,10 +106,12 @@ public:
         void setCurrentAsHomePosition();
         void setRotatorHome(int reverse );
         void setRotatorHomeType(CCAA_ROTATOR_HOME_TYPE homeType);
-        void setRotatorHomingDirection(int direction) {this->_rotatorHomingDirection = direction; };
+        void setRotatorHomingDirection(int direction);
         void setRotatorHomeOffset(long offset);
         void setRotatorHomeOnPowerUp(bool homeOnPowerUp) { this->_rotatorHomeOnPowerUp = homeOnPowerUp; };
+        void setRotatorActiveZone(float degrees);
         void setRotatorRawStepsPosition(long steps);
+        void setRotatorAbsolutePosition(float position);
         void setRotatorNotMoving() { this->_rotatorMoving = false; };
 
 
@@ -126,6 +130,8 @@ public:
         int getMotorGearTeethCount() { return this->_motorGearTeethCount; };
         int getRotatorGearTeethCount() { return this->_rotatorGearTeethCount; };
         int getMicroSteps() { return this->_microSteps; };
+        int getRotatorMode() { return this->_rotatorMode; };
+        long getRotatorStepAdjustment() { return this->_rotatorStepAdjustment; };
         int getBacklash() { return this->_backlash; };
         float getRotatorPosition();
         float getMoveToPosition() { return this->_lastMoveToPosition; };
@@ -136,11 +142,13 @@ public:
         CCAA_ROTATOR_WRAP_POSITION getRotatorWrapPosition() { return this->_rotatorWrapPosition; };
         int getRotatorHome() { return (this->_rotatorHomingDirection == -1) ? 1 : 0; };
         CCAA_ROTATOR_HOME_TYPE getRotatorHomeType() { return this->_rotatorHomeType; };
-        int getRotatorHomingDirection() { return this->_rotatorHomingDirection; };
+        int getRotatorHomingDirection();
         long getRotatorHomeOffset() { return this->_rotatorHomeOffset; };
         bool getRotatorHomeOnPowerUp() { return this->_rotatorHomeOnPowerUp; };
         bool getRotatorHoming() { return this->_rotatorHoming; };
+        float getRotatorActiveZone() { return this->_rotatorActiveDegrees; };
         long getRotatorRawStepsPosition();
+        float getRotatorAbsolutePosition();
         bool getRotatorMoving();
 
         bool rotatorAbortMove();
@@ -163,8 +171,9 @@ private:
         long _degreesToSteps(float degrees) { return (long)(roundf(degrees * this->_rotatorStepsPerDegree)); };
         float _stepsToDegrees(long steps) { return (float)steps / this->_rotatorStepsPerDegree; }; 
         long _calculateTargetPositionInSteps(float position);
-        float _calculateCurrentPositionInDegrees(long currentPositionInSteps);
-        void _calculateAndSetWrapZone();  
+        float _calculateCurrentPositionInDegrees(long currentPositionInSteps); 
+        bool _calculateActiveZone();
+        bool _testPositionInZone(long position, long zoneStart, long zoneSize);
         void _targetPositionReachedCallback(long steps);
 
         bool _rotatorEnabled;
@@ -184,7 +193,10 @@ private:
         int _motorGearTeethCount; // Motor Gear Teeth Count
         int _rotatorGearTeethCount; // Rotator Gear Teeth Count
         int _microSteps;               // MICRO STEPS of the stepper motor
+        int _rotatorMode;              // Rotator mode: 0=Normal, 1=Setup
         int _backlash;                 // Backlash in steps
+        long _pulleyOffsetSteps;           // Amount of pulley error over 360 degrees in steps
+        long _rotatorStepAdjustment;       // Total step adjustment over 360 degrees in steps
         float _rotatorPosition;             // current position of the rotator in degrees
         float _lastMoveToPosition;              // last position moved to
         int _rotatorSpeed;                 // Maximum speed of the stepper motor in steps per second
@@ -196,10 +208,12 @@ private:
         long _homePosition = 0; // Home position in steps
         CCAA_ROTATOR_WRAP_POSITION _rotatorWrapPosition; // Wrap position to prevent wire wrapping
         long _rotatorWrapOffset; // Wire wrap position offset in steps
-        float _rotatorWrapAngle;  // Wrap angle in degrees
-        long _rotatorWrapZone1; // Wrap zone 1 in steps
-        long _rotatorWrapZone2; // Wrap zone 2 in steps
-        int _rotatorWrapZoneEntry; 
+        long _rotatorAbsolutePositionOffset; // Absolute position offset in steps
+        float _rotatorActiveDegrees; // Number of degrees the rotator can move centered opposite the wrap position
+        long _rotatorActiveZoneStart; // Start of active zone in steps
+        long _rotatorActiveZoneEnd;   // End of active zone in steps
+        long _rotatorActiveDirection; // Direction towards active zone midpoint (1 = increasing steps, -1 = decreasing steps, 0 = at midpoint)
+        int _rotatorWrapZoneExit; // Wrap zone exit direction (1 = increasing steps, -1 = decreasing steps, 0 = not in wrap zone)
         bool _rotatorMoving; // Flag to indicate if the rotator is currently moving
         bool _rotatorHoming; // Flag to indicate if the rotator is currently homing
         int _rotatorHomingDirection; // Direction of homing
