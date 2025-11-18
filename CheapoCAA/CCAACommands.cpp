@@ -13,7 +13,7 @@
 #include "CCAARotator.h"
 #include "CCAAVars.h"
 #include "CCAASetup.h"
-#include "CDCWebSrvr.h"
+#include "CCAAWebSrvr.h"
 #include "CCAACommands.h"
 
 // ******************************************************************
@@ -433,7 +433,7 @@ cmdResponse getCmdProcessor(const String &var)
 }
 
 //************************************************************************************************
-// Process CDC set commands
+// Process CCAA set commands
 //************************************************************************************************
 bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
 {
@@ -722,7 +722,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     break;
   }
   // Commands that have values in the configuration file but cannot be set 
-  case CCAA_CMD_FW:      // Set FW not supported but stored in the CDCConfig file for versioning 
+  case CCAA_CMD_FW:      // Set FW not supported but stored in the CCAAConfig file for versioning 
     return false;   
     break;
   default:

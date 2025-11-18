@@ -6,7 +6,7 @@
 // Before building configure the following in the defines below:
 // 1 - Configure the PWM pins as appropriate for your ESP32
 // 2 - Enable Basic Web Authentication and change the ID/Password
-// 3 - Configure Network settings for WiFI (Can also be done through CDCWiFi,json file )
+// 3 - Configure Network settings for WiFI (Can also be done through CCAAWiFi,json file )
 // 4 - Set up a free OpenWeather API account and get an API Key
 //
 // Almost everything else has defaults that should be left alone and then configuration

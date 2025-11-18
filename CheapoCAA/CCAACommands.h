@@ -34,10 +34,10 @@ enum    cmdCaller
 
 extern std::map<std::string, CCAACommand> CCAACommands;
 
-// Process CDC get commands and return results
+// Process CCAA get commands and return results
 cmdResponse getCmdProcessor(const String &var);
 
-// Process CDC set commands
+// Process CCAA set commands
 bool setCmdProcessor(const String &var, String newValue, cmdCaller caller);
 
 #if defined(CCAA_ENABLE_CMDQUEUE) 

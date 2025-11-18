@@ -1,5 +1,5 @@
 // ******************************************************************
-// CheapoCAA Web Server, Web Sockets and TCP API 
+// CheapoCAA Web Server and TCP API 
 // Cheap and easy Camera Angle Adjuster
 // Details at https://github.com/hcomet/CheapoCAA
 // (c) Copyright Stephen Hillier 2025. All Rights Reserved.
@@ -18,10 +18,10 @@
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
 #include "CCAASetup.h"
-#include "CDCWebSrvr.h"
+#include "CCAAWebSrvr.h"
 #include "CCAACommands.h"
 #ifdef CCAA_ENABLE_HTTP_OTA
-#include "CDCesp32FOTA.hpp"
+#include "CCAAesp32FOTA.hpp"
 #endif
 
 size_t content_len;
@@ -31,7 +31,7 @@ AsyncEventSource * CCAAEvents;
 
 // Web based Firmware update 
 #ifdef CCAA_ENABLE_HTTP_OTA
-esp32FOTA * CDCFota;
+esp32FOTA * CCAAFota;
 #endif
 bool updateFirmwareNow = false;
 char newFirmwareVersion[16] = "";
@@ -636,23 +636,23 @@ const char* httpFirmwareUpdateAvailable(void) {
 
 #ifdef CCAA_ENABLE_HTTP_OTA
 // Progress callback
-void CDCFotaProgressCB(size_t progress, size_t size) {
+void CCAAFotaProgressCB(size_t progress, size_t size) {
   int percentDone = (progress*100)/size;
   if ((percentDone%5)==0) {
     CCAAEvents->send(String(percentDone), "progress", millis());
-    LOG_ALERT("CDCFotaProgressCB", "OTA progress: " << percentDone);
+    LOG_ALERT("CCAAFotaProgressCB", "OTA progress: " << percentDone);
     //esp_task_wdt_reset();
   }
 }
 
 // Partition Update Finished callback
-void CDCFotaFinishedCB(int partition, bool needs_restart) {
+void CCAAFotaFinishedCB(int partition, bool needs_restart) {
   String message;
   message = String("Update complete for " + 
     String(partition==U_SPIFFS ? "data" : "firmware") + " partition" +
     String(needs_restart ? ". Wait for Reboot." : "."));
   CCAAEvents->send( message, "message", millis());
-  LOG_ALERT("CDCFotaFinishedCB", "OTA Update complete for partition: " << partition << " Restart: " << needs_restart);
+  LOG_ALERT("CCAAFotaFinishedCB", "OTA Update complete for partition: " << partition << " Restart: " << needs_restart);
   if (needs_restart) {
     CCAAEvents->send( "Refresh", "reboot", millis());
     sleep(1);
@@ -661,16 +661,16 @@ void CDCFotaFinishedCB(int partition, bool needs_restart) {
 }
 
 // Error Callback
-void CDCFotaCheckErrorCB(int partition, int errorCode) {
+void CCAAFotaCheckErrorCB(int partition, int errorCode) {
   String message = String("Error: Update failure for " + String(partition==U_SPIFFS ? "data" : "firmware") + " partition.");
-  LOG_ALERT("CDCFotaCheckErrorCB", message.c_str() << " Error: " << errorCode);
+  LOG_ALERT("CCAAFotaCheckErrorCB", message.c_str() << " Error: " << errorCode);
   CCAAEvents->send( message, "error", millis());
 
 }
 
-void CDCFotaUpdateErrorCB(int partition) {
+void CCAAFotaUpdateErrorCB(int partition) {
   String message = String("Error: Update failure for " + String(partition==U_SPIFFS ? "data" : "firmware") + " partition.");
-  LOG_ALERT("CDCFotaErrorCB", message.c_str());
+  LOG_ALERT("CCAAFotaErrorCB", message.c_str());
   CCAAEvents->send( message, "error", millis());
 }
 #endif // CCAA_ENABLE_HTTP_OTA
@@ -679,9 +679,9 @@ void CDCFotaUpdateErrorCB(int partition) {
 //
 void setupHttpOTA() {
 #ifdef CCAA_ENABLE_HTTP_OTA
-  String CDCFotaID = String(String(programName) + "." + ESP.getChipModel());
-  LOG_ALERT("setupHttpOTA", "Setting up HTTP-FOTA for: " << CDCFotaID);
-  CDCFota = new esp32FOTA( CDCFotaID.c_str(), programVersion, false);
+  String CCAAFotaID = String(String(programName) + "." + ESP.getChipModel());
+  LOG_ALERT("setupHttpOTA", "Setting up HTTP-FOTA for: " << CCAAFotaID);
+  CCAAFota = new esp32FOTA( CCAAFotaID.c_str(), programVersion, false);
   
   // Set up the root CA for HTTPS
   File file = LittleFS.open(CCAA_HTTP_OTA_ROOT_CA_FILE, "r");
@@ -690,26 +690,26 @@ void setupHttpOTA() {
     const char* root_ca = WEB_OTA_ROOT_CA;
     LOG_DEBUG("setupHttpOTA", "No Root CA file found: " << CCAA_HTTP_OTA_ROOT_CA_FILE << " Using default.");
     CryptoMemAsset  *MyRootCA = new CryptoMemAsset("Root CA", root_ca, strlen(root_ca)+1 );
-    CDCFota->setRootCA( MyRootCA );
+    CCAAFota->setRootCA( MyRootCA );
   } else {
     file.close();
     LOG_ALERT("setupHttpOTA", "Root CA file found: " << CCAA_HTTP_OTA_ROOT_CA_FILE << " Using it instead of default.");
     CryptoFileAsset *MyRootCA =  new CryptoFileAsset(CCAA_HTTP_OTA_ROOT_CA_FILE, &LittleFS);
-    CDCFota->setRootCA( MyRootCA );  
+    CCAAFota->setRootCA( MyRootCA );  
   }
   
-  CDCFota->setManifestURL( theSetup->getHttpOTAURL() );
-  CDCFota->setCertFileSystem(nullptr);
+  CCAAFota->setManifestURL( theSetup->getHttpOTAURL() );
+  CCAAFota->setCertFileSystem(nullptr);
       
-  CDCFota->setProgressCb( CDCFotaProgressCB );
-  CDCFota->setUpdateFinishedCb( CDCFotaFinishedCB );
-  CDCFota->setUpdateBeginFailCb(CDCFotaUpdateErrorCB);
-  CDCFota->setUpdateCheckFailCb(CDCFotaCheckErrorCB);
+  CCAAFota->setProgressCb( CCAAFotaProgressCB );
+  CCAAFota->setUpdateFinishedCb( CCAAFotaFinishedCB );
+  CCAAFota->setUpdateBeginFailCb(CCAAFotaUpdateErrorCB);
+  CCAAFota->setUpdateCheckFailCb(CCAAFotaCheckErrorCB);
 
   memset(newFirmwareVersion, '\0', sizeof(newFirmwareVersion));
-  if (CDCFota->execHTTPcheck())
+  if (CCAAFota->execHTTPcheck())
   {
-    CDCFota->getPayloadVersion(newFirmwareVersion);
+    CCAAFota->getPayloadVersion(newFirmwareVersion);
     LOG_ALERT("setupHttpOTA", "New version available: " << newFirmwareVersion);
   } else {
     LOG_DEBUG("setupHttpOTA", "NO new version available");
@@ -724,9 +724,9 @@ void setupHttpOTA() {
 
 void cleanupHttpOTA() {
 #ifdef CCAA_ENABLE_HTTP_OTA
-  if (CDCFota) {
-    delete CDCFota;
-    CDCFota = nullptr;
+  if (CCAAFota) {
+    delete CCAAFota;
+    CCAAFota = nullptr;
     LOG_DEBUG("cleanupHttpOTA", "HTTP OTA object deleted.");
   }
 #endif // CCAA_ENABLE_HTTP_OTA
@@ -743,8 +743,8 @@ void updateFirmware(void) {
     LOG_ALERT("updateFirmware", "Do HTML OTA.");
 
     setupHttpOTA();
-    updateFWPartition = (CDCFota->getFirmwareURL()[0] != '\0');
-    updateDataPartition = (CDCFota->getFlashFS_URL()[0] != '\0');
+    updateFWPartition = (CCAAFota->getFirmwareURL()[0] != '\0');
+    updateDataPartition = (CCAAFota->getFlashFS_URL()[0] != '\0');
 
     CCAAEvents->send(String((updateDataPartition)?"The data and firmware partitions will be updated.":"The firmware partition will be updated."), "message", millis());
     if (updateDataPartition)
@@ -756,7 +756,7 @@ void updateFirmware(void) {
         continueUpdate = false;
       } else {
         CCAAEvents->send("Updating data partition. ", "status", millis());
-        if (!CDCFota->execSPIFFSOTA()) {
+        if (!CCAAFota->execSPIFFSOTA()) {
           LOG_ERROR("updateFirmware", "Data partition update failure.");
           CCAAEvents->send("Error: Data partition update failed.", "error", millis());
           continueUpdate = false;
@@ -772,7 +772,7 @@ void updateFirmware(void) {
     if (continueUpdate && updateFWPartition) {
       CCAAEvents->send("0", "progress", millis());
       CCAAEvents->send("Updating firmware partition. ", "status", millis());
-      if (!CDCFota->execOTA(U_FLASH, true)) {
+      if (!CCAAFota->execOTA(U_FLASH, true)) {
         LOG_ERROR("updateFirmware", "Firmware partition update failure.");
         CCAAEvents->send("Error: Firmware update failed.", "error", millis());
         continueUpdate = false;

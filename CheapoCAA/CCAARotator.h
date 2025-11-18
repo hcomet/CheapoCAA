@@ -75,6 +75,12 @@ enum CCAA_ROTATOR_HOME_TYPE
     CCAA_ROTATOR_HOME_DETERMINE_OFFSET   // Home and save offset based on current position
 };
 
+enum CCAA_ROTATOR_MODE
+{
+    CCAA_ROTATOR_MODE_OPERATING = 0, // Normal operating mode
+    CCAA_ROTATOR_MODE_CONFIGURATION   // Configuration mode for setup
+};
+
 class CCAARotator
 {
 public:
@@ -145,7 +151,7 @@ public:
         int getRotatorHomingDirection();
         long getRotatorHomeOffset() { return this->_rotatorHomeOffset; };
         bool getRotatorHomeOnPowerUp() { return this->_rotatorHomeOnPowerUp; };
-        bool getRotatorHoming() { return this->_rotatorHoming; };
+        bool getRotatorHoming() { return (this->_rotatorHoming || this->_rotatorHomeNow); };
         float getRotatorActiveZone() { return this->_rotatorActiveDegrees; };
         long getRotatorRawStepsPosition();
         float getRotatorAbsolutePosition();
@@ -193,7 +199,7 @@ private:
         int _motorGearTeethCount; // Motor Gear Teeth Count
         int _rotatorGearTeethCount; // Rotator Gear Teeth Count
         int _microSteps;               // MICRO STEPS of the stepper motor
-        int _rotatorMode;              // Rotator mode: 0=Normal, 1=Setup
+        int _rotatorMode;              // Rotator mode: 0=Operating mode, 1=Configuration mode
         int _backlash;                 // Backlash in steps
         long _pulleyOffsetSteps;           // Amount of pulley error over 360 degrees in steps
         long _rotatorStepAdjustment;       // Total step adjustment over 360 degrees in steps

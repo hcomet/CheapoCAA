@@ -21,7 +21,6 @@
 #include "CCAASetup.h"
 #include "CCAARotator.h"
 #include "CCAACommands.h"
-//#include "CDCwmoTools.h"
 
 #define FORMAT_LITTLEFS_IF_FAILED true
 
@@ -208,7 +207,7 @@ bool CCAASetup::LoadConfig(void)
     }
   }
  
-#if defined(CCAA_ENABLE_CMDQUEUE) || defined(CDC_ENABLE_WEB_SOCKETS)
+#if defined(CCAA_ENABLE_CMDQUEUE)
   runCmdPostProcessQueue();
 #endif
   LOG_DEBUG("LoadConfig", "Load config complete");
@@ -229,16 +228,6 @@ bool CCAASetup::_connectWiFi(void)
   WiFi.setSleep(false); // Disable sleep since there were reports it may affect mDNS
   WiFi.begin(this->_wifiConfig.ssid, this->_wifiConfig.password);
   LOG_DEBUG("_connectWiFi", "Connect to WiFi:" << this->_wifiConfig.ssid);
-  
-  #ifdef CDC_ENABLE_WIFI_TX_POWER_MOD
-  if (!WiFi.setTxPower(CDC_ENABLE_WIFI_TX_POWER_MOD)) {
-    LOG_ERROR("_connectWiFi", "WiFi TX Power could not be set to: " << CDC_ENABLE_WIFI_TX_POWER_MOD);
-  } else {
-    char buffer[16];
-    sprintf(buffer, "%.1f dbm", WiFi.getTxPower()/4.0);
-    LOG_ALERT("_connectWiFi", "WiFi TX Power set to: " << String(buffer));
-  }
-  #endif // CDC_ENABLE_WIFI_TX_POWER_MOD
 
   // Wait for connection and attempt _wifiConfig.connectAttempts times
   while ((WiFi.status() != WL_CONNECTED) && (count < this->_wifiConfig.connectAttempts))

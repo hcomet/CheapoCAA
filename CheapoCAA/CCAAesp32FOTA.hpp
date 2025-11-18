@@ -1,5 +1,5 @@
 /*
-  CDCesp32FOTA has been copied over from Chris Joyce's esp32FOTA library and modified to 
+  CCAAesp32FOTA has been copied over from Chris Joyce's esp32FOTA library and modified to 
   work with the CheapoCAA project.
   The original library details below:
   

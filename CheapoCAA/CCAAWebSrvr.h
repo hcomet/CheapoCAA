@@ -4,8 +4,8 @@
 // Details at https://github.com/hcomet/CheapoCAA
 // (c) Copyright Stephen Hillier 2025. All Rights Reserved.
 // ******************************************************************
-#ifndef MY_CDCWEBSRVR
-#define MY_CDCWEBSRVR
+#ifndef MY_CCAAWEBSRVR
+#define MY_CCAAWEBSRVR
 #include <Arduino.h>
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
