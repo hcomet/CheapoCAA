@@ -82,8 +82,7 @@
 #define CCAA_DEFAULT_HOSTNAME "cheapocaa"             // default hostname. Can also be set in CCAAWiFi.json
 #define CCAA_DEFAULT_WIFI_SSID "defaultSSID"         // default SSID for STA mode. Can also be set in CCAAWiFi.json
 #define CCAA_DEFAULT_WIFI_PASSWORD "defaultPassword" // default WiFi Password. Can also be set in CCAAWiFi.json
-#define CCAA_DEFAULT_WIFI_AP_SSID "CheapoCAA"         // Name used for SSID of AP mode if STA mode fails
-#define CCAA_DEFAULT_WIFI_AP_PASSWORD "CheapoCAA"     // WiFi password for AP mode
+#define CCAA_DEFAULT_WIFI_AP_PASSWORD "cheapocaa"     // WiFi password for AP mode
 #define CCAA_DEFAULT_WIFI_CONNECTATTEMPTS 15         // Number of times to try to connect to an AP when in STA mode
 #define CCAA_DEFAULT_WIFI_TRYAPS 1                   // Number of times to cycle through APs when in STA mode
 //#define CCAA_ENABLE_WIFI_TX_POWER_MOD WIFI_POWER_8_5dBm // Uncomment to adjust WiFi TX power if you are having connection issues

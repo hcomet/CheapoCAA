@@ -243,6 +243,9 @@ bool CCAASetup::_connectWiFi(void)
     LOG_ERROR("_connectWiFi", "Could not connect to AP: " << this->_wifiConfig.ssid);
     this->statusLEDOn();
     this->blinkStatusLEDEvery(statusLEDEvery);
+    // Work around for ESP32 Arduino Core 3.3.x
+    WiFi.disconnect();
+    WiFi.mode(WIFI_OFF);
     return false;
   }
 
@@ -347,10 +350,10 @@ bool CCAASetup::setupWiFi(void)
   // Could not connect to WiFi. Set up in AP mode
   WiFi.mode(WIFI_MODE_NULL);
   WiFi.setHostname(this->_wifiConfig.hostname);
-  WiFi.softAP(CCAA_DEFAULT_WIFI_AP_SSID, CCAA_DEFAULT_WIFI_AP_PASSWORD);
+  WiFi.softAP(this->_wifiConfig.hostname, CCAA_DEFAULT_WIFI_AP_PASSWORD);
   this->_inWiFiAPMode = true;
   strlcpy(this->_IPAddress, WiFi.softAPIP().toString().c_str(), sizeof(this->_IPAddress));
-  LOG_ALERT("setupWiFi", "WiFi in AP mode SSID " << CCAA_DEFAULT_WIFI_AP_SSID << " with IP address: " << this->_IPAddress);
+  LOG_ALERT("setupWiFi", "WiFi in AP mode SSID " << this->_wifiConfig.hostname << " with IP address: " << this->_IPAddress);
 
   /*use mdns for host name resolution*/
   if (!MDNS.begin(this->_wifiConfig.hostname))

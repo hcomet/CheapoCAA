@@ -1,5 +1,5 @@
 // ******************************************************************
-// CheapoCAA Web Server, Web Sockets and TCP API 
+// CheapoCAA Web Server and TCP API 
 // Cheap and easy Camera Angle Adjuster
 // Details at https://github.com/hcomet/CheapoCAA
 // (c) Copyright Stephen Hillier 2025. All Rights Reserved.
