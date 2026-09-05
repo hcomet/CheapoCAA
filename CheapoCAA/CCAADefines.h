@@ -24,7 +24,7 @@
 #define CCAA_DEFAULT_DRIVER_EN_PIN 7 // Pin to use for enabling the TMC2209 Driver
 #define CCAA_DEFAULT_DRIVER_STEP_PIN 3 // Pin to use for the TMC2209 Step
 #define CCAA_DEFAULT_DRIVER_DIR_PIN 1 // Pin to use for the TMC2209 Direction
-#define CCAA_DEFAULT_MICRO_SWITCH_PIN 4 // Pin to use for the Micro Switch
+#define CCAA_DEFAULT_MICRO_SWITCH_PIN 8 // Pin to use for the Micro Switch
 #define CCAA_DEFAULT_DRIVER_SERIAL_PORT Serial0 // Hardware Serial port to use for the TMC2209 Driver
 #define CCAA_DEFAULT_DRIVER_SERIAL_BAUD 115200 // Baud rate for the TMC2209 Driver
 #define CCAA_DEFAULT_DRIVER_TX_PIN 43 // Pin to use for the TMC2209 UART TX
@@ -47,11 +47,12 @@
 #define CCAA_DEFAULT_ROTATOR_POSITION 0.0F // Default position of the rotator in degrees
 #define CCAA_DEFAULT_ROTATOR_HOMING_DIRECTION -1 // Default home direction (1 = forward, -1 = reverse)
 #define CCAA_DEFAULT_ROTATOR_HOMING_REPEATS 3 // Number of times to repeat homing to improve accuracy
-#define CCAA_DEFAULT_HOMING_ZERO_OFFSET 50L // Default offset from the homing switch in steps
+#define CCAA_DEFAULT_HOMING_SWITCH_RELEASE_STEPS 50L // Default steps to move away to guarantee the micro switch is released when homing
 #define CCAA_DEFAULT_ROTATOR_HOME_TYPE CCAA_ROTATOR_HOME_TO_ZERO // Default home type (0 = Zero, 1 = Offset, 2 = Determine)
 #define CCAA_DEFAULT_ROTATOR_HOME_ON_POWER_UP false // Default home on power up (true = home on power up, false = do not home on power up)
 #define CCAA_DEFAULT_ROTATOR_WRAP_POSITION CCAA_ROTATOR_WRAP_180_DEGREES // Default wrap position (0 = 0 degrees, 1 = 90 degrees, 2 = 180 degrees, 3 = 270 degrees)
 #define CCAA_DEFAULT_ROTATOR_ACTIVE_DEGREES 390.0F // Number of degrees the rotator can move centered opposite the wrap position
+#define CCAA_DEFAULT_MICRO_SWITCH_DEGREES 7.5F // Width of one slope of the micro switch stop on the rotator pulley in degrees.
 #define MAXIMUM_GPIO_PIN_NUMBER 48 // Maximum GPIO pin number for ESP32 S3
 
 // *************************************************************************************
@@ -266,7 +267,7 @@
 // *************************************************************************************
 
 #define LOG_LEVEL LOG_LEVEL_DEBUG
-//#define LOG_FILTER "setRotatorPosition,setMoveToPosition,setCurrentAsHomePosition,rotatorMoving"
+#define LOG_FILTER "getMotorTemperature,homeRotator,setEnabled"
 //#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
 
 /* LOG_FORMATTING can be set to LOG_FORMATTING_HMS, LOG_FORMATTING_MILLIS or LOG_FORMATTING_NOTIME

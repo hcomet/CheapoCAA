@@ -55,7 +55,7 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // 34 - Rotator Acceleration: High, Medium, Low (0-2)
   {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // 35 - Rotator Reverse (0 = Normal, 1 = Reverse)
   {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // 36 - Rotator go to position (degrees)
-  {"RRST", {CCAA_CMD_RRST, 0, CCAA_UNITS_NONE}},   // 37 - Rotator Raw Steps (Get for value, Set move to value postion in Steps)
+  {"RRST", {CCAA_CMD_RRST, 0, CCAA_UNITS_NONE}},   // 37 - Rotator Raw Steps (Get for value, Set move to value position in Steps)
   {"RABP", {CCAA_CMD_RABP, 0, CCAA_UNITS_DEGREES}},   // 38 - Rotator Absolute Position (Get for value, Set move to value position in degrees)
   {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // 39 - Rotator moving (0 = Not Moving, 1 = Moving)
   {"RHMT", {CCAA_CMD_RHMT, 1, CCAA_UNITS_NONE}},   // 40 - Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)

@@ -9,7 +9,7 @@
 #include <ArduinoJson.h>
 #include "FS.h"
 #include <LittleFS.h>
-#include <TimeLib.h>
+//#include <TimeLib.h>
 #include <WiFi.h>
 #include <WiFiClient.h>
 #include <ESPmDNS.h>
@@ -95,12 +95,13 @@ bool CCAASetup::SaveConfig(void)
     this->resetConfigUpdated();
     file.close();
   }
-#if LOG_LEVEL == LOG_LEVEL_DEBUG
-  else
-  {
-    LOG_DEBUG("SaveConfig", "Save Config skipped since no change to config items since last save");
-  }
-#endif
+// => Check
+// #if LOG_LEVEL == LOG_LEVEL_DEBUG
+//   else
+//   {
+//     LOG_DEBUG("SaveConfig", "Save Config skipped since no change to config items since last save");
+//   }
+// #endif
 
   return true;
 }
@@ -300,8 +301,8 @@ bool CCAASetup::setupWiFi(void)
   {
     LOG_DEBUG("setupWiFi", "Using WiFi Defaults");
     strlcpy(this->_wifiConfig.hostname, CCAA_DEFAULT_HOSTNAME, sizeof(this->_wifiConfig.hostname));
-    this->_wifiConfig.connectAttempts, CCAA_DEFAULT_WIFI_CONNECTATTEMPTS;
-    this->_wifiConfig.tryAPs, CCAA_DEFAULT_WIFI_TRYAPS;
+    this->_wifiConfig.connectAttempts = CCAA_DEFAULT_WIFI_CONNECTATTEMPTS;
+    this->_wifiConfig.tryAPs = CCAA_DEFAULT_WIFI_TRYAPS;
     strlcpy(this->_wifiConfig.ssid, CCAA_DEFAULT_WIFI_SSID, sizeof(this->_wifiConfig.ssid));
     strlcpy(this->_wifiConfig.password, CCAA_DEFAULT_WIFI_PASSWORD, sizeof(this->_wifiConfig.password));
 
@@ -320,8 +321,24 @@ bool CCAASetup::setupWiFi(void)
   {
 
     strlcpy(this->_wifiConfig.hostname, doc["hostname"] | CCAA_DEFAULT_HOSTNAME, sizeof(this->_wifiConfig.hostname));
-    this->_wifiConfig.connectAttempts = (doc["connectAttempts"] | CCAA_DEFAULT_WIFI_CONNECTATTEMPTS);
-    this->_wifiConfig.tryAPs = (doc["tryAPs"] | CCAA_DEFAULT_WIFI_TRYAPS);
+
+    if (doc["connectAttempts"].is<int>())
+      this->_wifiConfig.connectAttempts = doc["connectAttempts"].as<int>();
+    else if (doc["connectAttempts"].is<const char*>())
+      this->_wifiConfig.connectAttempts = atoi(doc["connectAttempts"].as<const char*>());
+    else
+      this->_wifiConfig.connectAttempts = CCAA_DEFAULT_WIFI_CONNECTATTEMPTS;
+    if (this->_wifiConfig.connectAttempts <= 0)
+      this->_wifiConfig.connectAttempts = CCAA_DEFAULT_WIFI_CONNECTATTEMPTS;
+
+    if (doc["tryAPs"].is<int>())
+      this->_wifiConfig.tryAPs = doc["tryAPs"].as<int>();
+    else if (doc["tryAPs"].is<const char*>())
+      this->_wifiConfig.tryAPs = atoi(doc["tryAPs"].as<const char*>());
+    else
+      this->_wifiConfig.tryAPs = CCAA_DEFAULT_WIFI_TRYAPS;
+    if (this->_wifiConfig.tryAPs <= 0)
+      this->_wifiConfig.tryAPs = CCAA_DEFAULT_WIFI_TRYAPS;
 
     LOG_DEBUG("setupWiFi", "hostname:" << this->_wifiConfig.hostname);
     LOG_DEBUG("setupWiFi", "Connection attempts:" << this->_wifiConfig.connectAttempts);

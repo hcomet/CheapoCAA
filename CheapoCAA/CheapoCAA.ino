@@ -163,7 +163,8 @@ void setup()
     LOG_ERROR("Main-setup", "Load Configuration Failure. Will continue on defaults.");
   }
 
-  // initialize status LED as an output.
+  // Make sure rotator is disabled before WiFi is set up
+  theRotator->setDisabled();
 
   // pinMode(CCAA_DEFAULT_STATUS_LED_PIN, OUTPUT);
   theSetup->blinkStatusLEDEvery(CCAA_DEFAULT_STATUS_BLINK);
@@ -175,6 +176,7 @@ void setup()
     LOG_ERROR("Main-setup", "Wifi connection failure");
   }
 
+  theRotator->setEnabled();
 
   setupServers();
 
@@ -185,7 +187,6 @@ void setup()
   secCount = milliLast/1000; //->getSecond();
   minCount = secCount/60;  //theSetup->getMinute();
 
-  theRotator->setEnabled();
   #if defined(CCAA_ENABLE_CMDQUEUE) || defined(CDC_ENABLE_WEB_SOCKETS)
   clearCmdPostProcessQueue();
   #endif

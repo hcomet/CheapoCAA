@@ -385,14 +385,14 @@ function displayMotorTemp( motorTemp ) {
         dialIndicatorElement.setAttribute("fill", "none");
         tempTextElement.textContent = motorTemp + "\u00B0C";
 
-        if (motorTemp < 0) {
+        if (motorTemp < 20) {
             rotateBy = -120;  // min
         } else if (motorTemp < 50) {
-            rotateBy = ((motorTemp/50) * 80) - 120;  // green
-        } else if (motorTemp < 60) {
-            rotateBy = (((motorTemp-50)/10) * 80) - 40;  // yellow
-        } else if (motorTemp < 80) {
-            rotateBy = (((motorTemp-60)/20) * 80) + 40;  // red
+            rotateBy = (((motorTemp-20)/30) * 80) - 120;  // green
+        } else if (motorTemp < 70) {
+            rotateBy = (((motorTemp-50)/20) * 80) - 40;  // yellow
+        } else if (motorTemp < 90) {
+            rotateBy = (((motorTemp-70)/20) * 80) + 40;  // red
         } else {
             rotateBy = 120;
         }

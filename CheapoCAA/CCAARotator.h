@@ -86,7 +86,7 @@ class CCAARotator
 public:
         CCAARotator(void);
         bool setEnabled();
-        void setDisabled() { this->_rotatorEnabled = false; };
+        void setDisabled();
         void setDirPin(int pin) { this->_dirPin = pin; };
         void setStepPin(int pin) { this->_stepPin = pin; };
         void setEnPin(int pin) { this->_enPin = pin; };
@@ -151,7 +151,7 @@ public:
         int getRotatorHomingDirection();
         long getRotatorHomeOffset() { return this->_rotatorHomeOffset; };
         bool getRotatorHomeOnPowerUp() { return this->_rotatorHomeOnPowerUp; };
-        bool getRotatorHoming() { return (this->_rotatorHoming || this->_rotatorHomeNow); };
+        bool getRotatorHoming() { return (this->_rotatorHoming || this->_rotatorHomeNow || this->_rotatorCalibrating); };
         float getRotatorActiveZone() { return this->_rotatorActiveDegrees; };
         long getRotatorRawStepsPosition();
         float getRotatorAbsolutePosition();
@@ -210,7 +210,7 @@ private:
         long _rotatorStepsPerRotation; // Steps for one full rotation of the rotator
         float _rotatorStepsPerDegree; // Steps per degree of the rotator
         bool _rotatorReverseDirection; 
-        int _rotatorLastDirection; // Last direction of the rotator
+        long _rotatorLastDirection; // Last direction of the rotator
         long _homePosition = 0; // Home position in steps
         CCAA_ROTATOR_WRAP_POSITION _rotatorWrapPosition; // Wrap position to prevent wire wrapping
         long _rotatorWrapOffset; // Wire wrap position offset in steps
@@ -222,8 +222,10 @@ private:
         int _rotatorWrapZoneExit; // Wrap zone exit direction (1 = increasing steps, -1 = decreasing steps, 0 = not in wrap zone)
         bool _rotatorMoving; // Flag to indicate if the rotator is currently moving
         bool _rotatorHoming; // Flag to indicate if the rotator is currently homing
+        bool _rotatorCalibrating; // Flag to indicate rotator is calibrating 360 rotation adjustment
         int _rotatorHomingDirection; // Direction of homing
         bool _rotatorHomeNow; // Flag to indicate if the rotator should home now
+        long _rotatorRawStepsToHome;
         CCAA_ROTATOR_HOME_TYPE _rotatorHomeType;
         long _rotatorHomeOffset; // Home offset in steps
         bool _rotatorHomeOnPowerUp; // Flag to indicate if the rotator should home on power up
