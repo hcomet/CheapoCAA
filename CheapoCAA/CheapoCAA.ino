@@ -153,7 +153,7 @@ void setup()
   Serial.begin(115200);
   sleep(1);
   LOG_ALERT("setup","Initializing " << programName << ". FW: " << programVersion);
-
+  
   theRotator = new CCAARotator();
   theSetup = new CCAASetup();
   
@@ -233,6 +233,7 @@ void loop()
       // call save config file timer
       saveConfigTimer(secCount);
       theRotator->homeRotator();
+      theRotator->rotatorIsMovingCallback();
       // Check for ask to do HTTP OTA Update
 #ifdef CCAA_ENABLE_HTTP_OTA
       updateFirmware();

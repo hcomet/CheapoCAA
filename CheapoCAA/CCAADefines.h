@@ -47,7 +47,7 @@
 #define CCAA_DEFAULT_ROTATOR_POSITION 0.0F // Default position of the rotator in degrees
 #define CCAA_DEFAULT_ROTATOR_HOMING_DIRECTION -1 // Default home direction (1 = forward, -1 = reverse)
 #define CCAA_DEFAULT_ROTATOR_HOMING_REPEATS 3 // Number of times to repeat homing to improve accuracy
-#define CCAA_DEFAULT_HOMING_SWITCH_RELEASE_STEPS 50L // Default steps to move away to guarantee the micro switch is released when homing
+#define CCAA_DEFAULT_HOMING_SWITCH_RELEASE_STEPS 100L // Default steps to move away to guarantee the micro switch is released when homing
 #define CCAA_DEFAULT_ROTATOR_HOME_TYPE CCAA_ROTATOR_HOME_TO_ZERO // Default home type (0 = Zero, 1 = Offset, 2 = Determine)
 #define CCAA_DEFAULT_ROTATOR_HOME_ON_POWER_UP false // Default home on power up (true = home on power up, false = do not home on power up)
 #define CCAA_DEFAULT_ROTATOR_WRAP_POSITION CCAA_ROTATOR_WRAP_180_DEGREES // Default wrap position (0 = 0 degrees, 1 = 90 degrees, 2 = 180 degrees, 3 = 270 degrees)

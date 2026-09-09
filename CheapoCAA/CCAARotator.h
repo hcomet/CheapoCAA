@@ -9,7 +9,7 @@
 
 #include <Arduino.h>
 #include <TMC2209.h>
-#include <ESP_FlexyStepper.h>
+#include <FastAccelStepper.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #include "CCAADefines.h"
@@ -29,9 +29,9 @@ const float ROTATOR_SPEED_RATE[3] = {
     10.0  // Fast - 10.0 degrees per second
 };
 const float ROTATOR_ACCELERATION_RATE[3] = {
-    0.5, // Slow - 0.5 times speed
-    0.333, // Medium - 0.333 times speed
-    1.0  // Fast - 1.0 times speed
+    0.25, // Slow - 0.25 times speed
+    0.5, // Medium - 0.5 times speed
+    0.75  // Fast - 0.75 times speed
 };
 
 #define CCAA_ROTATOR_MOTION_JASONARRAY "{\"Motion\":[\"Moving\",\"Not Moving\"]}"
@@ -162,8 +162,10 @@ public:
         void homeRotator();
         bool isRotatorReady() {return (this->_rotatorEnabled &&  !this->isRotatorBusy()); };;
         bool isRotatorBusy() {return (this->_rotatorHoming || this->_rotatorMoving); };
+        void rotatorIsMovingCallback();
 
-        ESP_FlexyStepper *stepper;
+        FastAccelStepperEngine *stepperEngine = nullptr;
+        FastAccelStepper *stepper = nullptr;
         TMC2209 *driver;
         OneWire *oneWire;
         DallasTemperature *motorTemperatureSensor;
