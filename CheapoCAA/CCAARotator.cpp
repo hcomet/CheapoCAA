@@ -14,7 +14,7 @@
 #include "CCAARotator.h"
 
 // Globals used in interrupt handler and callback
-volatile long targetBacklashOffsetSteps = 0L;
+long targetBacklashOffsetSteps = 0L;
 volatile bool limitSwitchTriggered = false; // Global flag to indicate if limit switch is triggered
 
 void rotatorLimitSwitchInterruptHandler()
@@ -28,6 +28,19 @@ void CCAARotator::rotatorIsMovingCallback()
     if (this->_rotatorMoving && this->_rotatorEnabled)
     {
         this->_rotatorMoving = this->stepper->isRunning();
+
+        if (!this->_rotatorMoving) {
+            long targetSteps = this->stepper->getCurrentPosition() - targetBacklashOffsetSteps;
+            long maxSteps = this->getRotatorStepsPerRotation();
+ 
+            if (targetSteps < 0) {
+                targetSteps += maxSteps;
+            } else if (targetSteps > maxSteps) {
+                targetSteps -= maxSteps;
+            }
+            
+            this->stepper->setCurrentPosition(targetSteps);
+        }
     }
 }
 
@@ -263,7 +276,7 @@ void CCAARotator::_performRotationTo(long targetSteps)
             
             this->_rotatorMoving = true; // Set moving flag to true
 
-            if ((stepsToMove > (this->_rotatorStepsPerRotation / 2L)) && (this->_rotatorMode == CCAA_ROTATOR_MODE_OPERATING)) {
+            if ((this->_rotatorMode == CCAA_ROTATOR_MODE_OPERATING) && (stepsToMove > (this->_rotatorStepsPerRotation / 2L))) {
                 // If the distance to move is more than half a rotation, take the shorter path. Check for wrap issues later.
                 LOG_DEBUG("_performRotationTo", "Take shortest path. Adjusting steps to move.");
                 stepsToMove = (this->_rotatorStepsPerRotation - stepsToMove);
@@ -337,12 +350,16 @@ void CCAARotator::_performRotationTo(long targetSteps)
             }
             
 
-            // If the direction has changed, apply backlash compensation
+            // If the direction has changed, apply backlash compensation if needed
             if ((this->_backlash != 0) && (this->_rotatorLastDirection !=0) && (moveDirection != this->_rotatorLastDirection))
             {
                 LOG_DEBUG("_performRotationTo", "Applying backlash: " << String(this->_backlash) << " steps.");
                 stepsToMove += this->_backlash;
                 targetBacklashOffsetSteps = moveDirection * this->_backlash;
+            }
+            else
+            {
+                targetBacklashOffsetSteps = 0L;
             }
 
             this->_rotatorLastDirection = moveDirection; // Update last direction
@@ -523,7 +540,9 @@ void CCAARotator::setBacklash(int steps)
         LOG_ERROR("setBacklash", rotatorIsBusy);
         return;
     }
-    if (steps < 0) {
+    // Validate backlash steps: must be non-negative and not exceed 10 degrees of rotation
+    if ((steps < 0) || (steps > (this->_rotatorStepsPerRotation / 36L))) 
+    {
         LOG_ERROR("setBacklash", invalidValue << steps);
         return;
     }
