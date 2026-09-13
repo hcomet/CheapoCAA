@@ -177,7 +177,7 @@ private:
         void _calculateAndSetMechanics();
         void _performRotationTo(long targetSteps);
         long _degreesToSteps(float degrees) { return (long)(roundf(degrees * this->_rotatorStepsPerDegree)); };
-        float _stepsToDegrees(long steps) { return (float)steps / this->_rotatorStepsPerDegree; }; 
+        float _stepsToDegrees(long steps) { return (float)((double)steps * this->_rotatorDegreesPerStep); }; 
         long _calculateTargetPositionInSteps(float position);
         float _calculateCurrentPositionInDegrees(long currentPositionInSteps); 
         bool _calculateActiveZone();
@@ -211,6 +211,7 @@ private:
         int _rotatorAcceleration;             // Acceleration of the stepper motor in steps per second squared
         long _rotatorStepsPerRotation; // Steps for one full rotation of the rotator
         float _rotatorStepsPerDegree; // Steps per degree of the rotator
+        double _rotatorDegreesPerStep; // Degrees per step of the rotator
         bool _rotatorReverseDirection; 
         long _rotatorLastDirection; // Last direction of the rotator
         long _homePosition = 0; // Home position in steps

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <title>CheapoCAA Rotator Controls</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="./cheapoStyle.css" />
+</head>
+
+<body>
+    <div class="config">
+        <div id="loader"></div>
+        <header>
+            <div class="headerGrid">
+                <hIcon class="logo"><img src="/cheapo.png" alt="CheapoCAA" onclick="window.location.href='https://github.com/hcomet/CheapoCAA'" /></hIcon>
+                <hTitle class="title">Rotator Controls</hTitle>
+                <logoutIcon onclick="logoutCDC()"><img src="/logout.png" alt="Logout" /></logoutIcon>
+            </div>
+        </header>
+        <main>
+            <div class="hidden"> <!-- Set of items with values needed for JS to work but do not display-->
+                <input type="number" id="RMVGH" data-cdc="%RMVG%" />
+                <input type="number" id="RHMGH" data-cdc="%RHMG%" />
+                <input type="number" id="MTPP" data-cdc="%MTPP%" />
+                <input type="number" id="MTP" data-cdc="%MTP%" />
+                <input type="number" id="RACZH" data-cdc="%RACZ%" />
+                <div class="cfln">
+                    <cfvl>
+                        <div class="crdg">
+                            <input type="number" name="RSTR" step="1" min="1" class="cinp"
+                                id="RSTRI" data-cdc="%RSTR%" disabled />
+                        </div>
+                    </cfvl>
+                    <cfact><button type="button" class="cbtn" id="RSTR" disabled>Update</button></cfact>
+                </div>
+            </div>
+            <div class="rotatorBox">
+                <button type="button" class="homing" id="RHOM" onclick="homeRotator()">Home</button>
+                <button type="button" class="eStop" onclick="emergencyStop()">STOP</button>
+                <svg id="controlDisplay" xmlns="http://www.w3.org/2000/svg" width="400" height="400"
+                    viewBox="0 0 610 600">
+                    <g id="rotator">
+                        <g id="face">
+                            <circle class="circle" cx="300" cy="300" r="230"></circle>
+                            <path id="wrapZone" class="wrap-zone"></path>
+                            <path class="degree-marks" d="M80 300 100 300M87.5 243.06 106.81 248.24M109.47 190 126.79 200M144.44 144.44 158.58 158.58M190 109.47 200 126.79M243.06 87.5 248.24 106.81M300 80 300 100M356.94 87.5 351.76 106.81M410 109.47 400 126.79M455.56 144.44 441.42 158.58M490.53 190 473.21 200M512.5 243.06 493.19 248.24
+                                    "></path>
+                            <path class="degree-marks"
+                                d="M87.5 356.94 106.81 351.76M109.47 410 126.79 400M144.44 455.56 158.58 441.42M190 490.53 200 473.21M243.06 512.5 248.24 493.19M300 520 300 500M356.94 512.5 351.76 493.19M410 490.53 400 473.21M455.56 455.56 441.42 441.42M490.53 410 473.21 400M512.5 356.94 493.19 351.76M520 300 500 300">
+                            </path>
+                            <text id="0DegreeText" x="305" y="45" font-size="24"
+                                text-anchor="middle">0&deg;</text>
+                            <text id="90DegreeText" x="45" y="308" font-size="24"
+                                text-anchor="end">90&deg;</text>
+                            <text id="270DegreeText" x="555" y="308" font-size="24"
+                                text-anchor="start">270&deg;</text>
+                            <text id="180DegreeText" x="305" y="570" font-size="24"
+                                text-anchor="middle">180&deg;</text>
+                            <!-- <circle class="mid-circle" cx="300" cy="300" r="16.2"/>-->
+                        </g>
+                        <g id="cameraBox"
+                            style="fill:white;stroke:blue;stroke-width:5;fill-opacity:0.8;stroke-opacity:0.9;transform-origin: 300px 300px;">
+                            <rect x="130" y="180" width="340" height="240" />
+                            <path d="M230 420 L230 390 L135 390 L300 185 L465 390 L370 390 L370 420 Z" />
+                            <text id="rawStepsText" x="300" text-anchor="middle" font-size="24" y="410"
+                                style="stroke-width:1;">30500</text>
+                        </g>
+                        <g id="wrapPointer">
+                            <!--<path d="M300 550V500" style="stroke:red;stroke-width:15;"/>
+                                    <polygon points="280,520 320,520 300,480" style="stroke:red;fill:red;"></polygon>
+                                    <text x="300" y="517" text-anchor="middle" style="stroke:white;fill:white" font-size="20">W</text>-->
+                            <path d="M300 50V100" style="stroke:red;stroke-width:15;" />
+                            <polygon points="280,80 320,80 300,120" style="stroke:red;fill:red;"></polygon>
+                            <text x="300" y="97" text-anchor="middle" style="stroke:white;fill:white"
+                                font-size="20">W</text>
+                        </g>
+                        <g id="homePointer">
+                            <path d="M300 50V100" style="stroke:green;stroke-width:15;" />
+                            <polygon points="280,80 320,80 300,120" style="stroke:green;fill:green;"></polygon>
+                            <text x="300" y="97" text-anchor="middle" style="stroke:white;fill:white"
+                                font-size="20">H</text>
+                        </g>
+                        <g id="positionDegrees">
+                            <text id="positionDegreesText" text-anchor="middle" x="300" y="320" font-size="48"
+                                fill="black" stroke="black">20&deg;</text>
+                        </g>
+                    </g>
+                    <g id="tempGauge" transform="translate(0 -25)">
+                        <path d="M 16.7 575  A 50 50 0 1 1 103.3 575" stroke="black" fill="none"
+                            stroke-width="16" stroke-linecap="round"></path>
+                        <path d="M 16.7 575 A 50 50 0 0 1 60 500" stroke="lightgreen" fill="none" stroke-width="10"
+                            stroke-linecap="round"></path>
+                        <path d="M 60 500 A 50 50 0 0 1 103.3 575" stroke="red" fill="none" stroke-width="10"
+                            stroke-linecap="round"></path>
+                        <path d="M 27.9 511.7 A 50 50 0 0 1 92.1 511.7" stroke="yellow" fill="none"
+                            stroke-width="10"></path>
+                        <text id="motorTempDegrees" text-anchor="middle" x="60" y="600" font-size="24"
+                            fill="black" stroke="black"></text>
+                        <path id="tempIndicator" d="M 60 560 L55 570 L60 497.5 L65 570 Z" fill="none"
+                            stroke="none"></path>
+                        <circle cx="60" cy="550" r="7.5" fill="black" stroke="black"></circle>
+                    </g>
+                </svg>
+                <span class="flipRotatorBox">
+                    <input type="checkbox" id="flipRotatorBox" />
+                    <label for="0">Check to flip.</label>
+                </span>
+            </div><!-- .rotatorbox -->
+            <hr class="confighr" />
+            <h2>Rotator Positioning</h2>
+            <div class="cfln">
+                <cfitm>Move to Position:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" step="0.1" min="0.0" max="360.0" name="RGTP" class="cinp" id="RGTPI" 
+                            data-cdc="%RGTP%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Degrees</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RGTP" disabled>Go To</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Current Position:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="RPOS" step="0.1" min="0.0" max="360.0" class="cinp" id="RPOSI" 
+                            data-cdc="%RPOS%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Degrees</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RPOS" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Absolute Position:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="RABP" step="1" min="0" class="cinp" id="RABPI" 
+                            data-cdc="%RABP%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Degrees</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RABP" disabled>Go To</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Raw Steps:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="RRST" step="1" class="cinp" id="RRSTI" 
+                            data-cdc="%RRST%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Steps</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RRST" disabled>Go To</button></cfact>
+            </div>
+            <hr class="confighr" />
+            <h2>Saved Positions</h2>
+            <div class="cfln">
+                <cfitm>Save Current:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="text" name="ASVDPOSI" class="cinp" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Name</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" name="ASVDPOSB" disabled>Save</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Go To Position:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="SSVDPOSS" >
+                            <option id="0" value="0">Select Saved Position</option>
+                            <option id="1" value="1">Preset 1</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" name="SSVDPOSB" disabled>Go To</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Delete Position:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="DSVDPOSS">
+                            <option id="0" value="0">Select Saved Position</option>
+                            <option id="1" value="1">Preset 1</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" name="DSVDPOSB" disabled>Delete</button></cfact>
+            </div>
+            <hr class="confighr" />
+            <h2>Rotator Movement</h2>
+            <div class="cfln">
+                <cfitm>Rotator Direction:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RR" id="RRS" data-cdc="%RR%">
+                            <option id="Normal" value="0">Normal</option>
+                            <option id="Reverse" value="1">Reverse</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="RR" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Speed:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RSPD" id="RSPDS" data-cdc="%RSPD%">
+                            <option id="SpeedSlow" value="0">5 Degrees/Sec</option>
+                            <option id="SpeedMedium" value="1">7.5 Degrees/Sec</option>
+                            <option id="SpeedFast" value="2">10 Degrees/Sec</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Steps</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RSPD" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Acceleration:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RACC" id="RACCS" data-cdc="%RACC%">
+                            <option id="AccelLow" value="0">Low</option>
+                            <option id="AccelMedium" value="1">Medium</option>
+                            <option id="AccelHigh" value="2">High</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Steps</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RACC" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Backlash:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="BKLS" step="1" class="cinp" id="BKLSI" 
+                            data-cdc="%BKLS%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Steps</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="BKLS" disabled>Update</button></cfact>
+            </div>
+            <hr class="confighr" />
+            <h2>Rotator Homing</h2>
+            
+
+            <div class="cfln">
+                <cfitm>Home Type:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RHMT" id="RHMTS" data-cdc="%RHMT%">
+                            <option id="HZero" value="0">Home to Zero</option>
+                            <option id="HOffset" value="1">Home to Offset</option>
+                            <option id="SOffset" value="2">Home and set Offset</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="RHMT" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Home Direction:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RHMD" id="RHMDS" data-cdc="%RHMD%">
+                            <option id="Forward" value="0">Forward</option>
+                            <option id="Reverse" value="1">Reverse</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="RHMD" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Home Offset:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="RHOS" step="1"  min="0" class="cinp" id="RHOSI" 
+                            data-cdc="%RHOS%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Steps</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RHOS" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Home on Power Up:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RHOP" id="RHOPS" data-cdc="%RHOP%">
+                            <option id="No" value="0">No</option>
+                            <option id="Yes" value="1">Yes</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="RHOP" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Wrap from Home:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RWP" id="RWPS" data-cdc="%RWP%">
+                            <option id="Wrap 0" value="0">0 Degrees</option>
+                            <option id="Wrap 90" value="1">90 Degrees</option>
+                            <option id="Wrap 180" value="2">180 Degrees</option>
+                            <option id="Wrap 270" value="3">270 Degrees</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="RWP" disabled>Update</button></cfact>
+            </div>
+
+        </main>
+        <footer>
+            <hr class="footerThr" />
+            <button type="button" class="bfooterDisabled" onclick="document.location='../control'"
+                disabled>Rotator Controls</button>
+            <button type="button" class="bfooter" onclick="document.location='../config'">Rotator Configuration</button>
+            <button type="button" class="bfooter" onclick="document.location='../listFiles'">File Management</button>
+            <hr class="footerBhr" />
+            <div class="attribution">Cheapo Camera Angle Adjuster - &copy; 2025 - Release: %FW% <br />(Heap: %HP%, File space:
+                %LFS%)</div>
+        </footer>
+    </div>
+    <script src="cheapoJS.js"></script></body>
+</html>    
