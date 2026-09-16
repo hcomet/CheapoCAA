@@ -487,8 +487,22 @@ void setupServers(void) {
     request->send(LittleFS, "/listfiles.html", String(), false, processor);
   });
 
+  // File list needs to be chunked
   CCAAWebServer->on("/filelist", HTTP_GET, [](AsyncWebServerRequest *request) {
-    request->send(200, "text/html", filelist, processor);
+    String fileListResponse = processor("TMFL");
+    AsyncWebServerResponse *response = request->beginChunkedResponse("text/plain", [fileListResponse](uint8_t *buffer, size_t maxLen, size_t index) -> size_t {
+      unsigned int fileListLength = fileListResponse.length();
+      if (index >= fileListLength) {
+        return 0; // No more data to send
+      }
+
+      const int bytesToSend = min( (size_t)1024, min(maxLen, (fileListLength - index)));
+      memcpy(buffer, fileListResponse.c_str() + index, bytesToSend);
+
+      return bytesToSend;
+
+    });
+      request->send(response);
   });
 
   CCAAWebServer->on("/WiFiAPmode.png", HTTP_GET, [](AsyncWebServerRequest *request) {
@@ -585,6 +599,28 @@ void setupServers(void) {
     } else {
       LOG_ERROR("/setpassword", "No newpassword parameter.");
       request->send(200, "text/plain", "Password not set");
+    }
+  });
+
+  // Handle Save Positions file and allow fetching
+  CCAAWebServer->on("/CCAASaved.json", HTTP_GET, [](AsyncWebServerRequest *request) {
+    request->send(LittleFS, "/CCAASaved.json", "text/html");
+  });
+
+    // Handle Saved Positions update
+  CCAAWebServer->on("/setsavedpos", HTTP_POST, [](AsyncWebServerRequest *request) {
+    if (request->hasParam("savedpos", true)) {
+      const AsyncWebParameter* p = request->getParam("savedpos", true);
+      if (!theSetup->saveSavedPositions(p->value())) {
+        LOG_ERROR("/setsavedpos", "Failed to save saved positions.");
+        request->send(200, "text/plain", "Saved positions not set");
+      } else {
+        LOG_DEBUG("/setsavedpos", "Parameter: " << p->value().c_str());
+        request->send(200, "text/plain", "Saved positions set");
+      }
+    } else {
+      LOG_ERROR("/setsavedpos", "No saved positions parameter.");
+      request->send(200, "text/plain", "Saved positions not set");
     }
   });
 

@@ -4,6 +4,9 @@ var refreshCount = 0;
 var rotatorIsMoving = false;
 var rotatorIsHoming = false;
 var rotatorInConfigureMode = false;
+var reloadSavedPositions = false;
+var blockReloadSavedPositions = true;
+var savedPositionsExist = false;
 var absolutePositionOffset = 0.0;
 
 // MD5 function from https://github.com/simetrio/md5-js-tools
@@ -19,6 +22,7 @@ function onLoad(event) {
     var homingElement = document.getElementById("RHMGH");
     var movingElement = document.getElementById("RMVGH");
     var flipRotatorElement = document.getElementById("flipRotatorBox");  
+    var savedPosElement = document.getElementById("SSVDPOSS");
     //var cameraBox = document.getElementById("cameraBox")
     if (document.getElementById("loader")) {
         document.getElementById("loader").style.display = "block";
@@ -67,9 +71,9 @@ function onLoad(event) {
 
         // if flip is present then must be on the Rotator Controls page
         // set warning for Rotator Mode if needed
-        if (document.getElementById("RTMDH").dataset.cdc != "1") {
-            document.getElementById("modeWarning").style = "display: none;";
-        }
+        //if (document.getElementById("RTMDH").dataset.cdc != "1") {
+        //    document.getElementById("modeWarning").style = "display: none;";
+        //}
     }
     if (homingElement) {
         if (homingElement.dataset.cdc == "1") {
@@ -85,6 +89,19 @@ function onLoad(event) {
             setTimeout(checkIfRotatorMoving, 1500);
         }
     } 
+    if (savedPosElement) {
+        savedPositionsExist = true;
+        document.getElementById("ASVDPOSI").addEventListener("input", function () { 
+            document.getElementById("ASVDPOSX").disabled = false;});
+        document.getElementById("SSVDPOSS").addEventListener("change", function () { 
+            document.getElementById("SSVDPOSX").disabled = false;});
+        document.getElementById("DSVDPOSS").addEventListener("change", function () { 
+            document.getElementById("DSVDPOSX").disabled = false;});  
+        document.getElementById("ASVDPOSX").addEventListener("click", function () { addSavedPosition(); });
+        document.getElementById("SSVDPOSX").addEventListener("click", function () { doSavedGoTo(); });
+        document.getElementById("DSVDPOSX").addEventListener("click", function () { doSavedDelete(); });
+        loadSavedPositions();
+    }
 }
 
 function convertHTML(str) {
@@ -225,6 +242,9 @@ function deleteFile(filename) {
 // Send HTTP request to set the value for the item
 function setValue( item ) {
     var itemId = item.id;
+    if (itemId.endsWith("X")) {
+        return;  // Ignore the X buttons
+    }
     var xhr = new XMLHttpRequest();
     xhr.open('POST', "/getvalue", true);
     xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
@@ -490,6 +510,7 @@ function checkIfRotatorHoming() {
                 } else {
                     rotatorIsHoming = false;
                     document.getElementById('RHOM').disabled = false;
+                    reloadSavedPositions = savedPositionsExist;
                     refreshData();
                 }
             } else {
@@ -580,6 +601,13 @@ function sendValue( itemId ) {
             rotatorIsMoving = true;
         }
     }
+    if (!blockReloadSavedPositions) {
+        if ((rotatorIsMoving) || (itemId == "RR") || (itemId == "RHMT") || (itemId == "RHMD")) {
+            reloadSavedPositions = true;
+        }
+    } else {
+        blockReloadSavedPositions = !savedPositionsExist;
+    }
     return;
 }
 
@@ -669,6 +697,9 @@ function initButtons() {
     allcButtons.forEach( function(element){setChangeItem(element);} );
     if (!(rotatorIsMoving || rotatorIsHoming)) {
         document.getElementById("loader").style.display = "none";
+    }
+    if (reloadSavedPositions) {
+        loadSavedPositions();
     }
 }
 
@@ -1012,4 +1043,182 @@ function updateHostname() {
     };
     xhr.send("wifi=" + encodeForHTTP(JSON.stringify(newWifiJson)));
 
+}
+var savedPosJson = {};
+var savedPosInfo = [];
+async function loadSavedPositions() {
+
+    var response;
+    var savedPosGoTo = document.getElementById("SSVDPOSS");
+    var savedPosDelete = document.getElementById("DSVDPOSS");
+    var currentRR = document.getElementById("RRS").dataset.cdc;
+    var currentRHMT = document.getElementById("RHMTS").dataset.cdc;
+    var currentRHMD = document.getElementById("RHMDS").dataset.cdc;
+    var optionS;
+    var optionD;
+
+    document.getElementById("ASVDPOSI").value = "";
+    document.getElementById("ASVDPOSX").disabled = true;
+    document.getElementById("SSVDPOSX").disabled = true;
+    document.getElementById("DSVDPOSX").disabled = true;
+    blockReloadSavedPositions = false;
+    reloadSavedPositions = false;
+
+    document.getElementById("loader").style.display = "block";
+    try {
+      response = await fetch(`CCAASaved.json`);
+      if (!response.ok) {
+         savedPosJson = {};
+         savedPosJson.SAVED = [];
+         savedPosInfo = [];
+         throw new Error(`Response status: ${response.status}`);
+      } else {
+         savedPosJson = await response.json();
+         if (typeof savedPosJson.SAVED === 'undefined') {
+            savedPosInfo = [];
+         } else {
+            // console.log("savedPosJson.SAVED.length: ", savedPosJson.SAVED.length);
+            if (typeof savedPosJson.SAVED.length === 'undefined') {
+              savedPosInfo = [];
+            } else {
+                savedPosInfo = savedPosJson.SAVED;
+            }
+         }
+      }
+    } catch (error) {
+      console.error(error.message);
+    }
+    // If json file blank or incomplete setup the defaults for some items
+   
+    console.log(response);
+    console.log(savedPosJson);
+    console.log(savedPosInfo);
+    for (var i = savedPosGoTo.options.length-1; i >= 0; i--) {
+      savedPosGoTo.remove(i);
+    }
+    for (var i = savedPosDelete.options.length-1; i >= 0; i--) {
+      savedPosDelete.remove(i);
+    }
+    
+    optionS = document.createElement("option");
+    optionS.text = "Select Saved Position";
+    optionS.value = 0;
+    optionS.disabled = true;
+    optionS.selected = true;
+    savedPosGoTo.add(optionS, savedPosGoTo[0]);
+    optionD = optionS.cloneNode(true);
+    optionD.selected = true;
+    savedPosDelete.add(optionD, savedPosDelete[0]);
+    //savedPosDelete.add(option, savedPosDelete[0]);
+    for (var i = 1; i <= savedPosInfo.length; i++) {
+        optionS = document.createElement("option");
+        optionS.text = savedPosInfo[i-1].NAME;
+        optionS.value = i;
+        savedPosDelete.add(optionS.cloneNode(true), savedPosDelete[i]);
+        if ((savedPosInfo[i-1].RR != currentRR) || (savedPosInfo[i-1].RHMT != currentRHMT) || (savedPosInfo[i-1].RHMD != currentRHMD)) {
+            optionS.disabled = true;
+        }
+        savedPosGoTo.add(optionS, savedPosGoTo[i]);
+    }
+
+    document.getElementById("loader").style.display = "none";
+
+}
+function addSavedPosition() {
+    var savedPosName = document.getElementById("ASVDPOSI").value;
+    var currentRABP = document.getElementById("RABPI").dataset.cdc;
+    var currentRR = document.getElementById("RRS").dataset.cdc;
+    var currentRHMT = document.getElementById("RHMTS").dataset.cdc;
+    var currentRHMD = document.getElementById("RHMDS").dataset.cdc;
+    var currentRHOS = document.getElementById("RHOSI").dataset.cdc;
+
+    document.getElementById("ASVDPOSX").disabled = true;
+    if (savedPosJson.SAVED.length >= 10) {
+        alert("Maximum of 10 saved positions reached. Please delete a saved position before adding a new one.");
+        return;
+    }
+    if (savedPosName == "") {
+        alert("Please enter a name for the saved position.");
+        return;
+    }
+
+    var newSavedPos = {};
+    newSavedPos.NAME = savedPosName;
+    newSavedPos.RABP = removeUnits(currentRABP);
+    newSavedPos.RR = currentRR;
+    newSavedPos.RHMT = currentRHMT;
+    newSavedPos.RHMD = currentRHMD;
+
+    if (currentRHMT != "1") {
+        newSavedPos.RHOS = 0;
+    } else {
+        newSavedPos.RHOS = currentRHOS;
+    }
+
+    savedPosJson.SAVED.push(newSavedPos);
+
+    console.log("New added Saved Pos: " + savedPosJson);
+    document.getElementById("loader").style.display = "block";
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/setsavedpos", true);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState == 4 && xhr.status == 200) {
+            //console.log("Call loadWifi");
+            loadSavedPositions();
+        }
+    };
+    xhr.send("savedpos=" + encodeForHTTP(JSON.stringify(savedPosJson)));
+}
+function doSavedGoTo() {
+    var savedPosGoTo = document.getElementById("SSVDPOSS");
+    var index = savedPosGoTo.value;
+    var rotatorOneDegreeInSteps = Number(document.getElementById("RSTR").dataset.cdc/360.0);
+    var currentRHOS = document.getElementById("RHOSI").dataset.cdc;
+
+    document.getElementById("SSVDPOSX").disabled = true;
+
+    if (index == 0) {
+        document.getElementById("SSVDPOSX").disabled = true;
+        return;
+    }
+    console.log("1 degree: " + rotatorOneDegreeInSteps + " steps, current RHOS: " + currentRHOS + " saved RHOS: " + savedPosInfo[index-1].RHOS);
+    if (Math.abs(savedPosInfo[index-1].RHOS - currentRHOS) > rotatorOneDegreeInSteps) {
+        if (!confirm("Current rotator home offset," + currentRHOS + 
+                " steps, is more than 1 degree different from the saved position home offset," + 
+                savedPosInfo[index-1].RHOS + " steps.\n\nDo you want to continue?")) {
+            return;
+        }
+    }
+
+    document.getElementById("loader").style.display = "block";
+
+    document.getElementById("RABPI").value = savedPosInfo[index-1].RABP;
+
+    blockReloadSavedPositions = true;
+    reloadSavedPositions = false;
+    sendValue("RABP");
+}
+function doSavedDelete() {
+    var savedPosDelete = document.getElementById("DSVDPOSS");
+    var index = savedPosDelete.value;
+    
+    document.getElementById("DSVDPOSX").disabled = true;
+    if (index == 0) {
+        document.getElementById("DSVDPOSX").disabled = true;
+        return;
+    }
+    document.getElementById("loader").style.display = "block";
+    savedPosJson.SAVED.splice(index-1, 1);
+    console.log("Deleted Saved Pos: " + savedPosJson);
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/setsavedpos", true);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState == 4 && xhr.status == 200) {
+            //console.log("Call loadWifi");
+            loadSavedPositions();
+        }
+    };
+    xhr.send("savedpos=" + encodeForHTTP(JSON.stringify(savedPosJson)));
 }

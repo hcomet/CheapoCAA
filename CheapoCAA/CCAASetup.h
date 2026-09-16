@@ -42,7 +42,8 @@ class CCAASetup
         bool getConfigUpdated() { return this->_configUpdated; };
         void setConfigUpdated() { this->_configUpdated = true; this->statusLEDOn();};
         bool backupConfig();  // Call before overwriting data partition
-        bool restoreConfig(); // Must be called after overwriting data partition
+        bool restoreConfig(); // Must be called after overwriting data partition        
+        bool saveSavedPositions( String savedPositionsJson );
 
         // status LED
         void    blinkStatusLED();
@@ -88,6 +89,7 @@ class CCAASetup
         char            _passwordHash[64];
         bool            _configUpdated; 
         char            _httpOTAURL[256];
-	JsonDocument    _backupWiFiConfig;          
+	JsonDocument    _backupWiFiConfig; 
+	JsonDocument    _backupSavedPositions;         
 };
 #endif // MY_CCAASETUP_H

@@ -115,6 +115,7 @@
 #define CCAA_CONFIG_FILE "/CCAAConfig.json"
 #define CCAA_WIFI_CONFIG "/CCAAWiFi.json"
 #define CCAA_DEFAULT_SAVE_CONFIG_EVERY 5  // in seconds
+#define CCAA_SAVE_POSITIONS "/CCAASaved.json" // saved rotator positions file
 
 // *************************************************************************************
 // Configure Web services
@@ -267,7 +268,7 @@
 // *************************************************************************************
 
 #define LOG_LEVEL LOG_LEVEL_DEBUG
-#define LOG_FILTER "getMotorTemperature,homeRotator,setEnabled"
+#define LOG_FILTER "getMotorTemperature,homeRotator,setEnabled,_calculateTargetPositionInSteps,_performRotationTo,setEnabled"
 //#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
 
 /* LOG_FORMATTING can be set to LOG_FORMATTING_HMS, LOG_FORMATTING_MILLIS or LOG_FORMATTING_NOTIME

@@ -145,6 +145,7 @@ cmdResponse getCmdProcessor(const String &var)
         newResponse.response += String(" <a href=\"./download?file=") + String(file.path()) + String("\" download=\"") + String(file.name()) + String("\">Download</a></fileAction1><fileAction2>");
         newResponse.response += String("<div class=\"danger\" onclick=\"deleteFile('") + String(file.path()) + String("')\" >Delete</div></fileAction2></div></li>");
       }
+      file.close();
       file = root.openNextFile();
     }
 

@@ -607,3 +607,52 @@ bool CCAASetup::saveWiFiConfig( String wifiConfigJson ) {
   
   return true;  
 }
+
+bool CCAASetup::saveSavedPositions(String savedPositionsJson) {
+  JsonDocument doc, filter;
+  // Check to see if it parses as proper Json
+  DeserializationError error = deserializeJson(doc, savedPositionsJson, DeserializationOption::Filter(filter));
+  if (error)
+  {
+    LOG_ERROR("saveSavedPositions", deserializationError << savedPositionsJson.c_str());
+    return false;
+  }
+  
+  #if LOG_LEVEL == LOG_LEVEL_DEBUG
+  JsonArray savedPositions = doc["SAVED"];
+  for (JsonVariant item : savedPositions)
+  {
+    String name = item["NAME"].as<String>();
+    float angle = item["ANGLE"].as<float>();
+    int rr = item["RR"].as<int>();
+    int rhmt = item["RHMT"].as<int>();
+    int rhmd = item["RHMD"].as<int>();
+    LOG_DEBUG("saveSavedPositions", "name: " << name
+      << " angle: " << angle << " rr: " << rr << " rhmt: " << rhmt << " rhmd: " << rhmd);    
+  } 
+  LOG_DEBUG("saveSavedPositions", "doc " << savedPositionsJson.c_str());
+  #endif  // LOG_LEVEL == LOG_LEVEL_DEBUG
+
+  error = deserializeJson(this->_backupSavedPositions, savedPositionsJson);
+  if (error)
+  {
+    LOG_ERROR("saveSavedPositions", deserializationError << savedPositionsJson.c_str());
+    return false;
+  } else {
+    File file = LittleFS.open(CCAA_SAVE_POSITIONS,FILE_WRITE);
+    if (!file)
+    {
+      LOG_ERROR("saveSavedPositions", fileSystemError << CCAA_SAVE_POSITIONS);
+      return false;
+    }
+    if (!file.print(savedPositionsJson.c_str()))
+    {
+      LOG_ERROR("saveSavedPositions", fileSystemError << savedPositionsJson.c_str());
+      file.close();
+      return false;
+    }
+    file.close();
+  }
+  
+  return true;  
+}

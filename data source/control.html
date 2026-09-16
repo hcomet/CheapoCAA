@@ -18,12 +18,13 @@
         </header>
         <main>
             <div class="hidden"> <!-- Set of items with values needed for JS to work but do not display-->
-                <input type="number" id="RMVGH" data-cdc="%RMVG%" />
-                <input type="number" id="RHMGH" data-cdc="%RHMG%" />
-                <input type="number" id="MTPP" data-cdc="%MTPP%" />
-                <input type="number" id="MTP" data-cdc="%MTP%" />
-                <input type="number" id="RACZH" data-cdc="%RACZ%" />
-                <div class="cfln">
+                <input type="number" id="RMVGH" data-cdc="%RMVG%" /> <!-- Rotator Moving -->
+                <input type="number" id="RHMGH" data-cdc="%RHMG%" /> <!-- Rotator Homing -->
+                <input type="number" id="MTPP" data-cdc="%MTPP%" /> <!-- Motor Temperature Sensor PIN -->
+                <input type="number" id="MTP" data-cdc="%MTP%" /> <!-- Motor Temperature -->
+                <input type="number" id="RACZH" data-cdc="%RACZ%" /> <!-- Rotator Active Zone -->
+                <input type="number" id="RSTR" data-cdc="%RSTR%" /> <!-- Rotator Steps Per Rotation -->
+             <!--   <div class="cfln">
                     <cfvl>
                         <div class="crdg">
                             <input type="number" name="RSTR" step="1" min="1" class="cinp"
@@ -32,7 +33,7 @@
                     </cfvl>
                     <cfact><button type="button" class="cbtn" id="RSTR" disabled>Update</button></cfact>
                 </div>
-            </div>
+            </div> -->
             <div class="rotatorBox">
                 <button type="button" class="homing" id="RHOM" onclick="homeRotator()">Home</button>
                 <button type="button" class="eStop" onclick="emergencyStop()">STOP</button>
@@ -154,38 +155,44 @@
             <hr class="confighr" />
             <h2>Saved Positions</h2>
             <div class="cfln">
-                <cfitm>Save Current:</cfitm>
+                <cfitm>Save Position As:</cfitm>
                 <cfvl>
-                    <div class="crdg"><input type="text" name="ASVDPOSI" class="cinp" /></div>
+                    <div class="crdg"><input type="text" id="ASVDPOSI" class="cinp" /></div>
                 </cfvl>
                 <cfcmt>
                     <div class="crdg">Name</div>
                 </cfcmt>
-                <cfact><button type="button" class="cbtn" name="ASVDPOSB" disabled>Save</button></cfact>
+                <cfact><button type="button" class="cbtn" id="ASVDPOSX" disabled>Save</button></cfact>
             </div>
             <div class="cfln">
                 <cfitm>Go To Position:</cfitm>
                 <cfvl>
                     <div class="crdg">
-                        <select name="SSVDPOSS" >
+                        <select id="SSVDPOSS" >
                             <option id="0" value="0">Select Saved Position</option>
                             <option id="1" value="1">Preset 1</option>
                         </select>
                     </div>
                 </cfvl>
-                <cfact><button type="button" class="cbtn" name="SSVDPOSB" disabled>Go To</button></cfact>
+                <cfcmt>
+                    <div class="crdg">Name</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="SSVDPOSX" disabled>Go To</button></cfact>
             </div>
             <div class="cfln">
                 <cfitm>Delete Position:</cfitm>
                 <cfvl>
                     <div class="crdg">
-                        <select name="DSVDPOSS">
+                        <select id="DSVDPOSS">
                             <option id="0" value="0">Select Saved Position</option>
                             <option id="1" value="1">Preset 1</option>
                         </select>
                     </div>
                 </cfvl>
-                <cfact><button type="button" class="cbtn" name="DSVDPOSB" disabled>Delete</button></cfact>
+                <cfcmt>
+                    <div class="crdg">Name</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="DSVDPOSX" disabled>Delete</button></cfact>
             </div>
             <hr class="confighr" />
             <h2>Rotator Movement</h2>
