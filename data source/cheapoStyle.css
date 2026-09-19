@@ -508,13 +508,13 @@ form#passwordForm {
   border: 1px solid var(--color-lightGrey);
   vertical-align: bottom;
   padding-left: 0px;
-  width: 80%;
+  width: 90%;
   height: auto;
   margin: 2px auto 2px 0px;
   grid-gap: 5px;
-  grid-template-columns: 4fr 2fr 2fr 1fr;
+  grid-template-columns: 6fr 2fr 3fr 1fr 1fr;
   grid-template-areas:
-    "fileItem fileAction1 fileAction2 ."; 
+    "fileItem1 fileItem2 fileAction1 fileAction2 ."; 
 }
 
   /* Center the loader */
@@ -542,8 +542,15 @@ form#passwordForm {
     100% { transform: rotate(360deg); }
   }
 
-  fileItem {
-    grid-area: fileItem;
+  fileItem1 {
+    grid-area: fileItem1;
+    text-align: right;
+    padding: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+  }
+  fileItem2 {
+    grid-area: fileItem2;
     text-align: right;
     padding: 0px;
     margin-top: 0px;

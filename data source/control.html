@@ -32,8 +32,8 @@
                         </div>
                     </cfvl>
                     <cfact><button type="button" class="cbtn" id="RSTR" disabled>Update</button></cfact>
-                </div>
-            </div> -->
+                </div> -->
+            </div>
             <div class="rotatorBox">
                 <button type="button" class="homing" id="RHOM" onclick="homeRotator()">Home</button>
                 <button type="button" class="eStop" onclick="emergencyStop()">STOP</button>
@@ -284,12 +284,12 @@
                 <cfitm>Home Offset:</cfitm>
                 <cfvl>
                     <div class="crdg"><input type="number" name="RHOS" step="1"  min="0" class="cinp" id="RHOSI" 
-                            data-cdc="%RHOS%" /></div>
+                            data-cdc="%RHOS%" disabled/></div>
                 </cfvl>
                 <cfcmt>
                     <div class="crdg">Steps</div>
                 </cfcmt>
-                <cfact><button type="button" class="cbtn" id="RHOS" disabled>Update</button></cfact>
+                <cfact><button type="button" class="cbtn hidden" id="RHOS" disabled>Update</button></cfact>
             </div>
             <div class="cfln">
                 <cfitm>Home on Power Up:</cfitm>
@@ -326,9 +326,11 @@
             <button type="button" class="bfooter" onclick="document.location='../config'">Rotator Configuration</button>
             <button type="button" class="bfooter" onclick="document.location='../listFiles'">File Management</button>
             <hr class="footerBhr" />
-            <div class="attribution">Cheapo Camera Angle Adjuster - &copy; 2025 - Release: %FW% <br />(Heap: %HP%, File space:
+            <div class="attribution">Cheapo Camera Angle Adjuster - &copy; 2026 - Release: %FW% <br />(Heap: %HP%, File space:
                 %LFS%)</div>
         </footer>
     </div>
-    <script src="cheapoJS.js"></script></body>
+    <script src="controlJS.js"></script>
+    <script src="cheapoJS.js"></script>
+</body>
 </html>    

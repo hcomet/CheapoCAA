@@ -1,7 +1,7 @@
 // *************************************************************************************
 // CheapoCAA defines
 // Cheap and easy Camera Angle Adjuster
-// (c) Copyright Stephen Hillier 2025. All Rights Reserved.
+// (c) Copyright Stephen Hillier 2026. All Rights Reserved.
 // *************************************************************************************
 // Before building configure the following in the defines below:
 // 1 - Configure the PWM pins as appropriate for your ESP32

@@ -3,7 +3,7 @@
 // Also provides configuration load and save
 // Cheap and easy Camera Angle Adjuster
 // Details at https://github.com/hcomet/CheapoCAA
-// (c) Copyright Stephen Hillier 2025. All Rights Reserved.
+// (c) Copyright Stephen Hillier 2026. All Rights Reserved.
 // ******************************************************************
 #ifndef MY_CCAASETUP_H
 #define MY_CCAASETUP_H

@@ -2,7 +2,7 @@
 // CheapoCAA main
 // Cheap and easy Camera Angle Adjuster
 // Details at https://github.com/hcomet/CheapoCAA
-// (c) Copyright Stephen Hillier 2025. All Rights Reserved.
+// (c) Copyright Stephen Hillier 2026. All Rights Reserved.
 // ******************************************************************
 //
 // Look at CCAADefines.h to configure ESP32 and WiF before building

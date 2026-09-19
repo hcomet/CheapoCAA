@@ -2,7 +2,7 @@
 // CheapoCAA Web Server and TCP API 
 // Cheap and easy Camera Angle Adjuster
 // Details at https://github.com/hcomet/CheapoCAA
-// (c) Copyright Stephen Hillier 2025. All Rights Reserved.
+// (c) Copyright Stephen Hillier 2026. All Rights Reserved.
 // ******************************************************************
 
 #include <Arduino.h>
@@ -470,6 +470,18 @@ void setupServers(void) {
   // javascript 
   CCAAWebServer->on("/cheapoJS.js", HTTP_GET, [](AsyncWebServerRequest *request) {
    request->send(LittleFS, "/cheapoJS.js", "text/javascript");
+  });
+  
+  CCAAWebServer->on("/controlJS.js", HTTP_GET, [](AsyncWebServerRequest *request) {
+   request->send(LittleFS, "/controlJS.js", "text/javascript");
+  });
+
+  CCAAWebServer->on("/configJS.js", HTTP_GET, [](AsyncWebServerRequest *request) {
+   request->send(LittleFS, "/configJS.js", "text/javascript");
+  });
+
+  CCAAWebServer->on("/filemgmtJS.js", HTTP_GET, [](AsyncWebServerRequest *request) {
+   request->send(LittleFS, "/filemgmtJS.js", "text/javascript");
   });
 
   // rotator control is default page

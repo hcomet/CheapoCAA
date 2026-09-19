@@ -2,7 +2,7 @@
 // CheapoCAA Web Server and TCP API 
 // Cheap and easy Camera Angle Adjuster
 // Details at https://github.com/hcomet/CheapoCAA
-// (c) Copyright Stephen Hillier 2025. All Rights Reserved.
+// (c) Copyright Stephen Hillier 2026. All Rights Reserved.
 // ******************************************************************
 #ifndef MY_CCAAWEBSRVR
 #define MY_CCAAWEBSRVR
