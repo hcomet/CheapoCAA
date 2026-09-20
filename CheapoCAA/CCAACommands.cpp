@@ -2,7 +2,7 @@
 // CheapoCAA Command processor
 // Cheap and easy Camera Angle Adjuster
 // Details at https://github.com/hcomet/CheapoCAA
-// (c) Copyright Stephen Hillier 2025. All Rights Reserved.
+// (c) Copyright Stephen Hillier 2026. All Rights Reserved.
 // ******************************************************************
 #include <Arduino.h>
 #include "FS.h"
@@ -141,10 +141,11 @@ cmdResponse getCmdProcessor(const String &var)
       else
       {
         LOG_INFO("processor", "--FILE: " << file.name() << " tSIZE: " << file.size());
-        newResponse.response += String("<div class=\"filelist\"><fileItem>") + String(file.name()) + String("</fileItem><fileAction1>");
+        newResponse.response += String("<div class=\"filelist\"><fileItem1>") + String(file.name()) + String("</fileItem1><fileItem2>") + String(file.size()) + String("B</fileItem2><fileAction1>");
         newResponse.response += String(" <a href=\"./download?file=") + String(file.path()) + String("\" download=\"") + String(file.name()) + String("\">Download</a></fileAction1><fileAction2>");
         newResponse.response += String("<div class=\"danger\" onclick=\"deleteFile('") + String(file.path()) + String("')\" >Delete</div></fileAction2></div></li>");
       }
+      file.close();
       file = root.openNextFile();
     }
 

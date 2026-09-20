@@ -2,14 +2,14 @@
 // CheapoCAA Dew Controller configuration and management
 // Cheap and easy Camera Angle Adjuster
 // Details at https://github.com/hcomet/CheapoCAA
-// (c) Copyright Stephen Hillier 2025. All Rights Reserved.
+// (c) Copyright Stephen Hillier 2026. All Rights Reserved.
 // ******************************************************************
 #ifndef MY_CCAAROTATOR_H
 #define MY_CCAAROTATOR_H
 
 #include <Arduino.h>
 #include <TMC2209.h>
-#include <ESP_FlexyStepper.h>
+#include <FastAccelStepper.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #include "CCAADefines.h"
@@ -29,9 +29,9 @@ const float ROTATOR_SPEED_RATE[3] = {
     10.0  // Fast - 10.0 degrees per second
 };
 const float ROTATOR_ACCELERATION_RATE[3] = {
-    0.5, // Slow - 0.5 times speed
-    0.333, // Medium - 0.333 times speed
-    1.0  // Fast - 1.0 times speed
+    0.25, // Slow - 0.25 times speed
+    0.5, // Medium - 0.5 times speed
+    0.75  // Fast - 0.75 times speed
 };
 
 #define CCAA_ROTATOR_MOTION_JASONARRAY "{\"Motion\":[\"Moving\",\"Not Moving\"]}"
@@ -162,8 +162,10 @@ public:
         void homeRotator();
         bool isRotatorReady() {return (this->_rotatorEnabled &&  !this->isRotatorBusy()); };;
         bool isRotatorBusy() {return (this->_rotatorHoming || this->_rotatorMoving); };
+        void rotatorIsMovingCallback();
 
-        ESP_FlexyStepper *stepper;
+        FastAccelStepperEngine *stepperEngine = nullptr;
+        FastAccelStepper *stepper = nullptr;
         TMC2209 *driver;
         OneWire *oneWire;
         DallasTemperature *motorTemperatureSensor;
@@ -175,7 +177,7 @@ private:
         void _calculateAndSetMechanics();
         void _performRotationTo(long targetSteps);
         long _degreesToSteps(float degrees) { return (long)(roundf(degrees * this->_rotatorStepsPerDegree)); };
-        float _stepsToDegrees(long steps) { return (float)steps / this->_rotatorStepsPerDegree; }; 
+        float _stepsToDegrees(long steps) { return (float)((double)steps * this->_rotatorDegreesPerStep); }; 
         long _calculateTargetPositionInSteps(float position);
         float _calculateCurrentPositionInDegrees(long currentPositionInSteps); 
         bool _calculateActiveZone();
@@ -209,6 +211,7 @@ private:
         int _rotatorAcceleration;             // Acceleration of the stepper motor in steps per second squared
         long _rotatorStepsPerRotation; // Steps for one full rotation of the rotator
         float _rotatorStepsPerDegree; // Steps per degree of the rotator
+        double _rotatorDegreesPerStep; // Degrees per step of the rotator
         bool _rotatorReverseDirection; 
         long _rotatorLastDirection; // Last direction of the rotator
         long _homePosition = 0; // Home position in steps

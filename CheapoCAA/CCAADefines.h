@@ -1,7 +1,7 @@
 // *************************************************************************************
 // CheapoCAA defines
 // Cheap and easy Camera Angle Adjuster
-// (c) Copyright Stephen Hillier 2025. All Rights Reserved.
+// (c) Copyright Stephen Hillier 2026. All Rights Reserved.
 // *************************************************************************************
 // Before building configure the following in the defines below:
 // 1 - Configure the PWM pins as appropriate for your ESP32
@@ -47,7 +47,7 @@
 #define CCAA_DEFAULT_ROTATOR_POSITION 0.0F // Default position of the rotator in degrees
 #define CCAA_DEFAULT_ROTATOR_HOMING_DIRECTION -1 // Default home direction (1 = forward, -1 = reverse)
 #define CCAA_DEFAULT_ROTATOR_HOMING_REPEATS 3 // Number of times to repeat homing to improve accuracy
-#define CCAA_DEFAULT_HOMING_SWITCH_RELEASE_STEPS 50L // Default steps to move away to guarantee the micro switch is released when homing
+#define CCAA_DEFAULT_HOMING_SWITCH_RELEASE_STEPS 100L // Default steps to move away to guarantee the micro switch is released when homing
 #define CCAA_DEFAULT_ROTATOR_HOME_TYPE CCAA_ROTATOR_HOME_TO_ZERO // Default home type (0 = Zero, 1 = Offset, 2 = Determine)
 #define CCAA_DEFAULT_ROTATOR_HOME_ON_POWER_UP false // Default home on power up (true = home on power up, false = do not home on power up)
 #define CCAA_DEFAULT_ROTATOR_WRAP_POSITION CCAA_ROTATOR_WRAP_180_DEGREES // Default wrap position (0 = 0 degrees, 1 = 90 degrees, 2 = 180 degrees, 3 = 270 degrees)
@@ -115,6 +115,7 @@
 #define CCAA_CONFIG_FILE "/CCAAConfig.json"
 #define CCAA_WIFI_CONFIG "/CCAAWiFi.json"
 #define CCAA_DEFAULT_SAVE_CONFIG_EVERY 5  // in seconds
+#define CCAA_SAVE_POSITIONS "/CCAASaved.json" // saved rotator positions file
 
 // *************************************************************************************
 // Configure Web services
@@ -267,7 +268,7 @@
 // *************************************************************************************
 
 #define LOG_LEVEL LOG_LEVEL_DEBUG
-#define LOG_FILTER "getMotorTemperature,homeRotator,setEnabled"
+#define LOG_FILTER "getMotorTemperature,homeRotator,setEnabled,_calculateTargetPositionInSteps,_performRotationTo,setEnabled"
 //#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
 
 /* LOG_FORMATTING can be set to LOG_FORMATTING_HMS, LOG_FORMATTING_MILLIS or LOG_FORMATTING_NOTIME
