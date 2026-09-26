@@ -390,6 +390,13 @@ void CCAARotator::setRotatorPosition(float position)
 {
     if (!this->isRotatorBusy())
     {
+        if ((position < -360.0F) || (position > 360.0F)) {
+            LOG_ERROR("setRotatorPosition", "Bad value: " << String(position));
+            return;
+        }
+        if (position < 0.0F) {
+            position = position + 360.0F;
+        }
         if (this->_rotatorEnabled)
         {
         // Calculate the offset from the absolute angle to position

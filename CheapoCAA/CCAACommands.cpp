@@ -323,6 +323,7 @@ cmdResponse getCmdProcessor(const String &var)
     newResponse.response = String(theRotator->getRotatorWrapPosition());
     break;
   }
+  // => Check
   //case CCAA_CMD_RHOM:
   //{
   //  newResponse.response = String(theRotator->getRotatorHome());

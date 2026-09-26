@@ -62,6 +62,7 @@ class CCAASetup
         bool            getInWiFiAPMode() {return this->_inWiFiAPMode;};
         const char*     getWiFiHostname() {return this->_wifiConfig.hostname;};
         const char*     getIPAddress() {return this->_IPAddress;};
+        const char*     getDeviceId() {return this->_deviceId;};
         const char*     getHttpOTAURL() {return this->_httpOTAURL;};
 
         // setters
@@ -76,6 +77,7 @@ class CCAASetup
         void _loadDefaults(void);
         void _writeStatusLED(uint8_t value);
         int _readStatusLED(void);
+        void _setDeviceId();
 
         CCAAWiFiConfig   _wifiConfig;
         bool            _inWiFiAPMode;
@@ -86,6 +88,7 @@ class CCAASetup
         bool            _statusLEDDelayEnabled;
         bool            _statusLEDHigh;
         char            _IPAddress[16];
+        char            _deviceId[13];  // MAC Address
         char            _passwordHash[64];
         bool            _configUpdated; 
         char            _httpOTAURL[256];

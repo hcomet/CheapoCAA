@@ -146,7 +146,7 @@ void CCAASetup::_loadDefaults(void)
   strlcpy(this->_httpOTAURL, CCAA_DEFAULT_HTTP_OTA_URL, sizeof(this->_httpOTAURL));
 
   this->resetConfigUpdated();
-  
+
   LOG_DEBUG("_loadDefaults", "Loading CCAASetup defaults: completed.");
 }
 
@@ -271,6 +271,16 @@ bool CCAASetup::_connectWiFi(void)
 }
 
 //********************************************************************************************
+void CCAASetup::_setDeviceId()
+{
+  // Get unique ID from wifi macadr. Default 000000000000
+  uint8_t mac_adr[6] = {0};
+  WiFi.macAddress(mac_adr);
+  snprintf(this->_deviceId, sizeof(this->_deviceId), "%02X%02X%02X%02X%02X%02X", 
+          mac_adr[0], mac_adr[1], mac_adr[2], mac_adr[3], mac_adr[4], mac_adr[5]);
+  LOG_DEBUG("_setDeviceId", "Device Unique ID: " << String(this->_deviceId))
+}
+
 bool CCAASetup::setupWiFi(void)
 {
   // Connect to WiFi network
@@ -312,6 +322,7 @@ bool CCAASetup::setupWiFi(void)
       {
         this->blinkStatusLEDEvery(CCAA_DEFAULT_STATUS_BLINK);
         this->statusLEDOn();
+        this->_setDeviceId();
         return true;
       }
       count++;
@@ -357,6 +368,7 @@ bool CCAASetup::setupWiFi(void)
         {
           this->blinkStatusLEDEvery(CCAA_DEFAULT_STATUS_BLINK);
           this->statusLEDOn();
+          this->_setDeviceId();
           return true;
         }
       }
@@ -381,6 +393,8 @@ bool CCAASetup::setupWiFi(void)
   {
     LOG_ALERT("setupWiFi", "mDNS responder started");
   }
+
+  this->_setDeviceId();
 
   this->blinkStatusLEDEvery(CCAA_WIFI_AP_STATUS_BLINK);
   this->statusLEDOn();

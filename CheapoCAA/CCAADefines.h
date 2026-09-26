@@ -122,7 +122,9 @@
 // *************************************************************************************
 #define CCAA_DEFAULT_WEBSRVR_PORT 80
 #define CCAA_DEFAULT_TCP_SERVER_PORT 58000 // Port used for the TCP based API
-
+#define CCAA_DEFAULT_ALPACA_DISCOVERY_PORT 32227 // Alpaca UDP device discovery port
+#define CCAA_DEFAULT_ALPACA_SERVER_PORT 11111 // Alpaca API Serverr port (HTTP server)
+#define CCAA_DEFAULT_ALPACA_UDP_PACKET_SIZE 64 // Packet size/buffer for discovery response
 // Command post processing queue support
 // Some API commands may auto generate post processing actions such as weather queries or 
 // power output updates. These may cause long command transactions. If the API client is 
@@ -268,7 +270,7 @@
 // *************************************************************************************
 
 #define LOG_LEVEL LOG_LEVEL_DEBUG
-#define LOG_FILTER "getMotorTemperature,homeRotator,setEnabled,_calculateTargetPositionInSteps,_performRotationTo,setEnabled"
+#define LOG_FILTER "setupServers,handleAlpacaManagement,processAlpacaGetCommand,processAlpacaPutCommand,isValidFloat"
 //#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
 
 /* LOG_FORMATTING can be set to LOG_FORMATTING_HMS, LOG_FORMATTING_MILLIS or LOG_FORMATTING_NOTIME
