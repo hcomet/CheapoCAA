@@ -442,9 +442,11 @@ bool CCAARotator::rotatorAbortMove()
 }
 bool CCAARotator::getRotatorMoving()
 {
-    LOG_DEBUG("getRotatorMoving", "Rotator moving: " << ( this->_rotatorMoving ? "true" : "false"));
+    // Return true if moving or homing.
+    LOG_DEBUG("getRotatorMoving", "Rotator moving: " << ( this->_rotatorMoving ? "true" : "false") << 
+                "OR Rotator homing: " << ( this->_rotatorHoming ? "true" : "false"));
     
-    return this->_rotatorMoving;
+    return (this->_rotatorMoving || this->_rotatorHoming);
 }
 
 float CCAARotator::getRotatorPosition() { 
