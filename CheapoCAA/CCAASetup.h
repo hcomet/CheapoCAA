@@ -64,12 +64,22 @@ class CCAASetup
         const char*     getIPAddress() {return this->_IPAddress;};
         const char*     getDeviceId() {return this->_deviceId;};
         const char*     getHttpOTAURL() {return this->_httpOTAURL;};
+        bool            getTcpApiServerState() {return this->_tcpApiServerState;};
+        unsigned int    getTcpApiPort() {return this->_tcpApiServerPort;};
+        bool            getAlpacaServerState() {return this->_alpacaServerState;};
+        unsigned int    getAlpacaTcpPort() {return this->_alpacaTcpPort;};
+        unsigned int    getAlpacaUdpPort() {return this->_alpacaUdpPort;};
 
         // setters
         void    setPasswordHash( String pwdHash );
         void    setStatusLEDPin( int pin );
         void    setStatusLEDHigh( int highValue );
         void    setHttpOTAURL( String url ) {strlcpy(this->_httpOTAURL, url.c_str(), sizeof(this->_httpOTAURL));};
+        void    setTcpApiServerState( bool onOff, bool start = true );
+        bool    setTcpApiPort(unsigned int port, bool restart = true );
+        void    setAlpacaServerState( bool onOff, bool start = true );
+        bool    setAlpacaTcpPort(unsigned int port, bool restart = true );
+        bool    setAlpacaUdpPort(unsigned int port, bool restart = true );
       
         
      private:
@@ -93,6 +103,11 @@ class CCAASetup
         bool            _configUpdated; 
         char            _httpOTAURL[256];
 	JsonDocument    _backupWiFiConfig; 
-	JsonDocument    _backupSavedPositions;         
+	JsonDocument    _backupSavedPositions;
+        bool            _tcpApiServerState = CCAA_DEFAULT_TCP_SERVER_STATE;
+        unsigned int    _tcpApiServerPort = CCAA_DEFAULT_TCP_SERVER_PORT;
+        bool            _alpacaServerState = CCAA_DEFAULT_ALPACA_SERVER_STATE;
+        unsigned int    _alpacaTcpPort = CCAA_DEFAULT_ALPACA_TCP_PORT;
+        unsigned int    _alpacaUdpPort = CCAA_DEFAULT_ALPACA_UDP_PORT;         
 };
 #endif // MY_CCAASETUP_H

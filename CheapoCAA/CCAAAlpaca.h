@@ -8,6 +8,8 @@
 #define MY_CCAAALPACA
 #include <Arduino.h>
 
-void setupAlpaca(void);
+void startAlpacaServer(void);
+
+void stopAlpacaServer(void);
 
 #endif

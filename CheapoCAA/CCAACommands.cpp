@@ -68,7 +68,13 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 50 - Password Hash
   {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 51 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
   {"FWUP", {CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE}},   // 52 - Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
-  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}}   // 53 - Update URL - points to the HTTP OTA update manifest.json
+  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}},   // 53 - Update URL - points to the HTTP OTA update manifest.json
+  {"TCPS", {CCAA_CMD_TCPS, 1, CCAA_UNITS_NONE}},   // 55 - TCP API Server State (0 = Off, 1 = On) - default On
+  {"TCPP", {CCAA_CMD_TCPP, 1, CCAA_UNITS_NONE}},   // 56 - TCP API Server port (unsigned int) - default 58000
+  {"ALPS", {CCAA_CMD_ALPS, 1, CCAA_UNITS_NONE}},   // 60 - Ascom Alpaca Server State (0 = Off, 1 = On) - default Off
+  {"ALPU", {CCAA_CMD_ALPU, 1, CCAA_UNITS_NONE}},   // 61 - Ascom Alpaca Server UDP Discovery Port (unsigned int) - default 32227
+  {"ALPP", {CCAA_CMD_ALPP, 1, CCAA_UNITS_NONE}},   // 62 - Ascom Alpaca Server Port (unsigned int) - default 11111
+  {"ALDI", {CCAA_CMD_ALDI, 0, CCAA_UNITS_NONE}}    // 63 - Ascom Alpaca unique Device ID - string representation of the ESP32 MAC
 };  
 
 // ******************************************************************
@@ -424,6 +430,38 @@ cmdResponse getCmdProcessor(const String &var)
     newResponse.response = String(theSetup->getHttpOTAURL());
     break;
   }
+  case CCAA_CMD_TCPS:
+  {
+    int state = theSetup->getTcpApiServerState();
+    newResponse.response = String(state);
+    break;
+  }
+  case CCAA_CMD_TCPP:
+  {
+    newResponse.response = String(theSetup->getTcpApiPort());
+    break;
+  }
+  case CCAA_CMD_ALPS:
+  {
+    int state = theSetup->getAlpacaServerState();
+    newResponse.response = String(state);
+    break;
+  }
+  case CCAA_CMD_ALPU:
+  {
+    newResponse.response = String(theSetup->getAlpacaUdpPort());
+    break;
+  }
+  case CCAA_CMD_ALPP:
+  {
+    newResponse.response = String(theSetup->getAlpacaTcpPort());
+    break;
+  }
+  case CCAA_CMD_ALDI:
+  {
+    newResponse.response = String(theSetup->getDeviceId());
+    break;
+  }
   default:
     LOG_ALERT("getCmdProcessor", "GET function not supported for: " << var);
     return newResponse;
@@ -721,6 +759,43 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
       return false;
     }
     theSetup->setHttpOTAURL(newValue);
+    break;
+  }
+  case CCAA_CMD_TCPS:
+  {
+    if ((newValue.toInt() != 0) && (newValue.toInt() != 1)) {
+      return false;
+    }
+    theSetup->setTcpApiServerState((bool)newValue.toInt(), (caller != LOADCONFIG));
+    break;
+  }
+  case CCAA_CMD_TCPP:
+  {
+    if (!theSetup->setTcpApiPort(newValue.toInt(), (caller != LOADCONFIG))) {
+      return false;
+    }
+    break;
+  }
+  case CCAA_CMD_ALPS:
+  {
+    if ((newValue.toInt() != 0) && (newValue.toInt() != 1)) {
+      return false;
+    }
+    theSetup->setAlpacaServerState((bool)newValue.toInt(), (caller != LOADCONFIG));
+    break;
+  }
+  case CCAA_CMD_ALPU:
+  {
+    if (!theSetup->setAlpacaUdpPort(newValue.toInt(), (caller != LOADCONFIG))) {
+      return false;
+    }
+    break;
+  }
+  case CCAA_CMD_ALPP:
+  {
+    if (!theSetup->setAlpacaTcpPort(newValue.toInt(), (caller != LOADCONFIG))) {
+      return false;
+    }
     break;
   }
   // Commands that have values in the configuration file but cannot be set 

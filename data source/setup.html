@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>CheapoCAA Alpaca Server</title>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="./cheapoStyle.css">
+</head>
+
+<body>
+    <div class="config">
+        <header>
+            <div class="headerGrid">
+                <hIcon class="logo"><img src="/cheapo.png" alt="CheapoCAA"
+                        onclick="window.location.href='https://github.com/hcomet/CheapoCAA'">
+                </hIcon>
+                <hTitle class="title">Alpaca Server</hTitle>
+            </div>
+        </header>
+        <main>
+            <h2>Alpaca Server Settings</h2>
+            <div class="cfln">
+                <cfitm>Server Name:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <input type="text" name="HN" disabled class="cinp" id="HNI" value="%HN%.local" />
+                    </div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg"></div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn hidden" id="HN" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>TCP Port:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <input type="number" name="ALPP" disabled class="cinp" id="ALPPI" value="%ALPP%" />
+                    </div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg"></div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn hidden" id="ALPP" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>UDP Port:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <input type="number" name="ALPU" disabled class="cinp" id="ALPUI" value="%ALPU%" />
+                    </div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg"></div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn hidden" id="STPP" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Device ID:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <input type="text" name="ALDI" disabled class="cinp" id="ALDII" value="%ALDI%" />
+                    </div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg"></div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn hidden" id="ALDI" disabled>Update</button></cfact>
+            </div>
+            <p class="in30"><strong>Note:</strong> To change Alpaca Server settings, go to the <strong>Ascom Alpaca Configuration</strong>
+                section on the <strong>Rotator Configuration</strong> page.</p>
+        </main>
+        <footer>
+            <br />
+            <hr class="footerThr">
+            <button type="button" class="bfooter" onclick="location.href=window.location.protocol+'//'+window.location.hostname+'/control';">
+                Rotator Controls</button>
+            <button type="button" class="bfooter" onclick="location.href=window.location.protocol+'//'+window.location.hostname+'/config';">
+                Rotator Configuration</button>
+            <button type="button" class="bfooter" onclick="location.href=window.location.protocol+'//'+window.location.hostname+'/listFiles';">
+                File Management</button>
+            <hr class="footerBhr">
+            <div class="attribution">Cheapo Camera Angle Adjuster - &copy; 2026 - Release: %FW%
+                <br />(Heap: %HP%, File space: %LFS%)</div>
+        </footer>
+    </div>
+</body>
+
+</html>

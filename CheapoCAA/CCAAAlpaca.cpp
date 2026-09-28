@@ -9,6 +9,7 @@
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
 #include <ArduinoJson.h>
+#include <LittleFS.h>
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
 #include "CCAASetup.h"
@@ -16,8 +17,8 @@
 #include "CCAACommands.h"
 #include "CCAAAlpaca.h"
 
-AsyncWebServer *alpacaServer;
-AsyncUDP *CCAAUDPServer;
+AsyncWebServer *alpacaServer = nullptr;
+AsyncUDP *CCAAUDPServer = nullptr;
 
 const int ALPACA_CHEAPOCAA_DEVICE_NUMBER = 0;
 const char *ALPACA_CHEAPOCAA_DRIVER_VERSION = "0.1";
@@ -834,39 +835,93 @@ void processAlpacaPutCommand(AsyncWebServerRequest *request)
   }
 }
 
-void setupAlpaca(void)
-{
+String alpacaProcessor(const String &var) {
+  //String response = String();
+  cmdResponse getResponse;
+  
+  getResponse = getCmdProcessor( var );
+  /*if (var == "ALPP") {
+    response = String(theSetup->getAlpacaTcpPort());
+  } else if (var == "ALPU") {
+    response = String(theSetup->getAlpacaUdpPort());
+  } else {
+    LOG_ERROR("alpacaProcessor", "Command not found: " << var);
+  }*/
+  return getResponse.response;
+}
 
-  alpacaServer = new AsyncWebServer(CCAA_DEFAULT_ALPACA_SERVER_PORT);
+void stopAlpacaServer() {
+  if (alpacaServer != nullptr)
+  {
+    alpacaServer->reset();
+    alpacaServer->end();
+    delete alpacaServer;
+
+    CCAAUDPServer->close();
+    delete CCAAUDPServer;
+  }
+  alpacaServer = nullptr;
+  CCAAUDPServer = nullptr;
+}
+
+void startAlpacaServer(void)
+{
+  LOG_DEBUG("startAlpacaServer", "Start Alpaca TCP Server on port: " << String(theSetup->getAlpacaTcpPort()));
+  
+  alpacaServer = new AsyncWebServer(theSetup->getAlpacaTcpPort());
 
   // Add Alpaca API handlers
   // Management API
   alpacaServer->on("/management/*", HTTP_GET, [](AsyncWebServerRequest *request) {
-    LOG_DEBUG("setupServers", "Alpaca Management API: " << request->url());
+    LOG_DEBUG("startAlpacaServer", "Alpaca Management API: " << request->url());
     processAlpacaGetCommand(request, true); });
 
   alpacaServer->on("/api/*", HTTP_GET, [](AsyncWebServerRequest *request) {
-    LOG_DEBUG("setupServers", "Alpaca GET API: " << request->url());
+    LOG_DEBUG("startAlpacaServer", "Alpaca GET API: " << request->url());
     processAlpacaGetCommand(request); });
 
   alpacaServer->on("/api/*", HTTP_PUT, [](AsyncWebServerRequest *request) {
-    LOG_DEBUG("setupServers", "Alpaca Put API: " << request->url());
+    LOG_DEBUG("startAlpacaServer", "Alpaca Put API: " << request->url());
     processAlpacaPutCommand(request); });
+
+  alpacaServer->on("/setup", HTTP_GET, [](AsyncWebServerRequest *request) {
+    request->send(LittleFS, "/setup.html", "text/html", false, alpacaProcessor);
+  });
+  
+  alpacaServer->on("/cheapoStyle.css", HTTP_GET, [](AsyncWebServerRequest *request){
+    request->send(LittleFS, "/cheapoStyle.css", "text/css");
+  });
+  
+  alpacaServer->on("/cheapo.png", HTTP_GET, [](AsyncWebServerRequest *request) {
+    request->send(LittleFS, "/cheapo.png", "image/png");
+  });
+
+  alpacaServer->on("/favicon.png", HTTP_GET, [](AsyncWebServerRequest *request) {
+    request->send(LittleFS, "/favicon.png", "image/png");
+  });
+
+  alpacaServer->on("/config", HTTP_GET, [](AsyncWebServerRequest *request){
+    // Redirects the browser locally to http://<esp_ip>/login
+    request->redirect(String("http://") + request->host() + String(":80/config")); 
+  });
+
 
   alpacaServer->begin();
 
   // Create UDP Server object to handle Alpaca discovery
+  LOG_DEBUG("startAlpacaServer", "Start Alpaca UDP Server on port: " << String(theSetup->getAlpacaUdpPort()));
+  
   CCAAUDPServer = new AsyncUDP();
-  if (CCAAUDPServer->listen(CCAA_DEFAULT_ALPACA_DISCOVERY_PORT))
+  if (CCAAUDPServer->listen(theSetup->getAlpacaUdpPort()))
   {
     CCAAUDPServer->onPacket([](AsyncUDPPacket packet) {
       IPAddress alpacaClientIP = packet.remoteIP();
       AsyncUDPMessage response(CCAA_DEFAULT_ALPACA_UDP_PACKET_SIZE);
       int bytes = 0;
-      LOG_DEBUG("setupServers", "onPacket: Received from IP: " << alpacaClientIP.toString() << " <" << packet.readString() << ">.");
+      LOG_DEBUG("startAlpacaServer", "onPacket: Received from IP: " << alpacaClientIP.toString() << " <" << packet.readString() << ">.");
       response.flush();
-      response.printf("{\"AlpacaPort\":%d}", CCAA_DEFAULT_ALPACA_SERVER_PORT);
+      response.printf("{\"AlpacaPort\":%d}", theSetup->getAlpacaTcpPort());
       bytes = packet.send(response);
-      LOG_DEBUG("setupServers", "onPacket: Sent: " << bytes ); });
+      LOG_DEBUG("startAlpacaServer", "onPacket: Sent: " << bytes ); });
   }
 }

@@ -21,6 +21,8 @@
 #include "CCAASetup.h"
 #include "CCAARotator.h"
 #include "CCAACommands.h"
+#include "CCAATcpApi.h"
+#include "CCAAAlpaca.h"
 
 #define FORMAT_LITTLEFS_IF_FAILED true
 
@@ -144,6 +146,13 @@ void CCAASetup::_loadDefaults(void)
 
   memset(this->_httpOTAURL, '\0', sizeof(this->_httpOTAURL));
   strlcpy(this->_httpOTAURL, CCAA_DEFAULT_HTTP_OTA_URL, sizeof(this->_httpOTAURL));
+
+  this->setTcpApiPort(CCAA_DEFAULT_TCP_SERVER_PORT, false);
+  this->setTcpApiServerState(CCAA_DEFAULT_TCP_SERVER_STATE, false);
+
+  this->setAlpacaUdpPort(CCAA_DEFAULT_ALPACA_UDP_PORT, false);
+  this->setAlpacaTcpPort(CCAA_DEFAULT_ALPACA_TCP_PORT, false);
+  this->setAlpacaServerState((bool)CCAA_DEFAULT_ALPACA_SERVER_STATE, false);
 
   this->resetConfigUpdated();
 
@@ -669,4 +678,92 @@ bool CCAASetup::saveSavedPositions(String savedPositionsJson) {
   }
   
   return true;  
+}
+
+bool CCAASetup::setTcpApiPort(unsigned int port, bool restart ) {
+  if ((port == getAlpacaTcpPort()) || (port == 0U) || (port > 65535U))
+  {
+    LOG_ERROR("setTcpApiPort", invalidValue << String(port));
+    return false;
+  }
+
+  LOG_DEBUG("setTcpApiPort", "Set TCP API port: " << String(port));
+  this->_tcpApiServerPort = port;
+  if (restart)
+  {
+    this->setTcpApiServerState(true, true);
+  }
+  return true;
+}
+
+void CCAASetup::setTcpApiServerState( bool onOff, bool start ) {
+  LOG_DEBUG("setTcpApiServerState", "Set TCP API Server State: " << (onOff ? String("On"):String("Off")) << " Start: " <<
+            (start ? String("Yes"):String("No")));
+  if (start)
+  {
+    if (this->_tcpApiServerState)
+    {
+      stopTcpApiServer();
+    }
+    if (onOff)
+    {
+      startTcpApiServer();
+    } 
+  }
+  this->_tcpApiServerState = onOff;
+  LOG_DEBUG("setTcpApiServerState", "Alpaca State Changed to: " << (onOff ? String("On"):String("Off")));
+  
+  return;
+}
+
+bool CCAASetup::setAlpacaTcpPort(unsigned int port, bool restart ) {
+  if ((port == this->getTcpApiPort()) || (port == 0U) || (port > 65535U))
+  {
+    LOG_ERROR("setAlpacaTcpPort", invalidValue << String(port));
+    return false;
+  }
+
+  LOG_DEBUG("setAlpacaTcpPort", "Set Alpaca TCP port: " << String(port));
+  this->_alpacaTcpPort = port;
+  if (restart)
+  {
+    this->setAlpacaServerState(true, true);
+  }
+  return true;
+}
+
+bool CCAASetup::setAlpacaUdpPort(unsigned int port, bool restart ) {
+  if ((port == 0U) || (port > 65535U))
+  {
+    LOG_ERROR("setAlpacaUdpPort", invalidValue << String(port));
+    return false;
+  }
+
+  LOG_DEBUG("setAlpacaUdpPort", "Set Alpaca UDP port: " << String(port));
+  this->_alpacaUdpPort = port;
+  if (restart)
+  {
+    this->setAlpacaServerState(true, true);
+  }
+  return true;
+}
+
+void CCAASetup::setAlpacaServerState( bool onOff, bool start ) {
+  LOG_DEBUG("setAlpacaServerState", "Set Alpaca Server State: " << (onOff ? String("On"):String("Off")) << " Start: " <<
+            (start ? String("Yes"):String("No")));
+  if (start)
+  {
+    if (this->_alpacaServerState)
+    {
+      stopAlpacaServer();
+    }
+    if (onOff)
+    {
+      startAlpacaServer();
+    } 
+  }
+  this->_alpacaServerState = onOff;
+  LOG_DEBUG("setAlpacaServerState", "Alpaca State Changed to: " << (onOff ? String("On"):String("Off")));
+  
+  return;
 }
