@@ -45,7 +45,7 @@
 #define CCAA_DEFAULT_ROTATOR_REVERSE_DIRECTION false // Default direction of the stepper motor (true = clockwise, false = counter-clockwise)
 #define CCAA_DEFAULT_ROTATOR_BACKLASH 0 // Backlash in steps
 #define CCAA_DEFAULT_ROTATOR_POSITION 0.0F // Default position of the rotator in degrees
-#define CCAA_DEFAULT_ROTATOR_HOMING_DIRECTION -1 // Default home direction (1 = forward, -1 = reverse)
+#define CCAA_DEFAULT_ROTATOR_HOMING_DIRECTION -1 // Default home direction relative to rotator direction (1 = Same, -1 = Opposite)
 #define CCAA_DEFAULT_ROTATOR_HOMING_REPEATS 3 // Number of times to repeat homing to improve accuracy
 #define CCAA_DEFAULT_HOMING_SWITCH_RELEASE_STEPS 100L // Default steps to move away to guarantee the micro switch is released when homing
 #define CCAA_DEFAULT_ROTATOR_HOME_TYPE CCAA_ROTATOR_HOME_TO_ZERO // Default home type (0 = Zero, 1 = Offset, 2 = Determine)
@@ -121,21 +121,16 @@
 // Configure Web services
 // *************************************************************************************
 #define CCAA_DEFAULT_WEBSRVR_PORT 80
-#define CCAA_DEFAULT_TCP_SERVER_PORT 58000 // Port used for the TCP based API
+#define CCAA_DEFAULT_TCP_SERVER_PORT 58000U // Port used for the TCP based API
+#define CCAA_DEFAULT_TCP_SERVER_STATE 1    // 0 = Off, 1 = On
 
-// Command post processing queue support
-// Some API commands may auto generate post processing actions such as weather queries or 
-// power output updates. These may cause long command transactions. If the API client is 
-// making many asynchronous calls to the API and those cause long transactions then the 
-// AsyncTCP queue can be overwhelmed and prevent the ESP32 watchdog timer from getting
-// enough time causing panic crashes. Enabling this queue will cause the post processing
-// actions to be put in a queue that is cleared every CCAA_RUNCMDQUEUE_EVERY msec.
-// For situations where API calls are synchronously called (ie: HTML embedded or the INDI 
-// driver) the queue is not needed. This is the default which is disabled. For a situation
-// where asynchronous calls are not limited (ie: the Web Sockets javascript client) then it
-// should be enabled. Enabling Web Sockets will automatically enable the queue.
-//#define CCAA_ENABLE_CMDQUEUE         // Uncomment to enable command post processing queue
-#define CCAA_RUNCMDQUEUE_EVERY 10    // run command queue every x msec
+// *************************************************************************************
+// Configure Ascom Alpaca Service
+// *************************************************************************************
+#define CCAA_DEFAULT_ALPACA_SERVER_STATE 0  // 0 = Off, 1 = On
+#define CCAA_DEFAULT_ALPACA_UDP_PORT 32227U // Alpaca UDP device discovery port
+#define CCAA_DEFAULT_ALPACA_TCP_PORT 11111U // Alpaca API Server TCP port (Cannot be the same as WEBSRVR or TCP_SERVER port)
+#define CCAA_DEFAULT_ALPACA_UDP_PACKET_SIZE 64 // Packet size/buffer for discovery response
 
 // For Web based updates using HTTP OTA
 #define CCAA_ENABLE_HTTP_OTA   // Comment out to disable HTTP OTA Support if enabled esp32FOTA library is required
@@ -228,7 +223,7 @@
 #define CCAA_CMD_BKLS 27 // Backlash in steps
 #define CCAA_CMD_RPOS 28 // Rotator Position in degrees
 #define CCAA_CMD_RWP 29 // Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME) 
-#define CCAA_CMD_RHOM 30 // Rotator goto home (0 = Normal, 1 = Reverse)
+#define CCAA_CMD_RHOM 30 // Home Rotator NOW - parameter does not matter (No getter)
 #define CCAA_CMD_RMSP 31 // Rotator Micro Switch Pin
 #define CCAA_CMD_RSPD 33 // Rotator Speed: High, Medium, Low (0-2)
 #define CCAA_CMD_RACC 34 // Rotator Acceleration: High, Medium, Low (0-2)
@@ -238,7 +233,7 @@
 #define CCAA_CMD_RABP 38 // Rotator Absolute Position (Get for value, Set move to value position in degrees)
 #define CCAA_CMD_RMVG 39 // Rotator moving (0 = Not Moving, 1 = Moving)
 #define CCAA_CMD_RHMT 40 // Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
-#define CCAA_CMD_RHMD 41 // Rotator Home Direction (0 = Forward, 1 = Reverse)
+#define CCAA_CMD_RHMD 41 // Rotator Home Direction (0 = Same as rotator, 1 = Opposite)
 #define CCAA_CMD_RHOS 42 // Rotator Home Offset (in steps)
 #define CCAA_CMD_RHOP 43 // Rotator Home on Power Up (0 = false, 1 = true)
 #define CCAA_CMD_RHMG 44 // Rotator currently homing (0 = Not Homing, 1 = Homing)
@@ -248,15 +243,12 @@
 #define CCAA_CMD_LEDH 51   // Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
 #define CCAA_CMD_FWUP 52   // Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
 #define CCAA_CMD_UURL 53   // Update URL - points to the HTTP OTA update manifest.json
-
-// *************************************************************************************
-// Homing needs:
-// 1 - Home type = zero, offset, determine (Determine resets to offset)
-// 2 - Home direction = forward, reverse
-// 3 - Home on power up = true, false
-// 4 - Home offset
-// 5 - home now
-// **************************************************************************************
+#define CCAA_CMD_TCPS 55   // TCP API Server State (0 = Off, 1 = On) - default On
+#define CCAA_CMD_TCPP 56   // TCP API Server port - default 58000
+#define CCAA_CMD_ALPS 60   // Ascom Alpaca Server State (0 = Off, 1 = On) - default Off
+#define CCAA_CMD_ALPU 61   // Ascom Alpaca Server UDP Discovery Port (unsigned int) - default 32227
+#define CCAA_CMD_ALPP 62   // Ascom Alpaca Server Port (unsigned int) - default 11111
+#define CCAA_CMD_ALDI 63   // Ascom Alpaca unique Device ID - string representation of the ESP32 MAC
 
 // *************************************************************************************
 // Defines for Logging via EasyLogger
@@ -267,8 +259,8 @@
 // If not defined the the level will default to LOG_LEVEL_DEBUG. Everything will get logged
 // *************************************************************************************
 
-#define LOG_LEVEL LOG_LEVEL_DEBUG
-#define LOG_FILTER "getMotorTemperature,homeRotator,setEnabled,_calculateTargetPositionInSteps,_performRotationTo,setEnabled"
+#define LOG_LEVEL LOG_LEVEL_INFO
+//#define LOG_FILTER "setupServers,handleAlpacaManagement,processAlpacaGetCommand,processAlpacaPutCommand,isValidFloat"
 //#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
 
 /* LOG_FORMATTING can be set to LOG_FORMATTING_HMS, LOG_FORMATTING_MILLIS or LOG_FORMATTING_NOTIME

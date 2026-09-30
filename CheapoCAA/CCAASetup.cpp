@@ -9,11 +9,9 @@
 #include <ArduinoJson.h>
 #include "FS.h"
 #include <LittleFS.h>
-//#include <TimeLib.h>
 #include <WiFi.h>
 #include <WiFiClient.h>
 #include <ESPmDNS.h>
-//#include <HTTPClient.h>
 #include <WebAuthentication.h>
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
@@ -21,6 +19,8 @@
 #include "CCAASetup.h"
 #include "CCAARotator.h"
 #include "CCAACommands.h"
+#include "CCAATcpApi.h"
+#include "CCAAAlpaca.h"
 
 #define FORMAT_LITTLEFS_IF_FAILED true
 
@@ -95,14 +95,6 @@ bool CCAASetup::SaveConfig(void)
     this->resetConfigUpdated();
     file.close();
   }
-// => Check
-// #if LOG_LEVEL == LOG_LEVEL_DEBUG
-//   else
-//   {
-//     LOG_DEBUG("SaveConfig", "Save Config skipped since no change to config items since last save");
-//   }
-// #endif
-
   return true;
 }
 
@@ -145,8 +137,15 @@ void CCAASetup::_loadDefaults(void)
   memset(this->_httpOTAURL, '\0', sizeof(this->_httpOTAURL));
   strlcpy(this->_httpOTAURL, CCAA_DEFAULT_HTTP_OTA_URL, sizeof(this->_httpOTAURL));
 
+  this->setTcpApiPort(CCAA_DEFAULT_TCP_SERVER_PORT, false);
+  this->setTcpApiServerState(CCAA_DEFAULT_TCP_SERVER_STATE, false);
+
+  this->setAlpacaUdpPort(CCAA_DEFAULT_ALPACA_UDP_PORT, false);
+  this->setAlpacaTcpPort(CCAA_DEFAULT_ALPACA_TCP_PORT, false);
+  this->setAlpacaServerState((bool)CCAA_DEFAULT_ALPACA_SERVER_STATE, false);
+
   this->resetConfigUpdated();
-  
+
   LOG_DEBUG("_loadDefaults", "Loading CCAASetup defaults: completed.");
 }
 
@@ -184,10 +183,6 @@ bool CCAASetup::LoadConfig(void)
 
   JsonObject config = doc.as<JsonObject>();
 
-#if defined(CCAA_ENABLE_CMDQUEUE)
-  clearCmdPostProcessQueue();
-#endif
-
   for (JsonPair kv : config)
   {
     LOG_DEBUG("LoadConfig", "From config file: " << file.name() << " Key: " << kv.key().c_str() << " Value: " << kv.value().as<const char *>());
@@ -208,9 +203,6 @@ bool CCAASetup::LoadConfig(void)
     }
   }
  
-#if defined(CCAA_ENABLE_CMDQUEUE)
-  runCmdPostProcessQueue();
-#endif
   LOG_DEBUG("LoadConfig", "Load config complete");
   this->resetConfigUpdated();
   file.close();
@@ -271,6 +263,16 @@ bool CCAASetup::_connectWiFi(void)
 }
 
 //********************************************************************************************
+void CCAASetup::_setDeviceId()
+{
+  // Get unique ID from wifi macadr. Default 000000000000
+  uint8_t mac_adr[6] = {0};
+  WiFi.macAddress(mac_adr);
+  snprintf(this->_deviceId, sizeof(this->_deviceId), "%02X%02X%02X%02X%02X%02X", 
+          mac_adr[0], mac_adr[1], mac_adr[2], mac_adr[3], mac_adr[4], mac_adr[5]);
+  LOG_DEBUG("_setDeviceId", "Device Unique ID: " << String(this->_deviceId))
+}
+
 bool CCAASetup::setupWiFi(void)
 {
   // Connect to WiFi network
@@ -312,6 +314,7 @@ bool CCAASetup::setupWiFi(void)
       {
         this->blinkStatusLEDEvery(CCAA_DEFAULT_STATUS_BLINK);
         this->statusLEDOn();
+        this->_setDeviceId();
         return true;
       }
       count++;
@@ -357,6 +360,7 @@ bool CCAASetup::setupWiFi(void)
         {
           this->blinkStatusLEDEvery(CCAA_DEFAULT_STATUS_BLINK);
           this->statusLEDOn();
+          this->_setDeviceId();
           return true;
         }
       }
@@ -381,6 +385,8 @@ bool CCAASetup::setupWiFi(void)
   {
     LOG_ALERT("setupWiFi", "mDNS responder started");
   }
+
+  this->_setDeviceId();
 
   this->blinkStatusLEDEvery(CCAA_WIFI_AP_STATUS_BLINK);
   this->statusLEDOn();
@@ -655,4 +661,92 @@ bool CCAASetup::saveSavedPositions(String savedPositionsJson) {
   }
   
   return true;  
+}
+
+bool CCAASetup::setTcpApiPort(unsigned int port, bool restart ) {
+  if ((port == getAlpacaTcpPort()) || (port == 0U) || (port > 65535U))
+  {
+    LOG_ERROR("setTcpApiPort", invalidValue << String(port));
+    return false;
+  }
+
+  LOG_DEBUG("setTcpApiPort", "Set TCP API port: " << String(port));
+  this->_tcpApiServerPort = port;
+  if (restart && this->getTcpApiServerState())
+  {
+    this->setTcpApiServerState(true, true);
+  }
+  return true;
+}
+
+void CCAASetup::setTcpApiServerState( bool onOff, bool start ) {
+  LOG_DEBUG("setTcpApiServerState", "Set TCP API Server State: " << (onOff ? String("On"):String("Off")) << " Start: " <<
+            (start ? String("Yes"):String("No")));
+  if (start)
+  {
+    if (this->_tcpApiServerState)
+    {
+      stopTcpApiServer();
+    }
+    if (onOff)
+    {
+      startTcpApiServer();
+    } 
+  }
+  this->_tcpApiServerState = onOff;
+  LOG_DEBUG("setTcpApiServerState", "Alpaca State Changed to: " << (onOff ? String("On"):String("Off")));
+  
+  return;
+}
+
+bool CCAASetup::setAlpacaTcpPort(unsigned int port, bool restart ) {
+  if ((port == this->getTcpApiPort()) || (port == 0U) || (port > 65535U))
+  {
+    LOG_ERROR("setAlpacaTcpPort", invalidValue << String(port));
+    return false;
+  }
+
+  LOG_DEBUG("setAlpacaTcpPort", "Set Alpaca TCP port: " << String(port));
+  this->_alpacaTcpPort = port;
+  if (restart && this->getAlpacaServerState())
+  {
+    this->setAlpacaServerState(true, true);
+  }
+  return true;
+}
+
+bool CCAASetup::setAlpacaUdpPort(unsigned int port, bool restart ) {
+  if ((port == 0U) || (port > 65535U))
+  {
+    LOG_ERROR("setAlpacaUdpPort", invalidValue << String(port));
+    return false;
+  }
+
+  LOG_DEBUG("setAlpacaUdpPort", "Set Alpaca UDP port: " << String(port));
+  this->_alpacaUdpPort = port;
+  if (restart && this->getAlpacaServerState())
+  {
+    this->setAlpacaServerState(true, true);
+  }
+  return true;
+}
+
+void CCAASetup::setAlpacaServerState( bool onOff, bool start ) {
+  LOG_DEBUG("setAlpacaServerState", "Set Alpaca Server State: " << (onOff ? String("On"):String("Off")) << " Start: " <<
+            (start ? String("Yes"):String("No")));
+  if (start)
+  {
+    if (this->_alpacaServerState)
+    {
+      stopAlpacaServer();
+    }
+    if (onOff)
+    {
+      startAlpacaServer();
+    } 
+  }
+  this->_alpacaServerState = onOff;
+  LOG_DEBUG("setAlpacaServerState", "Alpaca State Changed to: " << (onOff ? String("On"):String("Off")));
+  
+  return;
 }

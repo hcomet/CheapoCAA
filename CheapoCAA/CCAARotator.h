@@ -110,7 +110,7 @@ public:
         void setMoveToPosition(float position);
         void setRotatorWrapPosition(CCAA_ROTATOR_WRAP_POSITION wrapPosition);
         void setCurrentAsHomePosition();
-        void setRotatorHome(int reverse );
+        void setRotatorHome(void);
         void setRotatorHomeType(CCAA_ROTATOR_HOME_TYPE homeType);
         void setRotatorHomingDirection(int direction);
         void setRotatorHomeOffset(long offset);
@@ -146,7 +146,6 @@ public:
         int getRotatorReverse() { return (int)this->_rotatorReverseDirection; };
         long getRotatorStepsPerRotation() { return this->_rotatorStepsPerRotation; };
         CCAA_ROTATOR_WRAP_POSITION getRotatorWrapPosition() { return this->_rotatorWrapPosition; };
-        int getRotatorHome() { return (this->_rotatorHomingDirection == -1) ? 1 : 0; };
         CCAA_ROTATOR_HOME_TYPE getRotatorHomeType() { return this->_rotatorHomeType; };
         int getRotatorHomingDirection();
         long getRotatorHomeOffset() { return this->_rotatorHomeOffset; };
@@ -217,6 +216,7 @@ private:
         long _homePosition = 0; // Home position in steps
         CCAA_ROTATOR_WRAP_POSITION _rotatorWrapPosition; // Wrap position to prevent wire wrapping
         long _rotatorWrapOffset; // Wire wrap position offset in steps
+        float _rotatorAbsolutePosition; // Used before Rotator is enabled to restore offset during enable
         long _rotatorAbsolutePositionOffset; // Absolute position offset in steps
         float _rotatorActiveDegrees; // Number of degrees the rotator can move centered opposite the wrap position
         long _rotatorActiveZoneStart; // Start of active zone in steps

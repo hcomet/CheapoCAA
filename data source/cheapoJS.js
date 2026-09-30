@@ -9,6 +9,7 @@ var outstandingQueries = 0;
 var refreshCount = 0;
 var rotatorIsMoving = false;
 var rotatorIsHoming = false;
+var homeButtonPresent = false;
 var rotatorInConfigureMode = false;
 var savedPositionsExist = false;
 var reloadSavedPositions = false;
@@ -27,6 +28,9 @@ function onLoad(event) {
     var flipRotatorElement = document.getElementById("flipRotatorBox");  
     var savedPosElement = document.getElementById("SSVDPOSS");
     //var cameraBox = document.getElementById("cameraBox")
+    if (document.getElementById("RHOM")) {
+        homeButtonPresent = true;
+    }
     if (document.getElementById("loader")) {
         document.getElementById("loader").style.display = "block";
         initButtons();
@@ -84,8 +88,7 @@ function onLoad(event) {
             rotatorIsHoming = true;
             setTimeout(checkIfRotatorHoming, 1500);
         }
-    }  
-    if (movingElement) {
+    }  else if (movingElement) {
         if (movingElement.dataset.cdc == "1") {
             document.getElementById("loader").style.display = "block";
             rotatorIsMoving = true;
@@ -274,7 +277,9 @@ function checkIfRotatorHoming() {
                     setTimeout(checkIfRotatorHoming, 1500);
                 } else {
                     rotatorIsHoming = false;
-                    document.getElementById('RHOM').disabled = false;
+                    if (homeButtonPresent) {
+                        document.getElementById('RHOM').disabled = false;
+                    }
                     reloadSavedPositions = savedPositionsExist;
                     refreshData();
                 }

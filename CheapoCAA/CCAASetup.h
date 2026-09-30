@@ -11,7 +11,6 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include "CCAADefines.h"
-#include "CCAAVars.h"
 
 struct CCAAWiFiConfig {
                 char hostname[64];
@@ -62,13 +61,24 @@ class CCAASetup
         bool            getInWiFiAPMode() {return this->_inWiFiAPMode;};
         const char*     getWiFiHostname() {return this->_wifiConfig.hostname;};
         const char*     getIPAddress() {return this->_IPAddress;};
+        const char*     getDeviceId() {return this->_deviceId;};
         const char*     getHttpOTAURL() {return this->_httpOTAURL;};
+        bool            getTcpApiServerState() {return this->_tcpApiServerState;};
+        unsigned int    getTcpApiPort() {return this->_tcpApiServerPort;};
+        bool            getAlpacaServerState() {return this->_alpacaServerState;};
+        unsigned int    getAlpacaTcpPort() {return this->_alpacaTcpPort;};
+        unsigned int    getAlpacaUdpPort() {return this->_alpacaUdpPort;};
 
         // setters
         void    setPasswordHash( String pwdHash );
         void    setStatusLEDPin( int pin );
         void    setStatusLEDHigh( int highValue );
         void    setHttpOTAURL( String url ) {strlcpy(this->_httpOTAURL, url.c_str(), sizeof(this->_httpOTAURL));};
+        void    setTcpApiServerState( bool onOff, bool start = true );
+        bool    setTcpApiPort(unsigned int port, bool restart = true );
+        void    setAlpacaServerState( bool onOff, bool start = true );
+        bool    setAlpacaTcpPort(unsigned int port, bool restart = true );
+        bool    setAlpacaUdpPort(unsigned int port, bool restart = true );
       
         
      private:
@@ -76,6 +86,7 @@ class CCAASetup
         void _loadDefaults(void);
         void _writeStatusLED(uint8_t value);
         int _readStatusLED(void);
+        void _setDeviceId();
 
         CCAAWiFiConfig   _wifiConfig;
         bool            _inWiFiAPMode;
@@ -86,10 +97,16 @@ class CCAASetup
         bool            _statusLEDDelayEnabled;
         bool            _statusLEDHigh;
         char            _IPAddress[16];
+        char            _deviceId[13];  // MAC Address
         char            _passwordHash[64];
         bool            _configUpdated; 
         char            _httpOTAURL[256];
 	JsonDocument    _backupWiFiConfig; 
-	JsonDocument    _backupSavedPositions;         
+	JsonDocument    _backupSavedPositions;
+        bool            _tcpApiServerState = CCAA_DEFAULT_TCP_SERVER_STATE;
+        unsigned int    _tcpApiServerPort = CCAA_DEFAULT_TCP_SERVER_PORT;
+        bool            _alpacaServerState = CCAA_DEFAULT_ALPACA_SERVER_STATE;
+        unsigned int    _alpacaTcpPort = CCAA_DEFAULT_ALPACA_TCP_PORT;
+        unsigned int    _alpacaUdpPort = CCAA_DEFAULT_ALPACA_UDP_PORT;         
 };
 #endif // MY_CCAASETUP_H

@@ -20,6 +20,10 @@
             </div>
         </header>
         <main>
+            <div class="hidden"> <!-- Set of items with values needed for JS to work but do not display-->
+                <input type="number" id="RMVGH" data-cdc="%RMVG%" /> <!-- Rotator Moving -->
+                <input type="number" id="RHMGH" data-cdc="%RHMG%" /> <!-- Rotator Homing -->
+            </div>
             <h2>WiFi Configuration</h2>
             <div class="cf2clm">
                 <div class="cfcl1">
@@ -275,6 +279,18 @@
                 <cfact><button type="button" class="cbtn hidden" id="RGR">Update</button></cfact>
             </div>
             <div class="cfln">
+                <cfitm>Rotator Mode:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RTMD" id="RTMDS" data-cdc="%RTMD%">
+                            <option id="Normal Mode" value="0">Normal Mode</option>
+                            <option id="Configure Mode" value="1">Configure Mode</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="RTMD">Update</button></cfact>
+            </div>
+            <div class="cfln">
                 <cfitm>Rotator Step Adjustment:</cfitm>
                 <cfvl>
                     <div class="crdg"><input type="number" name="SADJ" step="1" min="0" class="cinp"
@@ -335,7 +351,7 @@
                 <cfact><button type="button" class="cbtn" id="RACZ" disabled>Update</button></cfact>
             </div>
             <br/>
-            <h3>Driver Configuration</h3>
+            <h3>Stepper Driver Configuration</h3>
             <div class="cfln">
                 <cfitm>Driver Run Current:</cfitm>
                 <cfvl>
@@ -368,6 +384,67 @@
                     <div class="crdg">&deg;C</div>
                 </cfcmt>
                 <cfact><button type="button" class="cbtn hidden" id="MTP">Update</button></cfact>
+            </div>
+            <hr class="confighr" />
+            <h2>TCP API Server Configuration</h2>
+            <div class="cfln">
+                <cfitm>TCP API Server Port:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="TCPP" step="1" min="1" max="65535" class="cinp"
+                            id="TCPPI" data-cdc="%TCPP%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg"></div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="TCPP" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>TCP API Server State:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="TCPS" id="TCPSS" data-cdc="%TCPS%">
+                            <option id="TCP-1" value="0">Off</option>
+                            <option id="TCP-2" value="1">On</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="TCPS" disabled>Update</button></cfact>
+            </div>
+            <hr class="confighr" />
+            <h2>Ascom Alpaca Configuration</h2>
+            <div class="cfln">
+                <cfitm>Alpaca Discovery UDP Port:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="ALPU" step="1" min="1" max="65535" class="cinp"
+                            id="ALPUI" data-cdc="%ALPU%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg"></div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="ALPU" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Alpaca Server TCP Port:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" name="ALPP" step="1" min="1" max="65535" class="cinp"
+                            id="ALPPI" data-cdc="%ALPP%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg"></div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="ALPP" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Alpaca Server State:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="ALPS" id="ALPSS" data-cdc="%ALPS%">
+                            <option id="ALP-1" value="0">Off</option>
+                            <option id="ALP-2" value="1">On</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="ALPS" disabled>Update</button></cfact>
             </div>
             <hr class="confighr" />
             <h2>Firmware Update</h2>

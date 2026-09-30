@@ -49,17 +49,17 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // 27 - Backlash in steps
   {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // 28 - Rotator Position in degrees
   {"RWP", {CCAA_CMD_RWP, 1, CCAA_UNITS_NONE}},   // 29 - Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME) 
-  {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // 30 - Rotator goto home (0 = Normal, 1 = Reverse)
+  {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // 30 - Home Rotator NOW - parameter does not matter (No getter)
   {"RMSP", {CCAA_CMD_RMSP, 1, CCAA_UNITS_NONE}},   // 31 - Rotator Micro Switch Pin
   {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // 33 - Rotator Speed: High, Medium, Low (0-2)
   {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // 34 - Rotator Acceleration: High, Medium, Low (0-2)
   {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // 35 - Rotator Reverse (0 = Normal, 1 = Reverse)
   {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // 36 - Rotator go to position (degrees)
   {"RRST", {CCAA_CMD_RRST, 0, CCAA_UNITS_NONE}},   // 37 - Rotator Raw Steps (Get for value, Set move to value position in Steps)
-  {"RABP", {CCAA_CMD_RABP, 0, CCAA_UNITS_DEGREES}},   // 38 - Rotator Absolute Position (Get for value, Set move to value position in degrees)
+  {"RABP", {CCAA_CMD_RABP, 1, CCAA_UNITS_DEGREES}},   // 38 - Rotator Absolute Position (Get for value, Set move to value position in degrees)
   {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // 39 - Rotator moving (0 = Not Moving, 1 = Moving)
   {"RHMT", {CCAA_CMD_RHMT, 1, CCAA_UNITS_NONE}},   // 40 - Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
-  {"RHMD", {CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE}},   // 41 - Rotator Home Direction (0 = Forward, 1 = Reverse)
+  {"RHMD", {CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE}},   // 41 - Rotator Home Direction (0 = Same as rotator, 1 = Opposite)
   {"RHOS", {CCAA_CMD_RHOS, 1, CCAA_UNITS_NONE}},   // 42 - Rotator Home Offset (in steps)
   {"RHOP", {CCAA_CMD_RHOP, 1, CCAA_UNITS_NONE}},   // 43 - Rotator Home on Power Up (0 = false, 1 = true)
   {"RHMG", {CCAA_CMD_RHMG, 0, CCAA_UNITS_NONE}},   // 44 - Rotator currently homing (0 = Not Homing, 1 = Homing)
@@ -68,37 +68,16 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 50 - Password Hash
   {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 51 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
   {"FWUP", {CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE}},   // 52 - Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
-  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}}   // 53 - Update URL - points to the HTTP OTA update manifest.json
+  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}},   // 53 - Update URL - points to the HTTP OTA update manifest.json
+  {"TCPS", {CCAA_CMD_TCPS, 1, CCAA_UNITS_NONE}},   // 55 - TCP API Server State (0 = Off, 1 = On) - default On
+  {"TCPP", {CCAA_CMD_TCPP, 1, CCAA_UNITS_NONE}},   // 56 - TCP API Server port (unsigned int) - default 58000
+  {"ALPS", {CCAA_CMD_ALPS, 1, CCAA_UNITS_NONE}},   // 60 - Ascom Alpaca Server State (0 = Off, 1 = On) - default Off
+  {"ALPU", {CCAA_CMD_ALPU, 1, CCAA_UNITS_NONE}},   // 61 - Ascom Alpaca Server UDP Discovery Port (unsigned int) - default 32227
+  {"ALPP", {CCAA_CMD_ALPP, 1, CCAA_UNITS_NONE}},   // 62 - Ascom Alpaca Server Port (unsigned int) - default 11111
+  {"ALDI", {CCAA_CMD_ALDI, 0, CCAA_UNITS_NONE}}    // 63 - Ascom Alpaca unique Device ID - string representation of the ESP32 MAC
 };  
 
 // ******************************************************************
-
-#if defined(CCAA_ENABLE_CMDQUEUE) || defined(CCAA_ENABLE_WEB_SOCKETS)
-// command queue processor for Web Socket transactions
-struct {
-    bool doWeatherQuery = false;
-    bool doUpdateOutput = false;
-} cmdPostProcessQueue;
-
-void clearCmdPostProcessQueue()
-{
-  cmdPostProcessQueue.doUpdateOutput = false;
-  cmdPostProcessQueue.doWeatherQuery = false;
-};
-
-void runCmdPostProcessQueue()
-{
-  if (cmdPostProcessQueue.doWeatherQuery)
-    theSetup->queryWeather();
-    
-  if (cmdPostProcessQueue.doUpdateOutput)
-    theDController->updateOutput();
-
-  clearCmdPostProcessQueue();
-};
-
-#endif // CCAA_ENABLE_CMDQUEUE
-
 // Process CCAA get commands and return results
 cmdResponse getCmdProcessor(const String &var)
 {
@@ -323,11 +302,6 @@ cmdResponse getCmdProcessor(const String &var)
     newResponse.response = String(theRotator->getRotatorWrapPosition());
     break;
   }
-  //case CCAA_CMD_RHOM:
-  //{
-  //  newResponse.response = String(theRotator->getRotatorHome());
-  //  break;
-  //}
   case CCAA_CMD_RMSP:
   {
     newResponse.response = String(theRotator->getMsPin());
@@ -421,6 +395,38 @@ cmdResponse getCmdProcessor(const String &var)
   case CCAA_CMD_UURL:
   {
     newResponse.response = String(theSetup->getHttpOTAURL());
+    break;
+  }
+  case CCAA_CMD_TCPS:
+  {
+    int state = theSetup->getTcpApiServerState();
+    newResponse.response = String(state);
+    break;
+  }
+  case CCAA_CMD_TCPP:
+  {
+    newResponse.response = String(theSetup->getTcpApiPort());
+    break;
+  }
+  case CCAA_CMD_ALPS:
+  {
+    int state = theSetup->getAlpacaServerState();
+    newResponse.response = String(state);
+    break;
+  }
+  case CCAA_CMD_ALPU:
+  {
+    newResponse.response = String(theSetup->getAlpacaUdpPort());
+    break;
+  }
+  case CCAA_CMD_ALPP:
+  {
+    newResponse.response = String(theSetup->getAlpacaTcpPort());
+    break;
+  }
+  case CCAA_CMD_ALDI:
+  {
+    newResponse.response = String(theSetup->getDeviceId());
     break;
   }
   default:
@@ -563,12 +569,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RHOM:
   {
-    int reverse = newValue.toInt();
-    if ((reverse < 0) || (reverse > 1)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << reverse);
-      return false;
-    }
-    theRotator->setRotatorHome(reverse);
+    theRotator->setRotatorHome();
     break;
   }
   case CCAA_CMD_RMSP:
@@ -720,6 +721,43 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
       return false;
     }
     theSetup->setHttpOTAURL(newValue);
+    break;
+  }
+  case CCAA_CMD_TCPS:
+  {
+    if ((newValue.toInt() != 0) && (newValue.toInt() != 1)) {
+      return false;
+    }
+    theSetup->setTcpApiServerState((bool)newValue.toInt(), (caller != LOADCONFIG));
+    break;
+  }
+  case CCAA_CMD_TCPP:
+  {
+    if (!theSetup->setTcpApiPort(newValue.toInt(), (caller != LOADCONFIG))) {
+      return false;
+    }
+    break;
+  }
+  case CCAA_CMD_ALPS:
+  {
+    if ((newValue.toInt() != 0) && (newValue.toInt() != 1)) {
+      return false;
+    }
+    theSetup->setAlpacaServerState((bool)newValue.toInt(), (caller != LOADCONFIG));
+    break;
+  }
+  case CCAA_CMD_ALPU:
+  {
+    if (!theSetup->setAlpacaUdpPort(newValue.toInt(), (caller != LOADCONFIG))) {
+      return false;
+    }
+    break;
+  }
+  case CCAA_CMD_ALPP:
+  {
+    if (!theSetup->setAlpacaTcpPort(newValue.toInt(), (caller != LOADCONFIG))) {
+      return false;
+    }
     break;
   }
   // Commands that have values in the configuration file but cannot be set 

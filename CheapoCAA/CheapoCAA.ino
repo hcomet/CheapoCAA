@@ -16,9 +16,6 @@
 #include "CCAAVars.h"
 #include "CCAARotator.h"
 #include "CCAASetup.h"
-#if defined(CCAA_ENABLE_CMDQUEUE) || defined(CDC_ENABLE_WEB_SOCKETS)
-#include "CCAACommands.h"
-#endif
 
 char programName[] = "CheapoCAA"; // Program name
 char programVersion[] = "0.0.1";  // program version
@@ -44,12 +41,6 @@ unsigned int minDelta = 0;
 int statusLEDDelta = 0;
 int statusLEDLast = 0;
 int statusLEDCountDown = CCAA_STATUS_LED_DELAY;
-
-#if defined(CCAA_ENABLE_CMDQUEUE) || defined(CDC_ENABLE_WEB_SOCKETS)
-// run command queue timer in msec only for Web Sockets enabled
-int runCmdQueueDelta = 0;
-int runCmdQueueLast = 0;
-#endif
 
 // Save configuration check in seconds
 int saveConfigDelta = 0;
@@ -82,27 +73,6 @@ void ledTimer(int timeCheck)
     }
   }
 }
-
-#if defined(CCAA_ENABLE_CMDQUEUE) || defined(CDC_ENABLE_WEB_SOCKETS)
-void runCmdQueueTimer(int timeCheck)
-{
-
-    if ((timeCheck - runCmdQueueLast) < 0)
-    {
-      runCmdQueueDelta = 1000 - runCmdQueueLast + timeCheck;
-    }
-    else
-    {
-      runCmdQueueDelta = timeCheck - runCmdQueueLast;
-    }
-
-    if (runCmdQueueDelta >= CDC_RUNCMDQUEUE_EVERY)
-    {
-      runCmdPostProcessQueue();
-      runCmdQueueLast = timeCheck;
-    }
-}
-#endif
 
 void saveConfigTimer(int timeCheck)
 {
@@ -186,10 +156,6 @@ void setup()
   milliLast = millis();
   secCount = milliLast/1000; //->getSecond();
   minCount = secCount/60;  //theSetup->getMinute();
-
-  #if defined(CCAA_ENABLE_CMDQUEUE) || defined(CDC_ENABLE_WEB_SOCKETS)
-  clearCmdPostProcessQueue();
-  #endif
 }
 
 // Main loop
@@ -218,9 +184,7 @@ void loop()
 
     // Do millisec timer items
     ledTimer(milliCount);
-#if defined(CCAA_ENABLE_CMDQUEUE) || defined(CDC_ENABLE_WEB_SOCKETS)
-    runCmdQueueTimer(milliCount);
-#endif
+    
     // End milliseconds check
 
     // Do seconds timer items

@@ -282,13 +282,15 @@ async function loadSavedPositions() {
         }
         savedPosGoTo.add(optionS, savedPosGoTo[i]);
     }
-
-    document.getElementById("loader").style.display = "none";
-
+    if (!(rotatorIsHoming || rotatorIsMoving)) {
+        document.getElementById("loader").style.display = "none";
+    }
 }
+
 function addSavedPosition() {
     var savedPosName = document.getElementById("ASVDPOSI").value;
     var currentRABP = document.getElementById("RABPI").dataset.cdc;
+    var currentRPOS = document.getElementById("RPOSI").dataset.cdc;
     var currentRR = document.getElementById("RRS").dataset.cdc;
     var currentRHMT = document.getElementById("RHMTS").dataset.cdc;
     var currentRHMD = document.getElementById("RHMDS").dataset.cdc;
@@ -307,6 +309,7 @@ function addSavedPosition() {
     var newSavedPos = {};
     newSavedPos.NAME = savedPosName;
     newSavedPos.RABP = removeUnits(currentRABP);
+    newSavedPos.RPOS = removeUnits(currentRPOS);
     newSavedPos.RR = currentRR;
     newSavedPos.RHMT = currentRHMT;
     newSavedPos.RHMD = currentRHMD;
@@ -332,11 +335,13 @@ function addSavedPosition() {
     };
     xhr.send("savedpos=" + encodeForHTTP(JSON.stringify(savedPosJson)));
 }
-function doSavedGoTo() {
+async function doSavedGoTo() {
     var savedPosGoTo = document.getElementById("SSVDPOSS");
     var index = savedPosGoTo.value;
     var rotatorOneDegreeInSteps = Number(document.getElementById("RSTR").dataset.cdc/360.0);
     var currentRHOS = document.getElementById("RHOSI").dataset.cdc;
+    
+    const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
     document.getElementById("SSVDPOSX").disabled = true;
 
@@ -355,11 +360,20 @@ function doSavedGoTo() {
 
     document.getElementById("loader").style.display = "block";
 
+    blockReloadSavedPositions = true;
+    reloadSavedPositions = false;
     document.getElementById("RABPI").value = savedPosInfo[index-1].RABP;
+    sendValue("RABP");
+    
+    while (rotatorIsMoving) {
+        await delay(250);
+    }
+    document.getElementById("loader").style.display = "block";
 
     blockReloadSavedPositions = true;
     reloadSavedPositions = false;
-    sendValue("RABP");
+    document.getElementById("RPOSI").value = savedPosInfo[index-1].RPOS;
+    sendValue("RPOS");
 }
 function doSavedDelete() {
     var savedPosDelete = document.getElementById("DSVDPOSS");

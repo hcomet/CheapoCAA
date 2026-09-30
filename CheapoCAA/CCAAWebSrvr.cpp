@@ -20,11 +20,12 @@
 #include "CCAASetup.h"
 #include "CCAAWebSrvr.h"
 #include "CCAACommands.h"
+#include "CCAATcpApi.h"
+#include "CCAAAlpaca.h"
 #ifdef CCAA_ENABLE_HTTP_OTA
 #include "CCAAesp32FOTA.hpp"
 #endif
 
-size_t content_len;
 // Webserver and eventsource for messaging
 AsyncWebServer * CCAAWebServer;
 AsyncEventSource * CCAAEvents;
@@ -36,8 +37,8 @@ esp32FOTA * CCAAFota;
 bool updateFirmwareNow = false;
 char newFirmwareVersion[16] = "";
 
-// TCP API service
-AsyncServer * CCAATCPServer;
+// for file uploads (both littleFS and OTA)
+size_t content_len;
 
 AsyncAuthenticationMiddleware * basicAuth;
 const char* http_username = CCAA_DEFAULT_WEB_ID;
@@ -215,182 +216,14 @@ String processor(const String &var) {
 
   LOG_DEBUG("processor", "Process Command: " << var << " number " << command);
 
-  switch (command)
-  {
-    case CCAA_CMD_TMFL: 
-    {
-      response = getResponse.response.c_str();
-      break;
-    }
-    /* Check  -  Special mode values
-    case CDC_CMD_DCM:
-    case CDC_CMD_DCTM:
-    case CDC_CMD_SPM: 
-    case CDC_CMD_WS:
-    case CDC_CMD_CPM0:
-    case CDC_CMD_CPM1:
-    case CDC_CMD_CPM2:
-    case CDC_CMD_CPM3:
-    case CDC_CMD_CPM4:
-    case CDC_CMD_CPM5:
-    {
-      JsonDocument doc;
-      
-      String values = getResponse.units;
-      int unitValue = getResponse.response.toInt();
-
-      DeserializationError error = deserializeJson(doc, values);
-
-      if (error) {
-        LOG_ERROR("processor", "Deserialization error: " << error.c_str());
-      } else {
-        JsonArray unitText;
-        if (command == CDC_CMD_WS)
-        {
-          unitText = doc["Source"];
-        }
-        else
-        {
-          unitText = doc["Mode"];
-        }
-        response = String( unitText[ unitValue ].as<const char*>());
-      }
-
-      break;
-    }
-    
-    case CDC_CMD_WICON:
-      {
-        if (theSetup->getInWiFiAPMode()){
-          response = String("/WiFiAPmode.png");
-        } else  {
-          response = getResponse.response.c_str();
-        }
-      }
-      break;
-*/ // Check
-    default:
-      response = htmlEscape(getResponse.response.c_str());
-      response += getResponse.units;
-      break;
-
-  }
-
-  return response;
-}
-
-String processClientRequest(uint8_t *data, size_t len) {
-  String response = "";
-  JsonDocument requestJson;
-
-  DeserializationError err = deserializeJson(requestJson, data);
-  if (err) {
-    LOG_ERROR("processClientRequest", "Deserialization error: " << err.c_str());
-    response = String("{\"RESULT\":-2}");
-    return response;
-  } 
-  
-  if (requestJson["GET"]) {
-    JsonDocument responseJson;
-    char responseBuffer[256] = "";
-    String  getCommand = String(requestJson["GET"].as<String>());
-    cmdResponse getResponse;
-
-    getResponse = getCmdProcessor( getCommand );
-
-    if (getResponse.response != String()) {
-      responseJson[getCommand] = getResponse.response;
-      responseJson["UNITS"] = getResponse.units;
-
-      LOG_DEBUG("processClientRequest", "response: <"<< getResponse.response.length() << ">: " << getResponse.response);
-      LOG_DEBUG("processClientRequest", "response: <"<< getResponse.units.length() << ">: " << getResponse.units);
-      LOG_DEBUG("processClientRequest", "responseJson[\"" << getCommand << "\"]: "  << responseJson[getCommand].as<String>());
-      LOG_DEBUG("processClientRequest", "responseJson[\"UNITS\"]: "  << responseJson["UNITS"].as<String>());
-    
-    } else {
-      // Command not found
-      responseJson["RESULT"] = -2;
-    }
-
-    if (serializeJson(responseJson, responseBuffer) == 0) {
-      LOG_ERROR("processClientRequest", "Failed to serialize GET request for: " << getCommand);
-      response = String("{\"RESULT\":-1}");
-    } else {
-      response = String(responseBuffer);
-    }
-
-    LOG_DEBUG("processClientRequest", "GET request: " << getCommand << " Response = " << response);
-    
-  } else if (requestJson["SET"]) {  
-    JsonObject putCommand = requestJson["SET"];
-    response = String("{\"RESULT\":-2}");
-    for (JsonPair kv : putCommand) {
-      LOG_DEBUG("processClientRequest", "Processing SET command: " << kv.key().c_str() << " value: " << kv.value().as<const char*>() );
-
-      if (!setCmdProcessor(String(kv.key().c_str() ), String(kv.value().as<const char*>() ), TCPAPI)) {
-        LOG_ERROR("processClientRequest", "SET command failure: " << kv.key().c_str() << " value: " << kv.value().as<const char*>() );
-        response = String("{\"RESULT\":-2}");
-      } else {
-        response = String("{\"RESULT\":0}");
-      }
-      
-    }
-
-  }  else {
-    response = String("{\"RESULT\":-2}");
-  }  
-  return response;
-}
-
-void handleTCPData(void *arg, AsyncClient *client, void *data, size_t len)
-{
-  String response = String();
-  LOG_DEBUG("handleTCPData", "Data received from client: " << client->remoteIP().toString().c_str());
-	LOG_DEBUG("handleTCPData", "<<" << String((uint8_t *)data, len) << ">>");
-  
-  if (( *(uint8_t *)data == '\003') || ( *(uint8_t *)data == '\004')) {
-    LOG_ALERT("handleTCPData","Close connection request from client: " << client->remoteIP().toString());
-    client->close();
+  if (command == CCAA_CMD_TMFL) {
+    response = getResponse.response.c_str();
   } else {
-    response = processClientRequest( (uint8_t *)data, len);
-
-    if (response.length() != 0) {
-      response += String("\n");
-      if (client->space() > strlen(response.c_str()) && client->canSend())
-      {
-        client->add(response.c_str(), strlen(response.c_str()));
-        if (!client->send()) {
-          LOG_ERROR("handleTCPData", "Error sending response to: " << client->remoteIP().toString());
-        }
-      }
-    }
+    response = htmlEscape(getResponse.response.c_str());
+    response += getResponse.units;
   }
-}
-
-
-static void handleTCPError(void *arg, AsyncClient *client, int8_t error)
-{
-	LOG_ERROR("handleTCPError", "Connection error: " << client->errorToString(error) << " from client: " << client->remoteIP().toString().c_str());
-}
-
-static void handleTCPDisconnect(void *arg, AsyncClient *client)
-{
-  LOG_ALERT("handleTCPDisconnect", "Client disconnected: " << client->remoteIP().toString().c_str());
-}
-
-static void handleTCPTimeOut(void *arg, AsyncClient *client, uint32_t time)
-{
-  LOG_ALERT("handleTCPTimeOut", "Client ACK timeout: " << client->remoteIP().toString().c_str());
-}
-
-void handleTCPClient(void *arg, AsyncClient *client)
-{
-	LOG_ALERT("handleTCPClient", "New client has been connected to TCP server, ip: " << client->remoteIP().toString());
-	// register events
-	client->onData(&handleTCPData, NULL);
-	client->onError(&handleTCPError, NULL);
-	client->onDisconnect(&handleTCPDisconnect, NULL);
-	client->onTimeout(&handleTCPTimeOut, NULL);
+  
+  return response;
 }
 
 String handleSetValuePost(AsyncWebServerRequest *request)
@@ -427,19 +260,24 @@ String handleGetValue(AsyncWebServerRequest *request)
   return response;
 }
 
-/*
- * setup function
- */
+//
+// ************** setup servers (Web, TCP API, Alpaca) function ***********
+//
 void setupServers(void) {
   // Initialize HTTP OTA to check for FW update
   setupHttpOTA();
   // Cleanup HTTP OTA to free heap
   cleanupHttpOTA();
 
-  // Create Server objects
+  // Set up Ascom Alpaca Server
+  if (theSetup->getAlpacaServerState()) {
+    startAlpacaServer();
+  }
+
+  // Create Web Server object and set up Authentication
   CCAAWebServer = new AsyncWebServer(CCAA_DEFAULT_WEBSRVR_PORT);
   CCAAEvents = new AsyncEventSource("/events");
-  
+
   basicAuth = new AsyncAuthenticationMiddleware();
   basicAuth->setUsername(CCAA_DEFAULT_WEB_ID);
   //basicAuth->setPassword(http_password);
@@ -451,13 +289,10 @@ void setupServers(void) {
   CCAAWebServer->addMiddleware(basicAuth);
   CCAAEvents->addMiddleware(basicAuth);
 
-  // Enable TCP Server for TCP API
-  CCAATCPServer = new AsyncServer(CCAA_DEFAULT_TCP_SERVER_PORT);
+  if (theSetup->getTcpApiServerState()) {
+    startTcpApiServer();
+  }
 
-  // TCP Server Handlers
-  CCAATCPServer->onClient(&handleTCPClient, CCAATCPServer);
-  CCAATCPServer->begin();
-  
   // Webserver Handlers
   CCAAWebServer->on("/cheapoStyle.css", HTTP_GET, [](AsyncWebServerRequest *request){
     request->send(LittleFS, "/cheapoStyle.css", "text/css");
@@ -539,7 +374,20 @@ void setupServers(void) {
 
   CCAAWebServer->on("/delete", HTTP_GET, [](AsyncWebServerRequest *request) {
     processDelete(request);
-    request->send(200, "text/html", filelist, processor);
+    String fileListResponse = processor("TMFL");
+    AsyncWebServerResponse *response = request->beginChunkedResponse("text/plain", [fileListResponse](uint8_t *buffer, size_t maxLen, size_t index) -> size_t {
+      unsigned int fileListLength = fileListResponse.length();
+      if (index >= fileListLength) {
+        return 0; // No more data to send
+      }
+
+      const int bytesToSend = min( (size_t)1024, min(maxLen, (fileListLength - index)));
+      memcpy(buffer, fileListResponse.c_str() + index, bytesToSend);
+
+      return bytesToSend;
+
+    });
+    request->send(response);
   });
 
   CCAAWebServer->on("/reboot", HTTP_GET, [](AsyncWebServerRequest *request) {
@@ -671,6 +519,9 @@ void setupServers(void) {
   });
   
   CCAAWebServer->addHandler(CCAAEvents);
+
+
+
   CCAAWebServer->begin();
 
 }
