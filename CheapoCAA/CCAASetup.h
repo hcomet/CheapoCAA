@@ -11,7 +11,6 @@
 #include <Arduino.h>
 #include <ArduinoJson.h>
 #include "CCAADefines.h"
-#include "CCAAVars.h"
 
 struct CCAAWiFiConfig {
                 char hostname[64];

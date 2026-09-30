@@ -7,21 +7,13 @@
 #ifndef MY_CCAAWEBSRVR
 #define MY_CCAAWEBSRVR
 #include <Arduino.h>
-//#include <AsyncUDP.h>
-//#include <AsyncTCP.h>
-//#include <ESPAsyncWebServer.h>
-//#include "CCAADefines.h"
-
-// Webserver and TCP for Web UI and API
-//class CCAAWebServer;
-//class CCAATCPServer;
-//class CCAAUDPServer;
-
-void setupServers(void);
 
 const char* httpFirmwareUpdateAvailable(void);
 void updateFirmware(void);
 void setupHttpOTA();
 void cleanupHttpOTA();
+
+// Set up all servers - Web Server, TCP API Server & Alpaca Server
+void setupServers(void);
 
 #endif

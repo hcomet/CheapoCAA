@@ -222,23 +222,7 @@ String processor(const String &var) {
     response = htmlEscape(getResponse.response.c_str());
     response += getResponse.units;
   }
-  // => Check
-  /*
-  switch (command)
-  {
-    case CCAA_CMD_TMFL: 
-    {
-      response = getResponse.response.c_str();
-      break;
-    }
-  default:
-    response = htmlEscape(getResponse.response.c_str());
-    response += getResponse.units;
-    break;
-
-  }
-    */
-
+  
   return response;
 }
 
@@ -390,7 +374,20 @@ void setupServers(void) {
 
   CCAAWebServer->on("/delete", HTTP_GET, [](AsyncWebServerRequest *request) {
     processDelete(request);
-    request->send(200, "text/html", filelist, processor);
+    String fileListResponse = processor("TMFL");
+    AsyncWebServerResponse *response = request->beginChunkedResponse("text/plain", [fileListResponse](uint8_t *buffer, size_t maxLen, size_t index) -> size_t {
+      unsigned int fileListLength = fileListResponse.length();
+      if (index >= fileListLength) {
+        return 0; // No more data to send
+      }
+
+      const int bytesToSend = min( (size_t)1024, min(maxLen, (fileListLength - index)));
+      memcpy(buffer, fileListResponse.c_str() + index, bytesToSend);
+
+      return bytesToSend;
+
+    });
+    request->send(response);
   });
 
   CCAAWebServer->on("/reboot", HTTP_GET, [](AsyncWebServerRequest *request) {

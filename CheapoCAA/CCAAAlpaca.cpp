@@ -887,6 +887,11 @@ void startAlpacaServer(void)
   alpacaServer->on("/setup", HTTP_GET, [](AsyncWebServerRequest *request) {
     request->send(LittleFS, "/setup.html", "text/html", false, alpacaProcessor);
   });
+
+  alpacaServer->on("/setup/v1/rotator/0/setup", HTTP_GET, [](AsyncWebServerRequest *request){
+  // Redirects the browser from /old-path to /new-path
+  request->redirect("/setup"); 
+  });
   
   alpacaServer->on("/cheapoStyle.css", HTTP_GET, [](AsyncWebServerRequest *request){
     request->send(LittleFS, "/cheapoStyle.css", "text/css");

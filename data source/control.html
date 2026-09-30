@@ -24,15 +24,6 @@
                 <input type="number" id="MTP" data-cdc="%MTP%" /> <!-- Motor Temperature -->
                 <input type="number" id="RACZH" data-cdc="%RACZ%" /> <!-- Rotator Active Zone -->
                 <input type="number" id="RSTR" data-cdc="%RSTR%" /> <!-- Rotator Steps Per Rotation -->
-             <!--   <div class="cfln">
-                    <cfvl>
-                        <div class="crdg">
-                            <input type="number" name="RSTR" step="1" min="1" class="cinp"
-                                id="RSTRI" data-cdc="%RSTR%" disabled />
-                        </div>
-                    </cfvl>
-                    <cfact><button type="button" class="cbtn" id="RSTR" disabled>Update</button></cfact>
-                </div> -->
             </div>
             <div class="rotatorBox">
                 <button type="button" class="homing" id="RHOM" onclick="homeRotator()">Home</button>
@@ -273,8 +264,8 @@
                 <cfvl>
                     <div class="crdg">
                         <select name="RHMD" id="RHMDS" data-cdc="%RHMD%">
-                            <option id="Forward" value="0">Forward</option>
-                            <option id="Reverse" value="1">Reverse</option>
+                            <option id="Same" value="0">Same as Rotator</option>
+                            <option id="Opposite" value="1">Opposite to Rotator</option>
                         </select>
                     </div>
                 </cfvl>

@@ -40,12 +40,4 @@ cmdResponse getCmdProcessor(const String &var);
 // Process CCAA set commands
 bool setCmdProcessor(const String &var, String newValue, cmdCaller caller);
 
-#if defined(CCAA_ENABLE_CMDQUEUE) 
-// Additional operations queue for keeping longer processes from impacting command responses
-
-extern void clearCmdPostProcessQueue();
-extern void runCmdPostProcessQueue();
-
-#endif // CCAA_ENABLE_CMDQUEUE
-
 #endif // MY_CCAACMDS_H

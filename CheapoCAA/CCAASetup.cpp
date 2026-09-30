@@ -9,11 +9,9 @@
 #include <ArduinoJson.h>
 #include "FS.h"
 #include <LittleFS.h>
-//#include <TimeLib.h>
 #include <WiFi.h>
 #include <WiFiClient.h>
 #include <ESPmDNS.h>
-//#include <HTTPClient.h>
 #include <WebAuthentication.h>
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
@@ -97,14 +95,6 @@ bool CCAASetup::SaveConfig(void)
     this->resetConfigUpdated();
     file.close();
   }
-// => Check
-// #if LOG_LEVEL == LOG_LEVEL_DEBUG
-//   else
-//   {
-//     LOG_DEBUG("SaveConfig", "Save Config skipped since no change to config items since last save");
-//   }
-// #endif
-
   return true;
 }
 
@@ -193,10 +183,6 @@ bool CCAASetup::LoadConfig(void)
 
   JsonObject config = doc.as<JsonObject>();
 
-#if defined(CCAA_ENABLE_CMDQUEUE)
-  clearCmdPostProcessQueue();
-#endif
-
   for (JsonPair kv : config)
   {
     LOG_DEBUG("LoadConfig", "From config file: " << file.name() << " Key: " << kv.key().c_str() << " Value: " << kv.value().as<const char *>());
@@ -217,9 +203,6 @@ bool CCAASetup::LoadConfig(void)
     }
   }
  
-#if defined(CCAA_ENABLE_CMDQUEUE)
-  runCmdPostProcessQueue();
-#endif
   LOG_DEBUG("LoadConfig", "Load config complete");
   this->resetConfigUpdated();
   file.close();
@@ -689,7 +672,7 @@ bool CCAASetup::setTcpApiPort(unsigned int port, bool restart ) {
 
   LOG_DEBUG("setTcpApiPort", "Set TCP API port: " << String(port));
   this->_tcpApiServerPort = port;
-  if (restart)
+  if (restart && this->getTcpApiServerState())
   {
     this->setTcpApiServerState(true, true);
   }
@@ -725,7 +708,7 @@ bool CCAASetup::setAlpacaTcpPort(unsigned int port, bool restart ) {
 
   LOG_DEBUG("setAlpacaTcpPort", "Set Alpaca TCP port: " << String(port));
   this->_alpacaTcpPort = port;
-  if (restart)
+  if (restart && this->getAlpacaServerState())
   {
     this->setAlpacaServerState(true, true);
   }
@@ -741,7 +724,7 @@ bool CCAASetup::setAlpacaUdpPort(unsigned int port, bool restart ) {
 
   LOG_DEBUG("setAlpacaUdpPort", "Set Alpaca UDP port: " << String(port));
   this->_alpacaUdpPort = port;
-  if (restart)
+  if (restart && this->getAlpacaServerState())
   {
     this->setAlpacaServerState(true, true);
   }

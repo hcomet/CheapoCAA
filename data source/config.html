@@ -20,6 +20,10 @@
             </div>
         </header>
         <main>
+            <div class="hidden"> <!-- Set of items with values needed for JS to work but do not display-->
+                <input type="number" id="RMVGH" data-cdc="%RMVG%" /> <!-- Rotator Moving -->
+                <input type="number" id="RHMGH" data-cdc="%RHMG%" /> <!-- Rotator Homing -->
+            </div>
             <h2>WiFi Configuration</h2>
             <div class="cf2clm">
                 <div class="cfcl1">
@@ -273,6 +277,18 @@
                     <div class="crdg"></div>
                 </cfcmt>
                 <cfact><button type="button" class="cbtn hidden" id="RGR">Update</button></cfact>
+            </div>
+            <div class="cfln">
+                <cfitm>Rotator Mode:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="RTMD" id="RTMDS" data-cdc="%RTMD%">
+                            <option id="Normal Mode" value="0">Normal Mode</option>
+                            <option id="Configure Mode" value="1">Configure Mode</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="RTMD">Update</button></cfact>
             </div>
             <div class="cfln">
                 <cfitm>Rotator Step Adjustment:</cfitm>

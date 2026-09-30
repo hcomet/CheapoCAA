@@ -49,17 +49,17 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // 27 - Backlash in steps
   {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // 28 - Rotator Position in degrees
   {"RWP", {CCAA_CMD_RWP, 1, CCAA_UNITS_NONE}},   // 29 - Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME) 
-  {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // 30 - Rotator goto home (0 = Normal, 1 = Reverse)
+  {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // 30 - Home Rotator NOW - parameter does not matter (No getter)
   {"RMSP", {CCAA_CMD_RMSP, 1, CCAA_UNITS_NONE}},   // 31 - Rotator Micro Switch Pin
   {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // 33 - Rotator Speed: High, Medium, Low (0-2)
   {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // 34 - Rotator Acceleration: High, Medium, Low (0-2)
   {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // 35 - Rotator Reverse (0 = Normal, 1 = Reverse)
   {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // 36 - Rotator go to position (degrees)
   {"RRST", {CCAA_CMD_RRST, 0, CCAA_UNITS_NONE}},   // 37 - Rotator Raw Steps (Get for value, Set move to value position in Steps)
-  {"RABP", {CCAA_CMD_RABP, 0, CCAA_UNITS_DEGREES}},   // 38 - Rotator Absolute Position (Get for value, Set move to value position in degrees)
+  {"RABP", {CCAA_CMD_RABP, 1, CCAA_UNITS_DEGREES}},   // 38 - Rotator Absolute Position (Get for value, Set move to value position in degrees)
   {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // 39 - Rotator moving (0 = Not Moving, 1 = Moving)
   {"RHMT", {CCAA_CMD_RHMT, 1, CCAA_UNITS_NONE}},   // 40 - Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
-  {"RHMD", {CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE}},   // 41 - Rotator Home Direction (0 = Forward, 1 = Reverse)
+  {"RHMD", {CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE}},   // 41 - Rotator Home Direction (0 = Same as rotator, 1 = Opposite)
   {"RHOS", {CCAA_CMD_RHOS, 1, CCAA_UNITS_NONE}},   // 42 - Rotator Home Offset (in steps)
   {"RHOP", {CCAA_CMD_RHOP, 1, CCAA_UNITS_NONE}},   // 43 - Rotator Home on Power Up (0 = false, 1 = true)
   {"RHMG", {CCAA_CMD_RHMG, 0, CCAA_UNITS_NONE}},   // 44 - Rotator currently homing (0 = Not Homing, 1 = Homing)
@@ -78,33 +78,6 @@ std::map<std::string, CCAACommand> CCAACommands = {
 };  
 
 // ******************************************************************
-
-#if defined(CCAA_ENABLE_CMDQUEUE) || defined(CCAA_ENABLE_WEB_SOCKETS)
-// command queue processor for Web Socket transactions
-struct {
-    bool doWeatherQuery = false;
-    bool doUpdateOutput = false;
-} cmdPostProcessQueue;
-
-void clearCmdPostProcessQueue()
-{
-  cmdPostProcessQueue.doUpdateOutput = false;
-  cmdPostProcessQueue.doWeatherQuery = false;
-};
-
-void runCmdPostProcessQueue()
-{
-  if (cmdPostProcessQueue.doWeatherQuery)
-    theSetup->queryWeather();
-    
-  if (cmdPostProcessQueue.doUpdateOutput)
-    theDController->updateOutput();
-
-  clearCmdPostProcessQueue();
-};
-
-#endif // CCAA_ENABLE_CMDQUEUE
-
 // Process CCAA get commands and return results
 cmdResponse getCmdProcessor(const String &var)
 {
@@ -329,12 +302,6 @@ cmdResponse getCmdProcessor(const String &var)
     newResponse.response = String(theRotator->getRotatorWrapPosition());
     break;
   }
-  // => Check
-  //case CCAA_CMD_RHOM:
-  //{
-  //  newResponse.response = String(theRotator->getRotatorHome());
-  //  break;
-  //}
   case CCAA_CMD_RMSP:
   {
     newResponse.response = String(theRotator->getMsPin());
@@ -602,12 +569,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RHOM:
   {
-    int reverse = newValue.toInt();
-    if ((reverse < 0) || (reverse > 1)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << reverse);
-      return false;
-    }
-    theRotator->setRotatorHome(reverse);
+    theRotator->setRotatorHome();
     break;
   }
   case CCAA_CMD_RMSP:

@@ -68,7 +68,7 @@ function httpOTAProgress( value ) {
 
 function otaReboot( message ) {
 if (message == "Refresh") {
-    setTimeout(function () { location.reload(); }, 5000);
+    setTimeout(function () { location.reload(); }, 3000);
 }
 }
 function fileOTAUpload() {
@@ -90,7 +90,7 @@ document.getElementById("status").innerHTML = "Completed: " + Math.round(percent
 if (percent >= 100) {
     document.getElementById("status").innerHTML = "Completed: 100&percnt; Wait for Reload.";
     document.getElementById("iupload").disabled = true;
-    setTimeout(function () { location.reload(); }, 5000);
+    setTimeout(function () { location.reload(); }, 3000);
 }
 }
 
@@ -100,6 +100,7 @@ function rebootDevice() {
         xmlhttp = new XMLHttpRequest();
         xmlhttp.open("GET", "/reboot", true);
         xmlhttp.send();
+        setTimeout(function () { location.reload(); }, 3000);
     }
 }
 
@@ -210,8 +211,9 @@ async function loadWifi() {
         wifiSSID.value = wifiInfo[0].ssid;  
         wifiPassword.value = wifiInfo[0].password;
     }
-    document.getElementById("loader").style.display = "none";
-
+    if (!(rotatorIsHoming || rotatorIsMoving)) {
+        document.getElementById("loader").style.display = "none";
+    }
 }
 
 function wifiSelectChange() {
