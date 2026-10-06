@@ -11,7 +11,7 @@
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
 #include "CCAARotator.h"
-#include "CCAAVars.h"
+#include "CCAACommon.h"
 #include "CCAASetup.h"
 #include "CCAAWebSrvr.h"
 #include "CCAACommands.h"
@@ -64,6 +64,7 @@ std::map<std::string, CCAACommand> CCAACommands = {
   {"RHOP", {CCAA_CMD_RHOP, 1, CCAA_UNITS_NONE}},   // 43 - Rotator Home on Power Up (0 = false, 1 = true)
   {"RHMG", {CCAA_CMD_RHMG, 0, CCAA_UNITS_NONE}},   // 44 - Rotator currently homing (0 = Not Homing, 1 = Homing)
   {"RACZ", {CCAA_CMD_RACZ, 1, CCAA_UNITS_DEGREES}},   // 45 - Rotator Active Zone in degrees
+  {"RABO", {CCAA_CMD_RABO, 0, CCAA_UNITS_DEGREES}},   // 46 - Rotator Offset of Absolute Position versus Rotator Position in degrees
   {"RABM", {CCAA_CMD_RABM, 0, CCAA_UNITS_NONE}},   // 49 - Rotator Abort Move
   {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 50 - Password Hash
   {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 51 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
@@ -211,7 +212,7 @@ cmdResponse getCmdProcessor(const String &var)
   case CCAA_CMD_MTP:
   {
     char buf[8] = "";
-    sprintf(buf, "%3.1f", theRotator->getMotorTemperature());
+    sprintf(buf, "%3.1f", roundFloat(theRotator->getMotorTemperature(), 1));
     newResponse.response = String(buf);
 
     break;
@@ -276,7 +277,7 @@ cmdResponse getCmdProcessor(const String &var)
   }
   case CCAA_CMD_RTMD:
   {
-    newResponse.response = String(theRotator->getRotatorMode());
+    newResponse.response = String((int)theRotator->getRotatorMode());
     break;
   }
   case CCAA_CMD_SADJ:
@@ -292,7 +293,7 @@ cmdResponse getCmdProcessor(const String &var)
   case CCAA_CMD_RPOS:
   {
     char buf[8] = "";
-    sprintf(buf, "%3.2f", theRotator->getRotatorPosition());
+    sprintf(buf, "%3.2f", roundFloat(theRotator->getRotatorPosition(), 2));
     newResponse.response = String(buf);
     break;
   }
@@ -335,7 +336,7 @@ cmdResponse getCmdProcessor(const String &var)
   case CCAA_CMD_RABP:
   {
     char buf[8] = "";
-    sprintf(buf, "%3.2f", theRotator->getRotatorAbsolutePosition());
+    sprintf(buf, "%3.2f", roundFloat(theRotator->getRotatorAbsolutePosition(), 2));
     newResponse.response = String(buf);
     break;
   }
@@ -373,7 +374,14 @@ cmdResponse getCmdProcessor(const String &var)
   case CCAA_CMD_RACZ:
   {
     char buf[8] = "";
-    sprintf(buf, "%3.2f", theRotator->getRotatorActiveZone());
+    sprintf(buf, "%3.2f", roundFloat(theRotator->getRotatorActiveZone(), 2));
+    newResponse.response = String(buf);
+    break;
+  }
+  case CCAA_CMD_RABO:
+  {
+    char buf[8] = "";
+    sprintf(buf, "%4.2f", roundFloat(theRotator->getRotatorAbsoluteOffset(), 2));
     newResponse.response = String(buf);
     break;
   }
@@ -467,101 +475,222 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   {
   case CCAA_CMD_LEDP:
   {
-    theSetup->setStatusLEDPin(newValue.toInt());
+    int pin = 0;
+
+    if (!isValidValue(newValue, pin, MAXIMUM_GPIO_PIN_NUMBER, CCAA_DISABLE_GPIO_PIN))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theSetup->setStatusLEDPin(pin);
     break;
   }
   case CCAA_CMD_STPP:
   {
-    theRotator->setStepPin(newValue.toInt());
+    int pin = 0;
+
+    if (!isValidValue(newValue, pin, MAXIMUM_GPIO_PIN_NUMBER, CCAA_DISABLE_GPIO_PIN))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setStepPin(pin);
     break;
   }
   case CCAA_CMD_DIRP:
   {
-    theRotator->setDirPin(newValue.toInt());
+    int pin = 0;
+
+    if (!isValidValue(newValue, pin, MAXIMUM_GPIO_PIN_NUMBER, CCAA_DISABLE_GPIO_PIN))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setDirPin(pin);
     break;
   }
   case CCAA_CMD_ENP:
   {
-    theRotator->setEnPin(newValue.toInt());
+    int pin = 0;
+
+    if (!isValidValue(newValue, pin, MAXIMUM_GPIO_PIN_NUMBER, CCAA_DISABLE_GPIO_PIN))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setEnPin(pin);
     break;
   }
   case CCAA_CMD_TXP:
   {
-    theRotator->setTxPin(newValue.toInt());
+    int pin = 0;
+
+    if (!isValidValue(newValue, pin, MAXIMUM_GPIO_PIN_NUMBER, CCAA_DISABLE_GPIO_PIN))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setTxPin(pin);
     break;
   }
   case CCAA_CMD_RXP:
   {
-    theRotator->setRxPin(newValue.toInt());
+    int pin = 0;
+
+    if (!isValidValue(newValue, pin, MAXIMUM_GPIO_PIN_NUMBER, CCAA_DISABLE_GPIO_PIN))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setRxPin(pin);
     break;
   }
   case CCAA_CMD_MTPP:
   {
-    theRotator->setMotorTemperaturePin(newValue.toInt());
+    int pin = 0;
+
+    if (!isValidValue(newValue, pin, MAXIMUM_GPIO_PIN_NUMBER, CCAA_DISABLE_GPIO_PIN))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setMotorTemperaturePin(pin);
     break;
   }
   case CCAA_CMD_RCUR:
   {
-    theRotator->setDriverRunCurrent(newValue.toInt());
+    int percent = 0;
+
+    if (!isValidValue(newValue, percent, 100, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setDriverRunCurrent(percent);
     break;
   }
   case CCAA_CMD_HCUR:
   {
-    theRotator->setDriverHoldCurrent(newValue.toInt());
+    int percent = 0;
+
+    if (!isValidValue(newValue, percent, 100, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setDriverHoldCurrent(percent);
     break;
   }
   case CCAA_CMD_MSTS:
   {
-    theRotator->setMotorStepsPerRotation(newValue.toInt());
+    unsigned int steps = 0;
+
+    if (!isValidValue(newValue, steps))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setMotorStepsPerRotation(steps);
     break;
   }
   case CCAA_CMD_MGTC:
   {
-    theRotator->setMotorGearTeethCount(newValue.toInt());
+    unsigned int teeth = 0;
+
+    if (!isValidValue(newValue, teeth))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setMotorGearTeethCount(teeth);
     break;
   }
   case CCAA_CMD_RGTC:
   {
-    theRotator->setRotatorGearTeethCount(newValue.toInt());
+    unsigned int teeth = 0;
+
+    if (!isValidValue(newValue, teeth))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setRotatorGearTeethCount(teeth);
     break;
   }
   case CCAA_CMD_MCST:
   {
-    theRotator->setMicroSteps(newValue.toInt());
+    int steps = 0;
+
+    if (!isValidValue(newValue, steps, 256, 1))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    if ((steps == 16) || (steps == 8) || (steps == 4) || (steps == 2) || (steps == 1) 
+        || (steps == 32) || (steps == 64) || (steps == 128)  || (steps == 256))
+    { 
+      theRotator->setMicroSteps(steps);
+    } else {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
     break;
   }
   case CCAA_CMD_RTMD:
   {
-    int mode = newValue.toInt();
-    if ((mode < 0) || (mode > 1))
+    int mode = 0;
+
+    if (!isValidValue(newValue, mode, 1, 0))
     {
-      LOG_ERROR("setCmdProcessor", invalidValue << mode);
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
-    theRotator->setRotatorMode(mode);
+    theRotator->setRotatorMode((CCAA_ROTATOR_MODE)mode);
     break;
   }
   case CCAA_CMD_SADJ:
   {
-    theRotator->setRotatorStepAdjustment(newValue.toInt());
+    int steps = 0;
+
+    if (!isValidValue(newValue, steps))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setRotatorStepAdjustment(steps);
     break;
   }
   case CCAA_CMD_BKLS:
   {
-    theRotator->setBacklash(newValue.toInt());
+    int steps = 0;
+
+    if (!isValidValue(newValue, steps))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setBacklash(steps);
     break;
   }
   case CCAA_CMD_RPOS:
   {
-    theRotator->setRotatorPosition(newValue.toFloat());
+    float degrees = 0;
+
+    if (!isValidValue(newValue, degrees, 360.0F, -360.0F))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setRotatorPosition(degrees);
     break;
   }
   case CCAA_CMD_RWP:
   {
-    int newWrapPosition = newValue.toInt();
-    if ((newWrapPosition < CCAA_ROTATOR_WRAP_0_DEGREES) || (newWrapPosition > CCAA_ROTATOR_WRAP_270_DEGREES))
+    int newWrapPosition = 0;
+
+    if (!isValidValue(newValue, newWrapPosition, CCAA_ROTATOR_WRAP_270_DEGREES, CCAA_ROTATOR_WRAP_0_DEGREES))
     {
-      LOG_ERROR("setCmdProcessor", invalidValue << newWrapPosition);
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
     theRotator->setRotatorWrapPosition((CCAA_ROTATOR_WRAP_POSITION)newWrapPosition);
@@ -574,14 +703,23 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RMSP:
   {
-    theRotator->setMsPin(newValue.toInt());
+    int pin = 0;
+
+    if (!isValidValue(newValue, pin, MAXIMUM_GPIO_PIN_NUMBER, CCAA_DISABLE_GPIO_PIN))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setMsPin(pin);
     break;
   }
   case CCAA_CMD_RSPD:
   {
-    int speed = newValue.toInt();
-    if ((speed < 0) || (speed > 2)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << speed);
+    int speed = 0;
+
+    if (!isValidValue(newValue, speed, 2, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
     theRotator->setRotatorSpeed(speed);
@@ -589,9 +727,11 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RACC:
   {
-    int acceleration = newValue.toInt();
-    if ((acceleration < 0) || (acceleration > 2)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << acceleration);
+    int acceleration = 0;
+
+    if (!isValidValue(newValue, acceleration, 2, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
     theRotator->setRotatorAcceleration(acceleration);
@@ -599,9 +739,11 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RR:
   {
-    int reverse = newValue.toInt();
-    if ((reverse < 0) || (reverse > 1)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << reverse);
+    int reverse = 0;
+
+    if (!isValidValue(newValue, reverse, 1, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
     theRotator->setRotatorReverse(reverse);
@@ -609,12 +751,11 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RGTP:
   {
-    float position = newValue.toFloat();
-    if (position < 0.0) {
-      position += 360.0; // Allow negative values to wrap around
-    }
-    if ((position < CCAA_ROTATOR_MIN_POSITION) || (position > CCAA_ROTATOR_MAX_POSITION)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << position);
+    float position = 0;
+
+    if (!isValidValue(newValue, position, CCAA_ROTATOR_MAX_POSITION, -1.0F*CCAA_ROTATOR_MAX_POSITION))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
     theRotator->setMoveToPosition(position);
@@ -623,19 +764,21 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RRST:
   {
-    long steps = newValue.toInt();
-    if (steps < 0) {
-      LOG_ERROR("setCmdProcessor", invalidValue << steps);
+    unsigned int steps = 0;
+    if (!isValidValue(newValue, steps))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
-    theRotator->setRotatorRawStepsPosition(steps);
+    theRotator->setRotatorRawStepsPosition((long)steps);
     break;
   }
   case CCAA_CMD_RABP:
   {
-    float position = newValue.toFloat();
-    if ((position < CCAA_ROTATOR_MIN_POSITION) || (position > CCAA_ROTATOR_MAX_POSITION)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << position);
+    float position = 0;
+    if (!isValidValue(newValue, position, CCAA_ROTATOR_MAX_POSITION, CCAA_ROTATOR_MIN_POSITION))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
     theRotator->setRotatorAbsolutePosition(position);
@@ -644,9 +787,10 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RHMT:
   {
-    int homeType = newValue.toInt();
-    if ((homeType < CCAA_ROTATOR_HOME_TO_ZERO) || (homeType > CCAA_ROTATOR_HOME_DETERMINE_OFFSET)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << homeType);
+    int homeType = 0;
+    if (!isValidValue(newValue, homeType, CCAA_ROTATOR_HOME_DETERMINE_OFFSET, CCAA_ROTATOR_HOME_TO_ZERO))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
     theRotator->setRotatorHomeType((CCAA_ROTATOR_HOME_TYPE)homeType);
@@ -654,8 +798,8 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RHMD:
   {
-    int homeDirection = newValue.toInt();
-    if ((homeDirection < ROTATOR_REVERSE_NORMAL) || (homeDirection > ROTATOR_REVERSE_REVERSE))
+    int homeDirection = 0;
+    if (!isValidValue(newValue, homeDirection, ROTATOR_REVERSE_REVERSE, ROTATOR_REVERSE_NORMAL))
     {
       LOG_ERROR("setCmdProcessor", invalidValue << homeDirection);
       return false;
@@ -670,16 +814,22 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     }
     else 
     {
-      long homeOffset = newValue.toInt();
-      theRotator->setRotatorHomeOffset(homeOffset);
+      unsigned int homeOffset = 0;
+      if (!isValidValue(newValue, homeOffset))
+      {
+        LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+        return false;
+      }
+      theRotator->setRotatorHomeOffset((long)homeOffset);
     }
     break;
   }
   case CCAA_CMD_RHOP:
   {
-    int homeOnPowerUp = newValue.toInt();
-    if ((homeOnPowerUp < 0) || (homeOnPowerUp > 1)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << homeOnPowerUp);
+    int homeOnPowerUp = 0;
+    if (!isValidValue(newValue, homeOnPowerUp, 1, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
     theRotator->setRotatorHomeOnPowerUp((bool)homeOnPowerUp);
@@ -687,9 +837,10 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RACZ:
   {
-    float activeZone = newValue.toFloat();
-    if ((activeZone < CCAA_ROTATOR_MIN_ACTIVE_ZONE) || (activeZone > CCAA_ROTATOR_MAX_ACTIVE_ZONE)) {
-      LOG_ERROR("setCmdProcessor", invalidValue << activeZone);
+    float activeZone = 0.0F;
+    if (!isValidValue(newValue, activeZone, CCAA_ROTATOR_MAX_ACTIVE_ZONE, CCAA_ROTATOR_MIN_ACTIVE_ZONE))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
     theRotator->setRotatorActiveZone(activeZone);
@@ -712,50 +863,79 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_LEDH:
   {
-    theSetup->setStatusLEDHigh(newValue.toInt());
+    int ledHigh = 0;
+    if (!isValidValue(newValue, ledHigh, 1, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theSetup->setStatusLEDHigh(ledHigh);
     break;
   }
   case CCAA_CMD_UURL:
   {
-    if (caller != LOADCONFIG) {
-      return false;
-    }
+    // => Check - nucomment before release
+    // if (caller != LOADCONFIG) {
+    //   return false;
+    // }
     theSetup->setHttpOTAURL(newValue);
     break;
   }
   case CCAA_CMD_TCPS:
   {
-    if ((newValue.toInt() != 0) && (newValue.toInt() != 1)) {
+    int tcpApiServerState = 0;
+
+    if(!isValidValue(newValue, tcpApiServerState, 1, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
-    theSetup->setTcpApiServerState((bool)newValue.toInt(), (caller != LOADCONFIG));
+
+    theSetup->setTcpApiServerState((bool)tcpApiServerState, (caller != LOADCONFIG));
     break;
   }
   case CCAA_CMD_TCPP:
   {
-    if (!theSetup->setTcpApiPort(newValue.toInt(), (caller != LOADCONFIG))) {
+    unsigned int port = 0;
+    if (!isValidValue(newValue, port, 65535U, 1U)) {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    if (!theSetup->setTcpApiPort(port, (caller != LOADCONFIG))) {
       return false;
     }
     break;
   }
   case CCAA_CMD_ALPS:
   {
-    if ((newValue.toInt() != 0) && (newValue.toInt() != 1)) {
+    int alpacaServerState = 0;
+    if (!isValidValue(newValue, alpacaServerState, 1, 0)) {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
-    theSetup->setAlpacaServerState((bool)newValue.toInt(), (caller != LOADCONFIG));
+    theSetup->setAlpacaServerState((bool)alpacaServerState, (caller != LOADCONFIG));
     break;
   }
   case CCAA_CMD_ALPU:
   {
-    if (!theSetup->setAlpacaUdpPort(newValue.toInt(), (caller != LOADCONFIG))) {
+    unsigned int port = 0;
+    if (!isValidValue(newValue, port, 65535U, 1U)) {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    if (!theSetup->setAlpacaUdpPort(port, (caller != LOADCONFIG))) {
       return false;
     }
     break;
   }
   case CCAA_CMD_ALPP:
   {
-    if (!theSetup->setAlpacaTcpPort(newValue.toInt(), (caller != LOADCONFIG))) {
+    unsigned int port = 0;
+    if (!isValidValue(newValue, port, 65535U, 1U)) {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    if (!theSetup->setAlpacaTcpPort(port, (caller != LOADCONFIG))) {
       return false;
     }
     break;

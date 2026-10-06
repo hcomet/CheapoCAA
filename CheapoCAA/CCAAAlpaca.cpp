@@ -227,61 +227,6 @@ findAlpacaCommand(register const char *str, register size_t len)
   return nullptr;
 }
 
-bool isValidID(String str)
-{
-  if (str.length() == 0)
-    return false;
-
-  // Check for negative
-  if (str.charAt(0) == '-')
-    return false;
-
-  for (int i = 0; i < str.length(); i++)
-  {
-    if (!isDigit(str.charAt(i)))
-    {
-      return false;
-    }
-  }
-  return true;
-}
-
-bool isValidFloat(const String &str, float &value, float highRange = 0.0, float lowRange = 0.0)
-{
-  String tempString = str;
-  const char *testString;
-  char *endOfString;
-  float testValue;
-
-  tempString.trim();
-  testString = tempString.c_str();
-  testValue = strtof(testString, &endOfString);
-  LOG_DEBUG("isValidFloat", "str: " << str << " testValue: " << String(testValue));
-  if (*endOfString == *testString)
-  {
-    LOG_DEBUG("isValidFloat", "Bad: pointers are the same");
-    return false;
-  }
-  else if (*endOfString != '\0')
-  {
-    LOG_DEBUG("isValidFloat", "Bad: endOfString not \\0");
-    return false;
-  }
-
-  value = testValue;
-  if (highRange != lowRange)
-  {
-    if ((testValue > highRange) || (testValue < lowRange))
-    {
-      LOG_DEBUG("isValidFloat", "Value is out of range: " << String(testValue));
-      return false;
-    }
-  }
-
-  LOG_DEBUG("isValidFloat", "Value is good: " << String(testValue));
-  return true;
-}
-
 void processAlpacaGetCommand(AsyncWebServerRequest *request, bool management = false)
 {
   String apiURL = request->url();
@@ -331,10 +276,11 @@ void processAlpacaGetCommand(AsyncWebServerRequest *request, bool management = f
       LOG_DEBUG("processAlpacaGetCommand", "Parameter: " << request->getParam(i)->name() << " with value: " << request->getParam(i)->value());
       if (request->getParam(i)->name().equalsIgnoreCase(String("ClientTransactionID")))
       {
+        unsigned int txIdValue = 0;
         clientTxId = request->getParam(i)->value();
-        if (isValidID(clientTxId))
+        if (isValidValue(clientTxId, txIdValue))
         {
-          responseJson["ClientTransactionID"] = clientTxId.toInt();
+          responseJson["ClientTransactionID"] = txIdValue;
           responseJson["ServerTransactionID"] = alpacaServerTxNumber;
         }
         else
@@ -415,11 +361,11 @@ void processAlpacaGetCommand(AsyncWebServerRequest *request, bool management = f
 
     JsonObject state_1 = Value.add<JsonObject>();
     state_1["Name"] = "MechanicalPosition";
-    state_1["Value"] = theRotator->getRotatorAbsolutePosition();
+    state_1["Value"] = roundFloat(theRotator->getRotatorAbsolutePosition(), 2);
 
     JsonObject state_2 = Value.add<JsonObject>();
     state_2["Name"] = "Position";
-    state_2["Value"] = theRotator->getRotatorPosition();
+    state_2["Value"] = roundFloat(theRotator->getRotatorPosition(), 2);
 
     break;
   }
@@ -461,12 +407,12 @@ void processAlpacaGetCommand(AsyncWebServerRequest *request, bool management = f
   }
   case ALPACA_CMD_MECHANICALPOSITION:
   {
-    responseJson["Value"] = theRotator->getRotatorAbsolutePosition();
+    responseJson["Value"] = roundFloat(theRotator->getRotatorAbsolutePosition(), 2);
     break;
   }
   case ALPACA_CMD_POSITION:
   {
-    responseJson["Value"] = theRotator->getRotatorPosition();
+    responseJson["Value"] = roundFloat(theRotator->getRotatorPosition(), 2);
     break;
   }
   case ALPACA_CMD_REVERSE:
@@ -476,12 +422,12 @@ void processAlpacaGetCommand(AsyncWebServerRequest *request, bool management = f
   }
   case ALPACA_CMD_STEPSIZE:
   {
-    responseJson["Value"] = 360.0F / (float)theRotator->getRotatorStepsPerRotation();
+    responseJson["Value"] = roundFloat(360.0F / (float)theRotator->getRotatorStepsPerRotation(), 4);
     break;
   }
   case ALPACA_CMD_TARGETPOSITION:
   {
-    responseJson["Value"] = theRotator->getMoveToPosition();
+    responseJson["Value"] = roundFloat(theRotator->getMoveToPosition(), 2);
     break;
   }
   default:
@@ -557,11 +503,13 @@ void processAlpacaPutCommand(AsyncWebServerRequest *request)
     LOG_DEBUG("processAlpacaPutCommand", "Parameter: " << request->getParam(i)->name() << " with value: " << request->getParam(i)->value());
     if (request->getParam(i)->name().equalsIgnoreCase(String("ClientTransactionID")))
     {
+      unsigned int txIdValue = 0;
       clientTxId = request->getParam(i)->value();
-      if (isValidID(clientTxId))
+      if (isValidValue(clientTxId, txIdValue))
       {
-        response = String("\"ClientTransactionID\":") + clientTxId + String(",\"ServerTransactionID\":") + String(alpacaServerTxNumber);
-        responseJson["ClientTransactionID"] = clientTxId.toInt();
+        // => Check
+        // response = String("\"ClientTransactionID\":") + clientTxId + String(",\"ServerTransactionID\":") + String(alpacaServerTxNumber);
+        responseJson["ClientTransactionID"] = txIdValue;
         responseJson["ServerTransactionID"] = alpacaServerTxNumber;
       }
       else
@@ -687,7 +635,7 @@ void processAlpacaPutCommand(AsyncWebServerRequest *request)
     if (request->hasParam("Position", true))
     {
       String value = request->getParam("Position", true)->value();
-      if (isValidFloat(value, moveAmount, 360.0F, -360.0F))
+      if (isValidValue(value, moveAmount, 360.0F, -360.0F))
       {
         if (moveAmount != 0.0F)
         {
@@ -723,7 +671,7 @@ void processAlpacaPutCommand(AsyncWebServerRequest *request)
     if (request->hasParam("Position", true))
     {
       String value = request->getParam("Position", true)->value();
-      if (isValidFloat(value, moveAmount, 360.0F, -360.0F))
+      if (isValidValue(value, moveAmount, 360.0F, -360.0F))
       {
         allOk = setCmdProcessor("RGTP", value, TCPAPI);
       }
@@ -755,7 +703,7 @@ void processAlpacaPutCommand(AsyncWebServerRequest *request)
     if (request->hasParam("Position", true))
     {
       String value = request->getParam("Position", true)->value();
-      if (isValidFloat(value, moveAmount, 360.0F, -360.0F))
+      if (isValidValue(value, moveAmount, 360.0F, -360.0F))
       {
         allOk = setCmdProcessor("RABP", value, TCPAPI);
       }
@@ -787,7 +735,7 @@ void processAlpacaPutCommand(AsyncWebServerRequest *request)
     if (request->hasParam("Position", true))
     {
       String value = request->getParam("Position", true)->value();
-      if (isValidFloat(value, syncPosition, 360.0F, -360.0F))
+      if (isValidValue(value, syncPosition, 360.0F, -360.0F))
       {
         allOk = setCmdProcessor("RPOS", value, TCPAPI);
       }

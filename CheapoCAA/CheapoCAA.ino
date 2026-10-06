@@ -9,11 +9,10 @@
 //
 // ******************************************************************
 #include <Arduino.h>
-#include <TimeLib.h>
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
 #include "CCAAWebSrvr.h"
-#include "CCAAVars.h"
+#include "CCAACommon.h"
 #include "CCAARotator.h"
 #include "CCAASetup.h"
 
@@ -22,7 +21,6 @@ char programVersion[] = "0.0.1";  // program version
 
 CCAASetup *theSetup; // main setup class
 CCAARotator *theRotator;
-//ESP32Time *theTime;
 
 // Counters used for time based scheduler in main loop
 int milliCount = 0;
@@ -183,8 +181,7 @@ void loop()
     }
 
     // Do millisec timer items
-    ledTimer(milliCount);
-    
+    ledTimer(milliCount);    
     // End milliseconds check
 
     // Do seconds timer items
@@ -205,20 +202,12 @@ void loop()
 
       // call update motor temperature timer
       updateMotorTempTimer(secCount);
-
       // End Seconds check
 
       // Do minute timer items
       if ((minCount - minLast) != 0)
       {
         minLast = minCount;
-
-        // call weather query timer
-        //weatherQueryTimer(minCount);
-
-        // call update controller timer
-        //controllerUpdateTimer(minCount);
-
       } // End Minutes check
     }
   }

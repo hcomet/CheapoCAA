@@ -13,7 +13,7 @@
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #include "CCAADefines.h"
-#include "CCAAVars.h"
+#include "CCAACommon.h"
 
 #define CCAA_ROTATOR_RATE_JSONARRAY "{\"Rate\":[\"Slow\",\"Medium\",\"FAST\"]}"
 enum rotatorRate
@@ -78,7 +78,7 @@ enum CCAA_ROTATOR_HOME_TYPE
 enum CCAA_ROTATOR_MODE
 {
     CCAA_ROTATOR_MODE_OPERATING = 0, // Normal operating mode
-    CCAA_ROTATOR_MODE_CONFIGURATION   // Configuration mode for setup
+    CCAA_ROTATOR_MODE_CALIBRATION   // Configuration mode for setup
 };
 
 class CCAARotator
@@ -100,7 +100,7 @@ public:
         void setMotorGearTeethCount(int count);
         void setRotatorGearTeethCount(int count);
         void setMicroSteps(int steps);
-        void setRotatorMode(int mode) { this->_rotatorMode = mode; };
+        void setRotatorMode(CCAA_ROTATOR_MODE mode);
         void setRotatorStepAdjustment(long steps);
         void setBacklash(int steps);
         void setRotatorPosition(float position); // Set the current position of the rotator in degrees
@@ -136,7 +136,7 @@ public:
         int getMotorGearTeethCount() { return this->_motorGearTeethCount; };
         int getRotatorGearTeethCount() { return this->_rotatorGearTeethCount; };
         int getMicroSteps() { return this->_microSteps; };
-        int getRotatorMode() { return this->_rotatorMode; };
+        CCAA_ROTATOR_MODE getRotatorMode() { return this->_rotatorMode; };
         long getRotatorStepAdjustment() { return this->_rotatorStepAdjustment; };
         int getBacklash() { return this->_backlash; };
         float getRotatorPosition();
@@ -154,6 +154,7 @@ public:
         float getRotatorActiveZone() { return this->_rotatorActiveDegrees; };
         long getRotatorRawStepsPosition();
         float getRotatorAbsolutePosition();
+        float getRotatorAbsoluteOffset();
         bool getRotatorMoving();
 
         bool rotatorAbortMove();
@@ -176,7 +177,7 @@ private:
         void _calculateAndSetMechanics();
         void _performRotationTo(long targetSteps);
         long _degreesToSteps(float degrees) { return (long)(roundf(degrees * this->_rotatorStepsPerDegree)); };
-        float _stepsToDegrees(long steps) { return (float)((double)steps * this->_rotatorDegreesPerStep); }; 
+        float _stepsToDegrees(long steps) { return (float)((float)steps * this->_rotatorDegreesPerStep); }; 
         long _calculateTargetPositionInSteps(float position);
         float _calculateCurrentPositionInDegrees(long currentPositionInSteps); 
         bool _calculateActiveZone();
@@ -200,7 +201,7 @@ private:
         int _motorGearTeethCount; // Motor Gear Teeth Count
         int _rotatorGearTeethCount; // Rotator Gear Teeth Count
         int _microSteps;               // MICRO STEPS of the stepper motor
-        int _rotatorMode;              // Rotator mode: 0=Operating mode, 1=Configuration mode
+        CCAA_ROTATOR_MODE _rotatorMode; // Rotator mode: 0=Operating mode, 1=Calibration mode
         int _backlash;                 // Backlash in steps
         long _pulleyOffsetSteps;           // Amount of pulley error over 360 degrees in steps
         long _rotatorStepAdjustment;       // Total step adjustment over 360 degrees in steps

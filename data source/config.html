@@ -284,7 +284,7 @@
                     <div class="crdg">
                         <select name="RTMD" id="RTMDS" data-cdc="%RTMD%">
                             <option id="Normal Mode" value="0">Normal Mode</option>
-                            <option id="Configure Mode" value="1">Configure Mode</option>
+                            <option id="Calibration Mode" value="1">Calibration Mode</option>
                         </select>
                     </div>
                 </cfvl>
@@ -454,6 +454,16 @@
                     id="filesize"></span></p>
             <p id="otaerror" class="in30 errorText" display="hidden"></p>
             <h3>Web OTA Update</h3>
+            <div class="cfln">
+                <cfitm>Web OTA URL:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="text" name="UURL" class="cinp" id="UURLI" data-cdc="%UURL%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg"></div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="UURL" disabled>Update</button></cfact>
+            </div>
             <div id="fwUpdateAvailable" display="none" class="in30 dwn10">Release %FWUP% available.
                 Your password is required.
                 <!-- <input type="password" name="FWUP" class="cinp"  id="FWUPI" placeholder="Enter Password"/>

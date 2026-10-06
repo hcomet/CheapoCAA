@@ -135,13 +135,7 @@
     scroll-behavior: auto;
     overflow: auto;
   }
-  aside {
-    grid-area: sidebar;
-    background-color: var(--bg-color);
-    padding: 5px;
-    background-color: var(--color-primary);
-    color: var(--font-reverse-color);
-  }
+  
   footer {
     grid-area: footer;
     padding: 0px;
@@ -150,33 +144,7 @@
     background-color: var(--bg-color);
     text-align: center;
   }
-  .wrapper {
-    max-width: 100%;
-    margin-bottom: 100%;
-    place-self: center;
-    display: grid;
-    grid-gap: 5px;
-    grid-template-columns: 2fr 5fr;
-    grid-template-areas:
-      "header  header"
-      "sidebar content"
-      "footer  footer";
-  }
-
-  @media (min-width: 1025px) {
-    .wrapper {max-width: 60%;}
-  }
-  @media (max-width: 500px) {
-   .wrapper {
-      grid-template-columns: 4fr;
-     grid-template-areas:
-        "header"
-        "content"
-        "sidebar"
-        "footer";
-   }
-  } 
-
+  
   hIcon {
     grid-area: hIcon;
     float: left;
@@ -210,60 +178,7 @@
     grid-template-areas:
       "hIcon  hTitle logoutIcon";
   }
-
-  .weatherIcon {
-    width: 100px;
-    margin: 10px auto;
-    background-color: var(--color-hover);
-    border-radius: 5px;
-  }
-
-  .weatherDesc {
-    max-width: 200px;
-    margin: 10px auto;
-    text-align: center;
-  }
-
-  .locName, .locCoord, .queryLocName {
-    max-width: 200px;
-    margin: 5px auto;
-    text-align: center;
-  }
-
-  .locName {
-    font-weight: bold;
-    font-size: larger;
-  }
-
-  .queryLocName {
-    font-size: smaller;
-  }
-
-  wrgt {
-    grid-area: wrgt;
-    padding: 0px;
-    margin-top: 0px;
-    margin-bottom: 0px;
-  }
-
-  wrgv {
-    grid-area: wrgv;
-    text-align: right;
-    padding: 0px;
-    margin-top: 0px;
-    margin-bottom: 0px;
-  }
-
-  .wrg {
-    max-width: 200px;
-    display: grid;
-    margin: 5px auto;
-    grid-gap: 5px;
-    grid-template-columns: 2fr 1fr;
-    grid-template-areas:
-      "wrgt  wrgv";
-  }
-
+  
   hr.footerThr {
     border-top: 2px solid var(--color-primary);
     margin-top: 0px;
@@ -282,65 +197,10 @@
     color: var(--color-grey);
   }
 
-
   input[type=file] {
     height: 35px;
   }
-
-  dbi {
-    grid-area: dbi;
-    text-align: right;
-    font-weight: bold;
-    vertical-align: bottom;
-    padding: 0px;
-    margin-top: 0px;
-    margin-bottom: 0px;
-  }
-
-  dbv {
-    grid-area: dbv;
-    text-align: left;
-    vertical-align: bottom;
-    padding: 0px;
-    margin-top: 0px;
-    margin-bottom: 0px;
-  }
-
-  dba {
-    grid-area: dba;
-    text-align: center;
-    padding: 0px;
-    margin-top: 0px;
-    margin-bottom: 0px;
-  }
-
-  .dashboard {
-    display: grid;
-    vertical-align: bottom;
-    height: auto;
-    margin: 2px auto 2px 2px;
-    padding-left: 0px;
-    grid-gap: 5px;
-    grid-template-columns: 6fr 4fr 1fr;
-    grid-template-areas:
-      "dbi  dbv dba"; 
-  }
-
-  .reading {
-    text-align: right;
-    max-width: 50px;
-    padding: 0px;
-    margin-top: 0px;
-    margin-bottom: 0px;
-  }
-
-  .setting {
-    text-align: left;
-    padding: 0px;
-    margin-top: 0px;
-    margin-bottom: 0px;
-  }
-
+  
   cfitm, cfvl, cfcmt, cfact {
     padding: 0px;
     margin: auto;
@@ -580,6 +440,7 @@ form#passwordForm {
 
 .homing {
   position: absolute;
+  padding: 0px;
   background-color: green;
   color: white;
   width: 60px;
@@ -589,7 +450,10 @@ form#passwordForm {
   right: 10px;
   z-index: 10;
 }
-.homing:hover {
+.homing:disabled {
+  border-radius: 50%;
+}
+.homing:not(:disabled):hover {
   background-color: darkgreen;
   font-weight: bolder;
 }
@@ -674,4 +538,10 @@ form#passwordForm {
 #second {
     transform-origin: 300px 300px;
     /* transition: transform .5s ease-in-out; */
+}
+
+.warning {
+    color: var(--color-danger);
+    font-weight: bold;
+    text-align: center;
 }

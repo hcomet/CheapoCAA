@@ -15,6 +15,7 @@ var savedPositionsExist = false;
 var reloadSavedPositions = false;
 var blockReloadSavedPositions = true;
 var absolutePositionOffset = 0.0;
+var eStopApplied = false;
 
 // ----------------------------------------------------------------------------
 // Initialization
@@ -27,13 +28,13 @@ function onLoad(event) {
     var movingElement = document.getElementById("RMVGH");
     var flipRotatorElement = document.getElementById("flipRotatorBox");  
     var savedPosElement = document.getElementById("SSVDPOSS");
+    var warnCalibrationMode = document.getElementById("rotatorModeWarning");
     //var cameraBox = document.getElementById("cameraBox")
     if (document.getElementById("RHOM")) {
         homeButtonPresent = true;
     }
     if (document.getElementById("loader")) {
         document.getElementById("loader").style.display = "block";
-        initButtons();
     }
     document.addEventListener('keydown', function (event) {
         if (event.ctrlKey && (event.key === 'z')) {
@@ -66,30 +67,29 @@ function onLoad(event) {
         updateAbsoluteOffset();
         updateHAndWPointers();
         // if flip is present then Motor temp is possibly present
-        if (document.getElementById("MTPP").dataset.cdc < 0) {
+        if (document.getElementById("MTPPH").dataset.cdc < 0) {
             // Hide the temperature gauge
             document.getElementById("tempGauge").style = "display: none;";
         } else {
-            var motorTemp = removeUnits(document.getElementById("MTP").dataset.cdc);
+            var motorTemp = removeUnits(document.getElementById("MTPH").dataset.cdc);
             
             displayMotorTemp(motorTemp);
             setTimeout(updateMotorTemp(), 30000);
         }
-
+        // => Check
         // if flip is present then must be on the Rotator Controls page
         // set warning for Rotator Mode if needed
         //if (document.getElementById("RTMDH").dataset.cdc != "1") {
         //    document.getElementById("modeWarning").style = "display: none;";
         //}
     }
-    if (homingElement) {
+    if (homingElement && movingElement) {
         if (homingElement.dataset.cdc == "1") {
             document.getElementById("loader").style.display = "block";  
             rotatorIsHoming = true;
             setTimeout(checkIfRotatorHoming, 1500);
-        }
-    }  else if (movingElement) {
-        if (movingElement.dataset.cdc == "1") {
+            
+        } else if (movingElement.dataset.cdc == "1") {
             document.getElementById("loader").style.display = "block";
             rotatorIsMoving = true;
             setTimeout(checkIfRotatorMoving, 1500);
@@ -107,6 +107,18 @@ function onLoad(event) {
         document.getElementById("SSVDPOSX").addEventListener("click", function () { doSavedGoTo(); });
         document.getElementById("DSVDPOSX").addEventListener("click", function () { doSavedDelete(); });
         loadSavedPositions();
+    }
+    if (warnCalibrationMode) {
+        var rotatorMode = document.getElementById("RTMDH");
+        if (rotatorMode.dataset.cdc == "1") {
+            warnCalibrationMode.classList.remove("hidden");
+            document.getElementById("RHOM").textContent = "Calibrate";
+            document.getElementById("RABP").textContent = "Update";
+        }
+    }
+    if (document.getElementById("loader")) {
+        document.getElementById("loader").style.display = "block";
+        initButtons();
     }
 }
 
@@ -173,9 +185,9 @@ function convertHTML(str) {
 // Button handling
 // ----------------------------------------------------------------------------
 
-// Send HTTP request to set the value for the item
-function setValue( item ) {
-    var itemId = item.id;
+// Send HTTP request to update the value for the itemId element
+function updateValue( itemId ) {
+   // var itemId = item.id;
     if (itemId.endsWith("X")) {
         return;  // Ignore the X buttons
     }
@@ -190,6 +202,7 @@ function setValue( item ) {
             var itemId = Object.keys(jsonResponse)[0];
             var inputId = itemId + "I";
             var selectId = itemId + "S";
+            var hiddenId = itemId + "H";
             var value = Object.values(jsonResponse)[0];
 
             if (document.getElementById(inputId)) {
@@ -200,8 +213,14 @@ function setValue( item ) {
                     document.getElementById(inputId).dataset.cdc = convertHTML(value);
             } else if (document.getElementById(selectId)) {
                 document.getElementById(selectId).dataset.cdc = value;
+            } else if (document.getElementById(hiddenId)) {
+                if (document.getElementById(hiddenId).type == "number") {
+                    document.getElementById(hiddenId).dataset.cdc = value;
+                }
+                else
+                    document.getElementById(hiddenId).dataset.cdc = convertHTML(value);
             } else {
-                console.log("No Input or Select found for: " + itemId);
+                console.log("No Input, Select, or Hidden found for: " + itemId);
             }
             refreshCount = refreshCount -1;
 
@@ -221,18 +240,24 @@ function setValue( item ) {
     refreshCount = refreshCount + 1;
 }
 
-// refresh the data for all inputs with cbtn class buttons
+// refresh the data for all inputs with cbtn class buttons or hidden values
 function refreshData() {
     //console.log("***Refresh Data***");
-    allcButtons = [...document.getElementsByClassName("cbtn")];
+    var allHidden = [...document.getElementsByClassName("hiddenValue")];
+    var allcButtons = [...document.getElementsByClassName("cbtn")];
     // console.log(allcButtons);
-    allcButtons.forEach( function(element){setValue(element);} );
+    allcButtons.forEach( function(element){updateValue(element.id);} );
+    allHidden.forEach( function(element){updateValue(element.id.slice(0, -1));} );
+    if (eStopApplied) {
+        document.getElementById("eStopNotification").classList.remove("hidden");
+    } 
 }
 
 function checkIfRotatorMoving() {
     var isMovingCmd = "RMVG";
     var xhr = new XMLHttpRequest();
     var txId = Math.random() * 1000; // Generate a random transaction ID
+    // console.log("Checking if rotator is moving: " + txId);
     xhr.open('POST', "/getvalue", true);
     xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
     xhr.responseType = "json";
@@ -245,9 +270,12 @@ function checkIfRotatorMoving() {
                 var value = Object.values(jsonResponse)[0];
                 if (value == "1") {
                     rotatorIsMoving = true;
+                    // console.log("Rotator is moving: " + txId);
                     setTimeout(updateRotatorPosition, 1500);
                 } else {
                     rotatorIsMoving = false;
+                    // console.log("Rotator is no longer moving: " + txId);
+                    restoreInput();
                     refreshData();
                 }
             } else {
@@ -281,6 +309,7 @@ function checkIfRotatorHoming() {
                         document.getElementById('RHOM').disabled = false;
                     }
                     reloadSavedPositions = savedPositionsExist;
+                    restoreInput();
                     refreshData();
                 }
             } else {
@@ -296,6 +325,10 @@ function updateRotatorPosition() {
     var itemId = "RPOS";
     var xhr = new XMLHttpRequest();
     var txId = Math.random() * 1000; // Generate a random transaction ID
+    if (!document.getElementById("RPOS")) {
+        checkIfRotatorMoving();
+        return;
+    }
     xhr.open('POST', "/getvalue", true);
     xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
     xhr.responseType = "json";
@@ -327,7 +360,14 @@ function sendValue( itemId ) {
     var inputId = itemId + "I";
     var selectId = itemId + "S";
     var value;
-   
+    
+    if (eStopApplied){
+        eStopApplied = false;
+        if (!document.getElementById("eStopNotification").classList.contains("hidden")) {
+            document.getElementById("eStopNotification").classList.add("hidden");
+        }
+    }
+
     if (itemId.endsWith("X")) {
         return;  // Ignore the X buttons
     }
@@ -364,6 +404,7 @@ function sendValue( itemId ) {
         // Set timer to update the rotator position every 1500 msec until movement stops
         let newGotoPosition = parseFloat(value);
         if ((newGotoPosition >= -360.0) && (newGotoPosition <= 360.0)) {
+            blockInput();
             setTimeout(updateRotatorPosition, 1500);
             rotatorIsMoving = true;
         }
@@ -371,6 +412,7 @@ function sendValue( itemId ) {
     if (itemId == "RRST") {
         let newSteps = parseInt(value);
         if (newSteps >= 0) {
+            blockInput();
             setTimeout(updateRotatorPosition, 1500);
             rotatorIsMoving = true;
         }
@@ -428,26 +470,15 @@ function setChangeItem( item ) {
             document.getElementById(itemId).onclick = function() {sendValue(itemId);};};
 
         switch (element.dataset.cdc) {
-            case "Automatic":
-            case "Weather Query": 
-            case "Dew Point":
-            case "Open-Meteo":
             case "Disabled":
             case "0":
                 element.value = 0;
                 break;
             case "Manual":
-            case "External Input":
-            case "Temperature":
-            case "OpenWeather":
-            case "Controller":
             case "1":
                 element.value = 1;
                 break;
             case "Off":
-            case "Midpoint":
-            case "External Source":
-            case "PWM":
             case "2":
                 element.value = 2;
                 break;
@@ -469,12 +500,55 @@ function setChangeItem( item ) {
 
 }
 
+function blockInput() {
+    allcButtons = [...document.getElementsByClassName("cbtn")];
+    allcButtons.forEach( function(item){
+        var itemId = item.id;
+        var inputId = itemId + "I";
+        var selectId = itemId + "S";
+
+        if (document.getElementById(inputId)) {
+            document.getElementById(inputId).disabled = true;
+        } else if (document.getElementById(selectId)) {
+            document.getElementById(selectId).disabled = true;
+        }
+    } );
+    if (homeButtonPresent) {
+        document.getElementById('RHOM').disabled = true;
+    }
+}
+
+function restoreInput() {
+    allcButtons = [...document.getElementsByClassName("cbtn")];
+    allcButtons.forEach( function(item){
+        var itemId = item.id;
+        var inputId = itemId + "I";
+        var selectId = itemId + "S";
+
+        if (!document.getElementById(itemId).classList.contains("hidden")) {
+            if (document.getElementById(inputId)) {
+                document.getElementById(inputId).disabled = false;
+            } else if (document.getElementById(selectId)) {
+                document.getElementById(selectId).disabled = false;
+            }
+        }
+    } );
+    if (homeButtonPresent) {
+        document.getElementById('RHOM').disabled = false;
+    }
+    if (document.getElementById("loader")) {
+        document.getElementById("loader").style.display = "block";
+    }
+}
+
 function initButtons() {
     allcButtons = [...document.getElementsByClassName("cbtn")];
-// console.log(allcButtons);
+    // console.log(allcButtons);
     allcButtons.forEach( function(element){setChangeItem(element);} );
     if (!(rotatorIsMoving || rotatorIsHoming)) {
         document.getElementById("loader").style.display = "none";
+    } else {
+        blockInput();
     }
     if (reloadSavedPositions) {
         loadSavedPositions();

@@ -15,7 +15,7 @@
 #include <WebAuthentication.h>
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
-#include "CCAAVars.h"
+#include "CCAACommon.h"
 #include "CCAASetup.h"
 #include "CCAARotator.h"
 #include "CCAACommands.h"
@@ -528,6 +528,7 @@ void    CCAASetup::setPasswordHash( String pwdHash )
 }
 
 bool CCAASetup::backupConfig() {
+  // Backup config file first
   File file = LittleFS.open(CCAA_WIFI_CONFIG,FILE_READ);
   if (!file)
   {
@@ -545,6 +546,23 @@ bool CCAASetup::backupConfig() {
 
   }
   file.close();
+
+  // Backup saved positions file
+  file = LittleFS.open(CCAA_SAVE_POSITIONS,FILE_READ);
+  if (!file)
+  {
+    LOG_ERROR("backupConfig", fileSystemError << CCAA_SAVE_POSITIONS << " - File not found, will continue with FW update.");
+  }
+  else
+  {
+    DeserializationError error = deserializeJson(this->_backupSavedPositions, file);
+    if (error)
+    {
+      LOG_ERROR("backupConfig", deserializationError << CCAA_SAVE_POSITIONS);
+      return false;
+    }
+    file.close();
+  }
   LittleFS.end();
   return true;
 }
@@ -563,6 +581,18 @@ bool CCAASetup::restoreConfig() {
     return false;
   }
   file.close();
+
+  if (!this->_backupSavedPositions.isNull())
+  {
+    file = LittleFS.open(CCAA_SAVE_POSITIONS,FILE_WRITE);
+    if (serializeJson(this->_backupSavedPositions, file) == 0)
+    {
+      LOG_ERROR("restoreConfig", serializationError << CCAA_SAVE_POSITIONS);
+      file.close();
+      return false;
+    }
+    file.close();
+  }
 
   this->setConfigUpdated();
   return this->SaveConfig();
@@ -624,21 +654,6 @@ bool CCAASetup::saveSavedPositions(String savedPositionsJson) {
     return false;
   }
   
-  #if LOG_LEVEL == LOG_LEVEL_DEBUG
-  JsonArray savedPositions = doc["SAVED"];
-  for (JsonVariant item : savedPositions)
-  {
-    String name = item["NAME"].as<String>();
-    float angle = item["ANGLE"].as<float>();
-    int rr = item["RR"].as<int>();
-    int rhmt = item["RHMT"].as<int>();
-    int rhmd = item["RHMD"].as<int>();
-    LOG_DEBUG("saveSavedPositions", "name: " << name
-      << " angle: " << angle << " rr: " << rr << " rhmt: " << rhmt << " rhmd: " << rhmd);    
-  } 
-  LOG_DEBUG("saveSavedPositions", "doc " << savedPositionsJson.c_str());
-  #endif  // LOG_LEVEL == LOG_LEVEL_DEBUG
-
   error = deserializeJson(this->_backupSavedPositions, savedPositionsJson);
   if (error)
   {

@@ -52,14 +52,21 @@ function updateAbsoluteOffset() {
 
 function updateHAndWPointers() {
     if (!(rotatorIsHoming || rotatorIsMoving)) {
-        var wrapPosition = document.getElementById("RWPS").value;
+        var wrapPosition = document.getElementById("RWPS").dataset.cdc;
         var absolutePosition = removeUnits(document.getElementById("RABPI").dataset.cdc);
-        var rotatorPosDegrees = removeUnits(document.getElementById("RPOSI").dataset.cdc);
-        var homePointerDegrees = rotatorPosDegrees - absolutePosition;
+        //var rotatorPosDegrees = removeUnits(document.getElementById("RPOSI").dataset.cdc);
+        var homePointerDegrees = 0 - removeUnits(document.getElementById("RABOH").dataset.cdc);
         var wrapPointerDegrees = 0;
         var activeZoneDegrees = removeUnits(document.getElementById("RACZH").dataset.cdc);
         var wrapZonePath = document.getElementById("wrapZone");
 
+        if (homePointerDegrees < 0) {
+            homePointerDegrees = 360 + homePointerDegrees;
+        } else if (homePointerDegrees > 360) {
+            homePointerDegrees = homePointerDegrees - 360;
+        }
+        // console.log("Absolute position: " + absolutePosition + ", rotatorPosDegrees: " + rotatorPosDegrees + ", homePointerDegrees: " + 
+        //     homePointerDegrees + ", wrapPosition: " + wrapPosition + ", activeZoneDegrees: " + activeZoneDegrees);
         switch (wrapPosition) {
             case "0":
                 wrapPointerDegrees = 0;
@@ -79,8 +86,8 @@ function updateHAndWPointers() {
         }
 
         wrapPointerDegrees = homePointerDegrees - wrapPointerDegrees;
-        //console.log("Rotate homePointer: " + homePointerDegrees);
-        //console.log("Rotate wrapPointer: " + wrapPointerDegrees);
+        // console.log("Rotate homePointer: " + homePointerDegrees);
+        // console.log("Rotate wrapPointer (homePointer - wrapPointer): " + wrapPointerDegrees);
         document.getElementById("homePointer").style.transform="rotate(" + (-1*homePointerDegrees) + "deg)";
         if (homePointerDegrees == wrapPointerDegrees) {
             document.getElementById("wrapPointer").style.transform="rotate(" + (-1*wrapPointerDegrees) + "deg) translate(0px,40px)";
@@ -155,7 +162,7 @@ function updateMotorTemp()
     xhr.onreadystatechange = () => {
         if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
             var jsonResponse = xhr.response;
-            console.log( txId + " JSON Response: ", jsonResponse);
+            // console.log( txId + " JSON Response: ", jsonResponse);
             var itemId = Object.keys(jsonResponse)[0];
             if (itemId == motorTempCmd) {
                 var value = Object.values(jsonResponse)[0];
@@ -191,7 +198,7 @@ function homeRotator() {
     }
  }
 function emergencyStop() {
-    if (confirm("Confirm STOP movement")) {
+    //if (confirm("Confirm STOP movement")) {
         var xhr = new XMLHttpRequest();
         xhr.open('POST', "/setvalue", true);
         xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
@@ -199,11 +206,12 @@ function emergencyStop() {
         xhr.onreadystatechange = () => {
             // Call a function when the state changes.
             if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
-            refreshData();
+                eStopApplied = true;
+                refreshData();
             }
         };
         xhr.send("RABM=NOW");
-    }
+    //}
  }
 
 var savedPosJson = {};
@@ -252,9 +260,9 @@ async function loadSavedPositions() {
     }
     // If json file blank or incomplete setup the defaults for some items
    
-    console.log(response);
-    console.log(savedPosJson);
-    console.log(savedPosInfo);
+    // console.log(response);
+    // console.log(savedPosJson);
+    // console.log(savedPosInfo);
     for (var i = savedPosGoTo.options.length-1; i >= 0; i--) {
       savedPosGoTo.remove(i);
     }
@@ -322,14 +330,14 @@ function addSavedPosition() {
 
     savedPosJson.SAVED.push(newSavedPos);
 
-    console.log("New added Saved Pos: " + savedPosJson);
+    // console.log("New added Saved Pos: " + savedPosJson);
     document.getElementById("loader").style.display = "block";
     var xhr = new XMLHttpRequest();
     xhr.open("POST", "/setsavedpos", true);
     xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
     xhr.onreadystatechange = function() {
         if (xhr.readyState == 4 && xhr.status == 200) {
-            //console.log("Call loadWifi");
+            //console.log("Call loadSavedPositions");
             loadSavedPositions();
         }
     };
@@ -338,7 +346,7 @@ function addSavedPosition() {
 async function doSavedGoTo() {
     var savedPosGoTo = document.getElementById("SSVDPOSS");
     var index = savedPosGoTo.value;
-    var rotatorOneDegreeInSteps = Number(document.getElementById("RSTR").dataset.cdc/360.0);
+    var rotatorOneDegreeInSteps = Number(document.getElementById("RSTRH").dataset.cdc/360.0);
     var currentRHOS = document.getElementById("RHOSI").dataset.cdc;
     
     const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
@@ -349,7 +357,7 @@ async function doSavedGoTo() {
         document.getElementById("SSVDPOSX").disabled = true;
         return;
     }
-    console.log("1 degree: " + rotatorOneDegreeInSteps + " steps, current RHOS: " + currentRHOS + " saved RHOS: " + savedPosInfo[index-1].RHOS);
+    // console.log("1 degree: " + rotatorOneDegreeInSteps + " steps, current RHOS: " + currentRHOS + " saved RHOS: " + savedPosInfo[index-1].RHOS);
     if (Math.abs(savedPosInfo[index-1].RHOS - currentRHOS) > rotatorOneDegreeInSteps) {
         if (!confirm("Current rotator home offset," + currentRHOS + 
                 " steps, is more than 1 degree different from the saved position home offset," + 
@@ -386,13 +394,13 @@ function doSavedDelete() {
     }
     document.getElementById("loader").style.display = "block";
     savedPosJson.SAVED.splice(index-1, 1);
-    console.log("Deleted Saved Pos: " + savedPosJson);
+    // console.log("Deleted Saved Pos: " + savedPosJson);
     var xhr = new XMLHttpRequest();
     xhr.open("POST", "/setsavedpos", true);
     xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
     xhr.onreadystatechange = function() {
         if (xhr.readyState == 4 && xhr.status == 200) {
-            //console.log("Call loadWifi");
+            //console.log("Call loadSavedPositions");
             loadSavedPositions();
         }
     };

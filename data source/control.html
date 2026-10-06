@@ -18,12 +18,14 @@
         </header>
         <main>
             <div class="hidden"> <!-- Set of items with values needed for JS to work but do not display-->
-                <input type="number" id="RMVGH" data-cdc="%RMVG%" /> <!-- Rotator Moving -->
-                <input type="number" id="RHMGH" data-cdc="%RHMG%" /> <!-- Rotator Homing -->
-                <input type="number" id="MTPP" data-cdc="%MTPP%" /> <!-- Motor Temperature Sensor PIN -->
-                <input type="number" id="MTP" data-cdc="%MTP%" /> <!-- Motor Temperature -->
-                <input type="number" id="RACZH" data-cdc="%RACZ%" /> <!-- Rotator Active Zone -->
-                <input type="number" id="RSTR" data-cdc="%RSTR%" /> <!-- Rotator Steps Per Rotation -->
+                <input type="number" id="RMVGH" class="hidenValue" data-cdc="%RMVG%" disabled/> <!-- Rotator Moving -->
+                <input type="number" id="RHMGH" class="hiddenValue" data-cdc="%RHMG%" disabled/> <!-- Rotator Homing -->
+                <input type="number" id="MTPPH" class="hiddenValue" data-cdc="%MTPP%" disabled/> <!-- Motor Temperature Sensor PIN -->
+                <input type="number" id="MTPH" class="hiddenValue" data-cdc="%MTP%" disabled/> <!-- Motor Temperature -->
+                <input type="number" id="RACZH" class="hiddenValue" data-cdc="%RACZ%" disabled/> <!-- Rotator Active Zone -->
+                <input type="number" id="RSTRH" class="hiddenValue" data-cdc="%RSTR%" disabled/> <!-- Rotator Steps Per Rotation -->
+                <input type="number" id="RABOH" class="hiddenValue" data-cdc="%RABO%" disabled/> <!-- Rotator Absolute Offset -->
+                <input type="number" id="RTMDH" class="hiddenValue" data-cdc="%RTMD%" disabled/> <!-- Rotator Operating Mode -->
             </div>
             <div class="rotatorBox">
                 <button type="button" class="homing" id="RHOM" onclick="homeRotator()">Home</button>
@@ -97,6 +99,12 @@
                     <label for="0">Check to flip.</label>
                 </span>
             </div><!-- .rotatorbox -->
+            <div class="warning hidden" id="rotatorModeWarning">
+                <h2><strong>Warning:</strong> Rotator in Calibration Mode</h2>
+            </div>
+            <div class="warning hidden" id="eStopNotification">
+                <h2><strong>Notification:</strong> Emergency Stop Applied</h2>
+            </div>
             <hr class="confighr" />
             <h2>Rotator Positioning</h2>
             <div class="cfln">

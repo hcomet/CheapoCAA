@@ -54,6 +54,7 @@
 #define CCAA_DEFAULT_ROTATOR_ACTIVE_DEGREES 390.0F // Number of degrees the rotator can move centered opposite the wrap position
 #define CCAA_DEFAULT_MICRO_SWITCH_DEGREES 7.5F // Width of one slope of the micro switch stop on the rotator pulley in degrees.
 #define MAXIMUM_GPIO_PIN_NUMBER 48 // Maximum GPIO pin number for ESP32 S3
+#define CCAA_DISABLE_GPIO_PIN -1 // Disable function associated with GPIO pin
 
 // *************************************************************************************
 // Builtin LED or other pin to use for Status LED.
@@ -138,42 +139,6 @@
 #ifdef CCAA_ENABLE_HTTP_OTA
 #define CCAA_NO_FW_UPDATE_RESPONSE "NOFWUPDATE"
 #define CCAA_HTTP_OTA_ROOT_CA_FILE "/root_ca.pem"     // Can be placed in the data partition to override the default below
-#define WEB_OTA_ROOT_CA \
-"-----BEGIN CERTIFICATE-----\n" \
-"MIIF3jCCA8agAwIBAgIQAf1tMPyjylGoG7xkDjUDLTANBgkqhkiG9w0BAQwFADCB\n" \
-"iDELMAkGA1UEBhMCVVMxEzARBgNVBAgTCk5ldyBKZXJzZXkxFDASBgNVBAcTC0pl\n" \
-"cnNleSBDaXR5MR4wHAYDVQQKExVUaGUgVVNFUlRSVVNUIE5ldHdvcmsxLjAsBgNV\n" \
-"BAMTJVVTRVJUcnVzdCBSU0EgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkwHhcNMTAw\n" \
-"MjAxMDAwMDAwWhcNMzgwMTE4MjM1OTU5WjCBiDELMAkGA1UEBhMCVVMxEzARBgNV\n" \
-"BAgTCk5ldyBKZXJzZXkxFDASBgNVBAcTC0plcnNleSBDaXR5MR4wHAYDVQQKExVU\n" \
-"aGUgVVNFUlRSVVNUIE5ldHdvcmsxLjAsBgNVBAMTJVVTRVJUcnVzdCBSU0EgQ2Vy\n" \
-"dGlmaWNhdGlvbiBBdXRob3JpdHkwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIK\n" \
-"AoICAQCAEmUXNg7D2wiz0KxXDXbtzSfTTK1Qg2HiqiBNCS1kCdzOiZ/MPans9s/B\n" \
-"3PHTsdZ7NygRK0faOca8Ohm0X6a9fZ2jY0K2dvKpOyuR+OJv0OwWIJAJPuLodMkY\n" \
-"tJHUYmTbf6MG8YgYapAiPLz+E/CHFHv25B+O1ORRxhFnRghRy4YUVD+8M/5+bJz/\n" \
-"Fp0YvVGONaanZshyZ9shZrHUm3gDwFA66Mzw3LyeTP6vBZY1H1dat//O+T23LLb2\n" \
-"VN3I5xI6Ta5MirdcmrS3ID3KfyI0rn47aGYBROcBTkZTmzNg95S+UzeQc0PzMsNT\n" \
-"79uq/nROacdrjGCT3sTHDN/hMq7MkztReJVni+49Vv4M0GkPGw/zJSZrM233bkf6\n" \
-"c0Plfg6lZrEpfDKEY1WJxA3Bk1QwGROs0303p+tdOmw1XNtB1xLaqUkL39iAigmT\n" \
-"Yo61Zs8liM2EuLE/pDkP2QKe6xJMlXzzawWpXhaDzLhn4ugTncxbgtNMs+1b/97l\n" \
-"c6wjOy0AvzVVdAlJ2ElYGn+SNuZRkg7zJn0cTRe8yexDJtC/QV9AqURE9JnnV4ee\n" \
-"UB9XVKg+/XRjL7FQZQnmWEIuQxpMtPAlR1n6BB6T1CZGSlCBst6+eLf8ZxXhyVeE\n" \
-"Hg9j1uliutZfVS7qXMYoCAQlObgOK6nyTJccBz8NUvXt7y+CDwIDAQABo0IwQDAd\n" \
-"BgNVHQ4EFgQUU3m/WqorSs9UgOHYm8Cd8rIDZsswDgYDVR0PAQH/BAQDAgEGMA8G\n" \
-"A1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQEMBQADggIBAFzUfA3P9wF9QZllDHPF\n" \
-"Up/L+M+ZBn8b2kMVn54CVVeWFPFSPCeHlCjtHzoBN6J2/FNQwISbxmtOuowhT6KO\n" \
-"VWKR82kV2LyI48SqC/3vqOlLVSoGIG1VeCkZ7l8wXEskEVX/JJpuXior7gtNn3/3\n" \
-"ATiUFJVDBwn7YKnuHKsSjKCaXqeYalltiz8I+8jRRa8YFWSQEg9zKC7F4iRO/Fjs\n" \
-"8PRF/iKz6y+O0tlFYQXBl2+odnKPi4w2r78NBc5xjeambx9spnFixdjQg3IM8WcR\n" \
-"iQycE0xyNN+81XHfqnHd4blsjDwSXWXavVcStkNr/+XeTWYRUc+ZruwXtuhxkYze\n" \
-"Sf7dNXGiFSeUHM9h4ya7b6NnJSFd5t0dCy5oGzuCr+yDZ4XUmFF0sbmZgIn/f3gZ\n" \
-"XHlKYC6SQK5MNyosycdiyA5d9zZbyuAlJQG03RoHnHcAP9Dc1ew91Pq7P8yF1m9/\n" \
-"qS3fuQL39ZeatTXaw2ewh0qpKJ4jjv9cJ2vhsE/zB+4ALtRZh8tSQZXq9EfX7mRB\n" \
-"VXyNWQKV3WKdwrnuWih0hKWbt5DHDAff9Yk2dDLWKMGwsAvgnEzDHNb842m1R0aB\n" \
-"L6KCq9NjRHDEjf8tM7qtj3u1cIiuPhnPQCjY/MiQu12ZIvVS5ljFH4gxQ+6IHdfG\n" \
-"jjxDah2nGN59PRbxYvnKkKj9\n" \
-"-----END CERTIFICATE-----\n" \
-""
 #else
 #define CCAA_NO_FW_UPDATE_RESPONSE "NOSUPPORT"
 #endif  // CCAA_ENABLE_HTTP_OTA
@@ -238,10 +203,11 @@
 #define CCAA_CMD_RHOP 43 // Rotator Home on Power Up (0 = false, 1 = true)
 #define CCAA_CMD_RHMG 44 // Rotator currently homing (0 = Not Homing, 1 = Homing)
 #define CCAA_CMD_RACZ 45 // Rotator Active Zone in degrees
+#define CCAA_CMD_RABO 46 // Rotator Offset of Absolute Position versus Rotator Position in degrees
 #define CCAA_CMD_RABM 49 // Rotator Abort Move
 #define CCAA_CMD_PWDH 50   // Password Hash
-#define CCAA_CMD_LEDH 51   // Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
-#define CCAA_CMD_FWUP 52   // Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
+#define CCAA_CMD_LEDH 51   // Status LED High, if 1 then HIGH = 1 if 0 then HIGH = 0 (LOW is opposite)
+#define CCAA_CMD_FWUP 52   // Firmware Update GET returns 1=yes 0=no POST initiates update PWD Hash required
 #define CCAA_CMD_UURL 53   // Update URL - points to the HTTP OTA update manifest.json
 #define CCAA_CMD_TCPS 55   // TCP API Server State (0 = Off, 1 = On) - default On
 #define CCAA_CMD_TCPP 56   // TCP API Server port - default 58000
@@ -260,7 +226,7 @@
 // *************************************************************************************
 
 #define LOG_LEVEL LOG_LEVEL_INFO
-//#define LOG_FILTER "setupServers,handleAlpacaManagement,processAlpacaGetCommand,processAlpacaPutCommand,isValidFloat"
+//#define LOG_FILTER "setupServers,handleAlpacaManagement,processAlpacaGetCommand,processAlpacaPutCommand,isValidValue"
 //#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
 
 /* LOG_FORMATTING can be set to LOG_FORMATTING_HMS, LOG_FORMATTING_MILLIS or LOG_FORMATTING_NOTIME

@@ -9,7 +9,7 @@
 #include <Arduino.h>
 #include <map>
 #include "CCAADefines.h"
-#include "CCAAVars.h"
+#include "CCAACommon.h"
 
 struct CCAACommand
 {
