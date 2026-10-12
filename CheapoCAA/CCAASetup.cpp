@@ -188,7 +188,7 @@ bool CCAASetup::LoadConfig(void)
     LOG_DEBUG("LoadConfig", "From config file: " << file.name() << " Key: " << kv.key().c_str() << " Value: " << kv.value().as<const char *>());
     if (!kv.value().isNull())
     {
-      std::map<std::string, CCAACommand>::const_iterator pos = CCAACommands.find(kv.key().c_str());
+      std::unordered_map<std::string, CCAACommand>::const_iterator pos = CCAACommands.find(kv.key().c_str());
       if (pos != CCAACommands.end()) 
       {
         bool loadValue = pos->second.saveToConfig;

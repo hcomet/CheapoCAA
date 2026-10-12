@@ -157,66 +157,6 @@
 #define CCAA_BLANK ""
 
 // *************************************************************************************
-// CheapoCAA Commands
-// *************************************************************************************
-#define CCAA_CMD_TMFL 0   // Filelist
-#define CCAA_CMD_FW 1    // firmware version
-#define CCAA_CMD_HP 2    // Heap size
-#define CCAA_CMD_LFS 3   // LittleFS remaining space
-#define CCAA_CMD_UPT 4  // Uptime
-#define CCAA_CMD_LEDP 5   // Status LED GPIO pin
-#define CCAA_CMD_STPP 6 // STEP GPIO pin
-#define CCAA_CMD_DIRP 7 // DIR GPIO pin
-#define CCAA_CMD_ENP  8 // EN GPIO pin
-#define CCAA_CMD_TXP  9 // Hardware Serial TX GPIO pin
-#define CCAA_CMD_RXP  10 // Hardware Serial RX GPIO pin
-#define CCAA_CMD_MTPP 11 // Motor Temperature Sensor GPIO pin
-#define CCAA_CMD_MTP 12 // Motor Temperature (degrees C)
-#define CCAA_CMD_WIFI 13  // WIFI mode AP (Access Point) or STA (Station Mode)
-#define CCAA_CMD_IP 14    // IP Address
-#define CCAA_CMD_HN 15    // Host name
-#define CCAA_CMD_RCUR 16 // Driver Run Current (0-100)
-#define CCAA_CMD_HCUR 17 // Driver Hold Current (0-100)
-#define CCAA_CMD_RSTR 18     // Rotator Steps per full rotation (Calculated)
-#define CCAA_CMD_MSTS 19 // Motor Steps for one full rotation
-#define CCAA_CMD_MGTC 20 // Motor Gear Teeth Count
-#define CCAA_CMD_RGTC 21 // Rotator Gear Teeth Count
-#define CCAA_CMD_RGR 22 // Gear Ratio of stepper motor to rotator
-#define CCAA_CMD_MCST 23 // Micro Steps of the stepper motor
-#define CCAA_CMD_RTMD 24 // Rotator Mode: 0=Normal, 1=Setup
-#define CCAA_CMD_SADJ 25 // Rotator Step Adjustment in steps
-#define CCAA_CMD_BKLS 27 // Backlash in steps
-#define CCAA_CMD_RPOS 28 // Rotator Position in degrees
-#define CCAA_CMD_RWP 29 // Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME) 
-#define CCAA_CMD_RHOM 30 // Home Rotator NOW - parameter does not matter (No getter)
-#define CCAA_CMD_RMSP 31 // Rotator Micro Switch Pin
-#define CCAA_CMD_RSPD 33 // Rotator Speed: High, Medium, Low (0-2)
-#define CCAA_CMD_RACC 34 // Rotator Acceleration: High, Medium, Low (0-2)
-#define CCAA_CMD_RR 35 // Rotator Reverse (0 = Normal, 1 = Reverse)
-#define CCAA_CMD_RGTP 36 // Rotator go to position (degrees)
-#define CCAA_CMD_RRST 37 // Rotator Raw Steps (Get for value, Set move to value position in steps)
-#define CCAA_CMD_RABP 38 // Rotator Absolute Position (Get for value, Set move to value position in degrees)
-#define CCAA_CMD_RMVG 39 // Rotator moving (0 = Not Moving, 1 = Moving)
-#define CCAA_CMD_RHMT 40 // Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
-#define CCAA_CMD_RHMD 41 // Rotator Home Direction (0 = Same as rotator, 1 = Opposite)
-#define CCAA_CMD_RHOS 42 // Rotator Home Offset (in steps)
-#define CCAA_CMD_RHOP 43 // Rotator Home on Power Up (0 = false, 1 = true)
-#define CCAA_CMD_RHMG 44 // Rotator currently homing (0 = Not Homing, 1 = Homing)
-#define CCAA_CMD_RACZ 45 // Rotator Active Zone in degrees
-#define CCAA_CMD_RABO 46 // Rotator Offset of Absolute Position versus Rotator Position in degrees
-#define CCAA_CMD_RABM 49 // Rotator Abort Move
-#define CCAA_CMD_PWDH 50   // Password Hash
-#define CCAA_CMD_LEDH 51   // Status LED High, if 1 then HIGH = 1 if 0 then HIGH = 0 (LOW is opposite)
-#define CCAA_CMD_FWUP 52   // Firmware Update GET returns 1=yes 0=no POST initiates update PWD Hash required
-#define CCAA_CMD_UURL 53   // Update URL - points to the HTTP OTA update manifest.json
-#define CCAA_CMD_TCPS 55   // TCP API Server State (0 = Off, 1 = On) - default On
-#define CCAA_CMD_TCPP 56   // TCP API Server port - default 58000
-#define CCAA_CMD_ALPS 60   // Ascom Alpaca Server State (0 = Off, 1 = On) - default Off
-#define CCAA_CMD_ALPU 61   // Ascom Alpaca Server UDP Discovery Port (unsigned int) - default 32227
-#define CCAA_CMD_ALPP 62   // Ascom Alpaca Server Port (unsigned int) - default 11111
-#define CCAA_CMD_ALDI 63   // Ascom Alpaca unique Device ID - string representation of the ESP32 MAC
-
-// *************************************************************************************
 // Defines for Logging via EasyLogger
 // This LOG_LEVEL can be set to LOG_LEVEL_EMERGENCY, LOG_LEVEL_ALERT, LOG_LEVEL_CRITICAL
 // LOG_LEVEL_ERROR, LOG_LEVEL_WARNING, LOG_LEVEL_NOTICE, LOG_LEVEL_INFO, LOG_LEVEL_DEBUG

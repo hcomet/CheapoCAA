@@ -7,7 +7,7 @@
 #include <Arduino.h>
 #include "FS.h"
 #include <LittleFS.h>
-#include <map>
+#include <unordered_map>
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
 #include "CCAARotator.h"
@@ -19,7 +19,7 @@
 // ******************************************************************
 // CheapoCAA Command map
 // ******************************************************************
-std::map<std::string, CCAACommand> CCAACommands = {
+std::unordered_map<std::string, CCAACommand> CCAACommands = {
   {"TMFL", {CCAA_CMD_TMFL, 0, CCAA_UNITS_NONE}},   // 0 - Filelist
   {"FW", {CCAA_CMD_FW, 1, CCAA_UNITS_NONE}},   // 1 - firmware version
   {"HP", {CCAA_CMD_HP, 0, CCAA_UNITS_NONE}},   // 2 - Heap size

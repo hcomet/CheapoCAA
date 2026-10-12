@@ -456,6 +456,8 @@ float CCAARotator::getRotatorPosition() {
     return this->_rotatorPosition; 
 }
 
+// Rotator direction is controlled by the TMC2209 driver. This alows all the movement and postion calculations to assume
+// only a forward direction. The driver will invert the direction if needed.
 void CCAARotator::setRotatorReverse(int reverse)
 {
     bool previousDirection = this->_rotatorReverseDirection;
