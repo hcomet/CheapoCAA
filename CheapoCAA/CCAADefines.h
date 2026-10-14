@@ -50,7 +50,7 @@
 #define CCAA_DEFAULT_HOMING_SWITCH_RELEASE_STEPS 100L // Default steps to move away to guarantee the micro switch is released when homing
 #define CCAA_DEFAULT_ROTATOR_HOME_TYPE CCAA_ROTATOR_HOME_TO_ZERO // Default home type (0 = Zero, 1 = Offset, 2 = Determine)
 #define CCAA_DEFAULT_ROTATOR_HOME_ON_POWER_UP false // Default home on power up (true = home on power up, false = do not home on power up)
-#define CCAA_DEFAULT_ROTATOR_WRAP_POSITION CCAA_ROTATOR_WRAP_180_DEGREES // Default wrap position (0 = 0 degrees, 1 = 90 degrees, 2 = 180 degrees, 3 = 270 degrees)
+#define CCAA_DEFAULT_ROTATOR_WRAP_POSITION 180.0F // Default wrap position (0.0F to 360.0F) to prevent wire wrapping
 #define CCAA_DEFAULT_ROTATOR_ACTIVE_DEGREES 390.0F // Number of degrees the rotator can move centered opposite the wrap position
 #define CCAA_DEFAULT_MICRO_SWITCH_DEGREES 7.5F // Width of one slope of the micro switch stop on the rotator pulley in degrees.
 #define MAXIMUM_GPIO_PIN_NUMBER 48 // Maximum GPIO pin number for ESP32 S3
@@ -166,7 +166,7 @@
 // *************************************************************************************
 
 #define LOG_LEVEL LOG_LEVEL_INFO
-//#define LOG_FILTER "setupServers,handleAlpacaManagement,processAlpacaGetCommand,processAlpacaPutCommand,isValidValue"
+//#define LOG_FILTER "_testPositionInActiveZone,_calculateActiveZone,setRotatorActiveZone,setRotatorWrapPosition"
 //#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
 
 /* LOG_FORMATTING can be set to LOG_FORMATTING_HMS, LOG_FORMATTING_MILLIS or LOG_FORMATTING_NOTIME

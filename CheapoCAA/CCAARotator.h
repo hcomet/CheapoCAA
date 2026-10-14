@@ -108,7 +108,7 @@ public:
         void setRotatorAcceleration(int acceleration);
         void setRotatorReverse(int reverse);
         void setMoveToPosition(float position);
-        void setRotatorWrapPosition(CCAA_ROTATOR_WRAP_POSITION wrapPosition);
+        void setRotatorWrapPosition(float wrapPosition);
         void setCurrentAsHomePosition();
         void setRotatorHome(void);
         void setRotatorHomeType(CCAA_ROTATOR_HOME_TYPE homeType);
@@ -145,7 +145,7 @@ public:
         int getRotatorAcceleration() { return this->_rotatorAcceleration; };
         int getRotatorReverse() { return (int)this->_rotatorReverseDirection; };
         long getRotatorStepsPerRotation() { return this->_rotatorStepsPerRotation; };
-        CCAA_ROTATOR_WRAP_POSITION getRotatorWrapPosition() { return this->_rotatorWrapPosition; };
+        float getRotatorWrapPosition() { return this->_rotatorWrapPosition; };
         CCAA_ROTATOR_HOME_TYPE getRotatorHomeType() { return this->_rotatorHomeType; };
         int getRotatorHomingDirection();
         long getRotatorHomeOffset() { return this->_rotatorHomeOffset; };
@@ -181,7 +181,7 @@ private:
         long _calculateTargetPositionInSteps(float position);
         float _calculateCurrentPositionInDegrees(long currentPositionInSteps); 
         bool _calculateActiveZone();
-        bool _testPositionInZone(long position, long zoneStart, long zoneSize);
+        bool _testPositionInActiveZone(long position, long zoneStart, long zoneSize);
         void _targetPositionReachedCallback(long steps);
 
         bool _rotatorEnabled;
@@ -215,7 +215,7 @@ private:
         bool _rotatorReverseDirection; 
         long _rotatorLastDirection; // Last direction of the rotator
         long _homePosition = 0; // Home position in steps
-        CCAA_ROTATOR_WRAP_POSITION _rotatorWrapPosition; // Wrap position to prevent wire wrapping
+        float _rotatorWrapPosition; // Wrap position to prevent wire wrapping
         long _rotatorWrapOffset; // Wire wrap position offset in steps
         float _rotatorAbsolutePosition; // Used before Rotator is enabled to restore offset during enable
         long _rotatorAbsolutePositionOffset; // Absolute position offset in steps

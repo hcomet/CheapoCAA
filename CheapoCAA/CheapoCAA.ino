@@ -89,7 +89,7 @@ void saveConfigTimer(int timeCheck)
     saveConfigLast = timeCheck;
     if (!theSetup->SaveConfig())
     {
-      LOG_ALERT("saveConfigTimer", "Failure to save config file");
+      LOG_DEBUG("saveConfigTimer", "Failure to save config file");
     }
   }
 }

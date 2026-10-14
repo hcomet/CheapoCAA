@@ -324,33 +324,6 @@
                 <cfact><button type="button" class="cbtn" id="BKLS" disabled>Update</button></cfact>
             </div>
             <br/>
-            <h3>Wire Wrap Configuration</h3>
-            <div class="cfln">
-                <cfitm>Wrap location:</cfitm>
-                <cfvl>
-                    <div class="crdg">
-                        <select name="RWP" id="RWPS" data-cdc="%RWP%">
-                            <option id="Wrap 0" value="0">0 Degrees</option>
-                            <option id="Wrap 90" value="1">90 Degrees</option>
-                            <option id="Wrap 180" value="2">180 Degrees</option>
-                            <option id="Wrap 270" value="3">270 Degrees</option>
-                        </select>
-                    </div>
-                </cfvl>
-                <cfact><button type="button" class="cbtn" id="RWP" disabled>Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Active Zone:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" step="1" min="180.0" max="540.0" name="RACZ" class="cinp" id="RACZI" 
-                            data-cdc="%RACZ%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">Degrees</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="RACZ" disabled>Update</button></cfact>
-            </div>
-            <br/>
             <h3>Stepper Driver Configuration</h3>
             <div class="cfln">
                 <cfitm>Driver Run Current:</cfitm>
@@ -505,6 +478,8 @@
                 %LFS%)</div>
         </footer>
     </div>
+    <script src="configJS.js"></script>
+    <script src="cheapoJS.js"></script>
     <script>
         // otaindex.html specific JS
         window.onload = function () { httpOTAAvailability("%FWUP%"); loadWifi(); };
@@ -518,8 +493,6 @@
         document.getElementById("wifiPassword").addEventListener("input", function () { document.getElementById("wifiButton").disabled = false; });
         document.getElementById("hostname").addEventListener("input", function () { document.getElementById("hnButton").disabled = false; });
     </script>
-    <script src="configJS.js"></script>
-    <script src="cheapoJS.js"></script>
 </body>
 
 </html>

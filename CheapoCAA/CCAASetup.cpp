@@ -53,7 +53,7 @@ bool CCAASetup::SaveConfig(void)
 
   if (updateConfig && theRotator->getRotatorMoving())
   {
-    LOG_ALERT("SaveConfig", "Save Config Skipped since Rotator is moving, will save at next timeout.");
+    LOG_DEBUG("SaveConfig", "Save Config Skipped since Rotator is moving, will save at next timeout.");
     return false;
   }
 

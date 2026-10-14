@@ -68,7 +68,7 @@ enum CCAACommandNumbers
     CCAA_CMD_SADJ,      // Rotator Step Adjustment in steps
     CCAA_CMD_BKLS,      // Backlash in steps
     CCAA_CMD_RPOS,      // Rotator Position in degrees
-    CCAA_CMD_RWP,       // Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME)
+    CCAA_CMD_RWP,       // Wrap position to prevent wire wrapping (0 to 360degrees from HOME)
     CCAA_CMD_RHOM,      // Home Rotator NOW - parameter does not matter (No getter)
     CCAA_CMD_RMSP,      // Rotator Micro Switch Pin
     CCAA_CMD_RSPD,      // Rotator Speed: High, Medium, Low (0-2)

@@ -43,8 +43,8 @@ function orientRotatorBox() {
 }
 
 function updateAbsoluteOffset() {
-    var absolutePosition = removeUnits(document.getElementById("RABPI").dataset.cdc);
-    var rotatorPosDegrees = removeUnits(document.getElementById("RPOSI").dataset.cdc);
+    var absolutePosition = +removeUnits(document.getElementById("RABPI").dataset.cdc);
+    var rotatorPosDegrees = +removeUnits(document.getElementById("RPOSI").dataset.cdc);
     
     absolutePositionOffset = absolutePosition - rotatorPosDegrees;
     //console.log("Absolute position offset: " + absolutePositionOffset);
@@ -52,42 +52,24 @@ function updateAbsoluteOffset() {
 
 function updateHAndWPointers() {
     if (!(rotatorIsHoming || rotatorIsMoving)) {
-        var wrapPosition = document.getElementById("RWPS").dataset.cdc;
-        var absolutePosition = removeUnits(document.getElementById("RABPI").dataset.cdc);
-        //var rotatorPosDegrees = removeUnits(document.getElementById("RPOSI").dataset.cdc);
+        var wrapPosition = +removeUnits(document.getElementById("RWPI").dataset.cdc);
+        var absolutePosition = +removeUnits(document.getElementById("RABPI").dataset.cdc);
         var homePointerDegrees = 0 - removeUnits(document.getElementById("RABOH").dataset.cdc);
-        var wrapPointerDegrees = 0;
-        var activeZoneDegrees = removeUnits(document.getElementById("RACZH").dataset.cdc);
-        var wrapZonePath = document.getElementById("wrapZone");
+        var wrapPointerDegrees = 0.0;
+        var activeZoneDegrees = +removeUnits(document.getElementById("RACZH").dataset.cdc);
+        var wrapZonePathElement = document.getElementById("wrapZone");
 
         if (homePointerDegrees < 0) {
             homePointerDegrees = 360 + homePointerDegrees;
         } else if (homePointerDegrees > 360) {
             homePointerDegrees = homePointerDegrees - 360;
         }
-        // console.log("Absolute position: " + absolutePosition + ", rotatorPosDegrees: " + rotatorPosDegrees + ", homePointerDegrees: " + 
-        //     homePointerDegrees + ", wrapPosition: " + wrapPosition + ", activeZoneDegrees: " + activeZoneDegrees);
-        switch (wrapPosition) {
-            case "0":
-                wrapPointerDegrees = 0;
-                break;
-            case "1":
-                wrapPointerDegrees = -90;
-                break;
-            case "2":
-                wrapPointerDegrees = 180;
-                break;
-            case "3":
-                wrapPointerDegrees = 90;
-                break;
-            default:
-                console.log("Invalid wrap position type: " + wrapPosition);
-                break;
-        }
+        console.log("Absolute position: " + absolutePosition + ", homePointerDegrees: " + 
+            homePointerDegrees + ", wrapPosition: " + wrapPosition + ", activeZoneDegrees: " + activeZoneDegrees);
 
-        wrapPointerDegrees = homePointerDegrees - wrapPointerDegrees;
-        // console.log("Rotate homePointer: " + homePointerDegrees);
-        // console.log("Rotate wrapPointer (homePointer - wrapPointer): " + wrapPointerDegrees);
+        wrapPointerDegrees = homePointerDegrees + wrapPosition;
+        console.log("Rotate homePointer: " + homePointerDegrees);
+        console.log("Rotate wrapPointer (homePointer + wrapPointer): " + wrapPointerDegrees);
         document.getElementById("homePointer").style.transform="rotate(" + (-1*homePointerDegrees) + "deg)";
         if (homePointerDegrees == wrapPointerDegrees) {
             document.getElementById("wrapPointer").style.transform="rotate(" + (-1*wrapPointerDegrees) + "deg) translate(0px,40px)";
@@ -101,19 +83,19 @@ function updateHAndWPointers() {
         if (activeZoneDegrees < 360) {
             var startPointx = (210 * Math.cos(((activeZoneDegrees/2)-90) * (Math.PI/180)));
             var startPointy = (210 * Math.sin(((activeZoneDegrees/2)-90) * (Math.PI/180)));
-            wrapZonePath.setAttribute("d", "M" + (300-startPointx) + " " + (300-startPointy) + " A 210 210 0 0 1 " + (300+startPointx) + " " + (300-startPointy));
-            wrapZonePath.setAttribute("stroke", "red");
-            wrapZonePath.setAttribute("stroke-width", "30");
-            wrapZonePath.setAttribute("fill", "none");
-            wrapZonePath.setAttribute('transform', 'rotate(' + -1*wrapPointerDegrees + ' 300 300)')
+            wrapZonePathElement.setAttribute("d", "M" + (300-startPointx) + " " + (300-startPointy) + " A 210 210 0 0 1 " + (300+startPointx) + " " + (300-startPointy));
+            wrapZonePathElement.setAttribute("stroke", "red");
+            wrapZonePathElement.setAttribute("stroke-width", "30");
+            wrapZonePathElement.setAttribute("fill", "none");
+            wrapZonePathElement.setAttribute('transform', 'rotate(' + -1*wrapPointerDegrees + ' 300 300)')
         } else {
             var startPointx = (210 * Math.cos((((activeZoneDegrees-360)/2)-90) * (Math.PI/180)));
             var startPointy = (210 * Math.sin((((activeZoneDegrees-360)/2)-90) * (Math.PI/180)));
-            wrapZonePath.setAttribute("d", "M" + (300-startPointx) + " " + (300+startPointy) + " A 210 210 0 0 1 " + (300+startPointx) + " " + (300+startPointy));
-            wrapZonePath.setAttribute("stroke", "green");
-            wrapZonePath.setAttribute("stroke-width", "30");
-            wrapZonePath.setAttribute("fill", "none");
-            wrapZonePath.setAttribute('transform', 'rotate(' + -1*wrapPointerDegrees + ' 300 300)')
+            wrapZonePathElement.setAttribute("d", "M" + (300-startPointx) + " " + (300+startPointy) + " A 210 210 0 0 1 " + (300+startPointx) + " " + (300+startPointy));
+            wrapZonePathElement.setAttribute("stroke", "green");
+            wrapZonePathElement.setAttribute("stroke-width", "30");
+            wrapZonePathElement.setAttribute("fill", "none");
+            wrapZonePathElement.setAttribute('transform', 'rotate(' + -1*wrapPointerDegrees + ' 300 300)')
         }
     }
 }        

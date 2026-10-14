@@ -524,12 +524,13 @@ function restoreInput() {
         var itemId = item.id;
         var inputId = itemId + "I";
         var selectId = itemId + "S";
-
-        if (!document.getElementById(itemId).classList.contains("hidden")) {
-            if (document.getElementById(inputId)) {
-                document.getElementById(inputId).disabled = false;
-            } else if (document.getElementById(selectId)) {
-                document.getElementById(selectId).disabled = false;
+        if (document.getElementById(itemId)) {
+            if (!document.getElementById(itemId).classList.contains("hidden")) {
+                if (document.getElementById(inputId)) {
+                    document.getElementById(inputId).disabled = false;
+                } else if (document.getElementById(selectId)) {
+                    document.getElementById(selectId).disabled = false;
+                }
             }
         }
     } );

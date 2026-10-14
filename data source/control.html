@@ -252,8 +252,6 @@
             </div>
             <hr class="confighr" />
             <h2>Rotator Homing</h2>
-            
-
             <div class="cfln">
                 <cfitm>Home Type:</cfitm>
                 <cfvl>
@@ -302,21 +300,30 @@
                 </cfvl>
                 <cfact><button type="button" class="cbtn" id="RHOP" disabled>Update</button></cfact>
             </div>
+            <hr class="confighr" />
+            <h2>Wire Wrap Control</h2>
             <div class="cfln">
                 <cfitm>Wrap from Home:</cfitm>
                 <cfvl>
-                    <div class="crdg">
-                        <select name="RWP" id="RWPS" data-cdc="%RWP%">
-                            <option id="Wrap 0" value="0">0 Degrees</option>
-                            <option id="Wrap 90" value="1">90 Degrees</option>
-                            <option id="Wrap 180" value="2">180 Degrees</option>
-                            <option id="Wrap 270" value="3">270 Degrees</option>
-                        </select>
-                    </div>
+                    <div class="crdg"><input type="number" name="RWP" step="10.0" min="0.0" max="360.0" class="cinp" id="RWPI" 
+                            data-cdc="%RWP%" /></div>
                 </cfvl>
+                <cfcmt>
+                    <div class="crdg">Degrees</div>
+                </cfcmt>
                 <cfact><button type="button" class="cbtn" id="RWP" disabled>Update</button></cfact>
             </div>
-
+            <div class="cfln">
+                <cfitm>Active Zone:</cfitm>
+                <cfvl>
+                    <div class="crdg"><input type="number" step="10.0" min="180.0" max="540.0" name="RACZ" class="cinp" id="RACZI" 
+                            data-cdc="%RACZ%" /></div>
+                </cfvl>
+                <cfcmt>
+                    <div class="crdg">Degrees</div>
+                </cfcmt>
+                <cfact><button type="button" class="cbtn" id="RACZ" disabled>Update</button></cfact>
+            </div>
         </main>
         <footer>
             <hr class="footerThr" />

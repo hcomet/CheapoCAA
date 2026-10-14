@@ -49,9 +49,11 @@ CCAARotator::CCAARotator(void)
 {
     // Initialize all rotator motor and driver as disabled
     LOG_DEBUG("CCAARotator::CAARotator", "Setup and configure rotator");
+    this->_rotatorEnabled = false;
     this->stepperEngine = new FastAccelStepperEngine();
     this->stepperEngine->init(0);
     this->driver = new TMC2209();
+    this->driver->disable();
     this->_DriverHoldCurrent = CCAA_DEFAULT_DRIVER_HOLD_CURRENT;
     this->_DriverRunCurrent = CCAA_DEFAULT_DRIVER_RUN_CURRENT;
     this->_dirPin = CCAA_DEFAULT_DRIVER_DIR_PIN;
@@ -73,11 +75,12 @@ CCAARotator::CCAARotator(void)
     this->_rotatorHomeOnPowerUp = false;
     this->_rotatorHomingDirection = CCAA_DEFAULT_ROTATOR_HOMING_DIRECTION;
     this->_rotatorWrapPosition = CCAA_DEFAULT_ROTATOR_WRAP_POSITION;
-    this->_rotatorWrapOffset = this->_stepsToDegrees(CCAA_ROTATOR_WRAP_POSITION_DEGREES[this->_rotatorWrapPosition]);
-    this->_rotatorAbsolutePosition = 0.0F;
+    this->_rotatorWrapOffset = this->_degreesToSteps(this->_rotatorWrapPosition);
+    this->_rotatorAbsolutePosition = CCAA_DEFAULT_ROTATOR_POSITION;
+    this->_rotatorPosition = CCAA_DEFAULT_ROTATOR_POSITION;
     this->_rotatorAbsolutePositionOffset = 0L;
     this->_rotatorActiveDegrees = CCAA_DEFAULT_ROTATOR_ACTIVE_DEGREES; // Set the active degrees
-    this->_rotatorPosition = CCAA_DEFAULT_ROTATOR_POSITION;
+    this->_calculateActiveZone();
     this->_lastMoveToPosition = CCAA_DEFAULT_ROTATOR_POSITION;
     this->_rotatorSpeed = CCAA_DEFAULT_ROTATOR_SPEED;
     this->_rotatorAcceleration = CCAA_DEFAULT_ROTATOR_ACCELERATION;
@@ -87,9 +90,6 @@ CCAARotator::CCAARotator(void)
     this->_rotatorHoming = false; // Initialize homing flag to false
     this->_rotatorCalibrating = false; // Initialize calibrating flag to false
     this->_rotatorHomeNow = false; // Initialize home now flag to false
-    this->_rotatorEnabled = false;
-
-    this->driver->disable();
 
     // Set default temperature sensor pin
     this->_motorTemperatureAvailable = false;
@@ -184,14 +184,16 @@ bool CCAARotator::setEnabled()
         LOG_DEBUG("setEnabled", "Energize and align motor. After position: " << String(this->stepper->getCurrentPosition()) << " steps ");
 
         // Set the Wrap offset based on the selected wrap position
-        this->_rotatorWrapOffset = this->_degreesToSteps(CCAA_ROTATOR_WRAP_POSITION_DEGREES[this->_rotatorWrapPosition]);
+        this->_rotatorWrapOffset = this->_degreesToSteps(this->_rotatorWrapPosition);
         // Recover Absolute position
         this->setRotatorMode(CCAA_ROTATOR_MODE_CALIBRATION); // Temporarily in calibration mode
         this->setRotatorAbsolutePosition(this->_rotatorAbsolutePosition);
         this->setRotatorMode(CCAA_ROTATOR_MODE_OPERATING); // Set back to operating mode
     }
     this->_lastMoveToPosition = this->_rotatorPosition; // Initialize last move to position
-    this->_calculateActiveZone();
+    if (!this->_calculateActiveZone()) {
+        LOG_ERROR("setEnabled", "Active zone calculation failed with active degrees: " << String(this->_rotatorActiveDegrees));
+    }
 
     
     LOG_DEBUG("setEnabled", "Rotator enabled with Stepper and TMC2209 configured");
@@ -239,7 +241,7 @@ void CCAARotator::setMoveToPosition(float position)
 void CCAARotator::_performRotationTo(long targetSteps)
 {
     auto adjustStepRange = [this](long a) -> long {
-        if (a <= 0L) {return a + this->_rotatorStepsPerRotation;}
+        if (a < 0L) {return a + this->_rotatorStepsPerRotation;}
         if (a >= this->_rotatorStepsPerRotation) {return a - this->_rotatorStepsPerRotation;}
         return a; 
     };
@@ -247,7 +249,7 @@ void CCAARotator::_performRotationTo(long targetSteps)
     if (this->isRotatorReady())
     {
         if (((targetSteps >= 0L) && (targetSteps <= this->_rotatorStepsPerRotation) && 
-            (this->_testPositionInZone(targetSteps, this->_rotatorActiveZoneStart, this->_degreesToSteps(this->_rotatorActiveDegrees)))) ||
+            (this->_testPositionInActiveZone(targetSteps, this->_rotatorActiveZoneStart, this->_degreesToSteps(this->_rotatorActiveDegrees)))) ||
             (this->_rotatorMode == CCAA_ROTATOR_MODE_CALIBRATION)) // Check target position is valid or in configure mode
         {
             long currentPosition = this->stepper->getCurrentPosition();
@@ -268,6 +270,12 @@ void CCAARotator::_performRotationTo(long targetSteps)
                 stepsToMove = (this->_rotatorStepsPerRotation - stepsToMove);
                 moveDirection *= -1;
             }
+
+            LOG_DEBUG("_performRotationTo", "Start rotation. Current position: " << String(currentPosition) << " steps, targetSteps: " << String(targetSteps) <<
+                      " steps, stepsToMove: " << String(stepsToMove) << " steps, moveDirection: " << (moveDirection == 1 ? "forward" : "backward") <<
+                      ", activeZoneStart: " << String(this->_rotatorActiveZoneStart) << ", activeZoneEnd: " << String(this->_rotatorActiveZoneEnd) <<
+                      ", wrapPosition: " << String(this->_rotatorWrapPosition) << ", wrapOffset: " << String(this->_rotatorWrapOffset) <<
+                      ", wrapZoneExit: " << String(this->_rotatorWrapZoneExit));
 
             if ((this->_rotatorActiveDegrees > 360.0F) && (this->_rotatorMode == CCAA_ROTATOR_MODE_OPERATING)) {
                 // Active zone is full rotation plus buffer need to handle wrap zones 
@@ -312,6 +320,35 @@ void CCAARotator::_performRotationTo(long targetSteps)
 
             // Check to see if path crosses the wrap position and not a wrap zone move
             if ((!wrapZoneMove) && (this->_rotatorMode == CCAA_ROTATOR_MODE_OPERATING)) {
+                long currentToWrap = adjustStepRange(this->_rotatorWrapOffset - currentPosition);
+                long targetToWrap = adjustStepRange(this->_rotatorWrapOffset - targetSteps);
+                long dirToWrap = (currentToWrap > this->_rotatorStepsPerRotation / 2L) ? -1L : 1L;
+
+                if (currentToWrap > (this->_rotatorStepsPerRotation / 2L)) {
+                    currentToWrap = abs(currentToWrap - this->_rotatorStepsPerRotation);
+                }
+                if (targetToWrap > (this->_rotatorStepsPerRotation / 2L)) {
+                    targetToWrap = abs(targetToWrap - this->_rotatorStepsPerRotation);
+                }
+
+                LOG_DEBUG("_performRotationTo", "Current to wrap: " << currentToWrap << ", Target to wrap: " << targetToWrap << ", Steps to move: " << stepsToMove);
+                if (abs(currentToWrap + targetToWrap - stepsToMove) <= 1) {
+                    // Check for 180 move and make sure we don't move towards the wrap position
+                    if (abs(stepsToMove - (this->_rotatorStepsPerRotation/2)) > 1)
+                    {
+                        LOG_DEBUG("_performRotationTo", "Crossing wrap position (1). Adjusting steps to move.");
+                        stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
+                        moveDirection *= -1;
+                    } else {
+                        if (dirToWrap == moveDirection) {
+                            LOG_DEBUG("_performRotationTo", "Crossing wrap position (2). Adjusting steps to move.");
+                            stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
+                            moveDirection *= -1;
+                        }
+                    }
+                }
+                // => Check
+                /*
                 if (this->_rotatorActiveZoneStart <= this->_rotatorActiveZoneEnd) {
                     if (((moveDirection == 1)) && (currentPosition <= this->_rotatorActiveZoneStart) && (targetSteps >= this->_rotatorActiveZoneEnd)) {
                         LOG_DEBUG("_performRotationTo", "Crossing wrap position (case 1). Adjusting steps to move.");
@@ -333,6 +370,7 @@ void CCAARotator::_performRotationTo(long targetSteps)
                         moveDirection = 1;
                     }
                 }
+                */
             }
             
 
@@ -353,7 +391,7 @@ void CCAARotator::_performRotationTo(long targetSteps)
             this->stepper->move(moveDirection * abs(stepsToMove));
 
             LOG_DEBUG("_performRotationTo", "Current position: " << String(currentPosition) <<
-                      "wrapOffset: " << String(this->_rotatorWrapOffset) << " steps, targetSteps: " << String(targetSteps) <<
+                      " wrapOffset: " << String(this->_rotatorWrapOffset) << " steps, targetSteps: " << String(targetSteps) <<
                       " steps, stepsToMove: " << String(stepsToMove) << " steps), moving " << (moveDirection == 1 ? "forward" : "backward") );
         }
         else
@@ -586,38 +624,45 @@ float CCAARotator::_calculateCurrentPositionInDegrees(long currentPositionInStep
     return position;
 }
 
-void CCAARotator::setRotatorWrapPosition(CCAA_ROTATOR_WRAP_POSITION wrapPosition)
+void CCAARotator::setRotatorWrapPosition(float wrapPosition)
 {
-    CCAA_ROTATOR_WRAP_POSITION previousWrapPosition = this->_rotatorWrapPosition;
+    float previousWrapPosition = this->_rotatorWrapPosition;
 
+    LOG_DEBUG("setRotatorWrapPosition", "wrapPosition: " << wrapPosition);
     if (this->isRotatorBusy())
     {
         LOG_ERROR("setRotatorWrapPosition", rotatorIsBusy);
         return;
     }
-    if (wrapPosition < CCAA_ROTATOR_WRAP_0_DEGREES || wrapPosition > CCAA_ROTATOR_WRAP_270_DEGREES) {
+    if (wrapPosition < 0.0F || wrapPosition > 360.0F) {
         LOG_ERROR("setRotatorWrapPosition", invalidValue << wrapPosition);
         return;
     }   
 
-    if ((wrapPosition == CCAA_ROTATOR_WRAP_0_DEGREES) && (this->_rotatorActiveDegrees < 360.0F)) {
-        LOG_ERROR("setRotatorWrapPosition", "Wrap position cannot be set to 0 degrees when active degrees is less than 360 degrees.");
+    if (((wrapPosition == 0.0F) || (wrapPosition == 360.0F)) && (this->_rotatorActiveDegrees < 360.0F)) {
+        LOG_ERROR("setRotatorWrapPosition", "Wrap position cannot be set to Home position when active degrees is less than 360 degrees.");
         return;
     }
 
-    // Set the home offset in steps
-    this->_rotatorWrapPosition = wrapPosition;
-    this->_rotatorWrapOffset = this->_degreesToSteps(CCAA_ROTATOR_WRAP_POSITION_DEGREES[this->_rotatorWrapPosition]);
-
-    if (!this->_calculateActiveZone()) {
-        LOG_ERROR("setRotatorWrapPosition", "New wrap position cannot be set to: " << wrapPosition << " because active zone calculation failed");
-        this->_rotatorWrapPosition = previousWrapPosition;
-        this->_rotatorWrapOffset = this->_degreesToSteps(CCAA_ROTATOR_WRAP_POSITION_DEGREES[this->_rotatorWrapPosition]);
-        this->_calculateActiveZone();
-        return;
+    if (wrapPosition == 360.0F) {
+        this->_rotatorWrapPosition = 0.0F; // Normalize wrap position to 0 degrees
+    } else {
+        this->_rotatorWrapPosition = wrapPosition;
     }
+    
+    this->_rotatorWrapOffset = this->_degreesToSteps(this->_rotatorWrapPosition);
+    if (this->_rotatorEnabled) {
+        if (!this->_calculateActiveZone()) {
+            LOG_ERROR("setRotatorWrapPosition", "New wrap position cannot be set to: " << wrapPosition << " because active zone calculation failed");
+            this->_rotatorWrapPosition = previousWrapPosition;
+            this->_rotatorWrapOffset = this->_degreesToSteps(this->_rotatorWrapPosition);
+            // => Check
+            // this->_calculateActiveZone();
+            return;
+        }
 
-    LOG_DEBUG("setRotatorWrapPosition", "Wrap offset set to: " << String(this->_rotatorWrapOffset) << " steps");
+        LOG_DEBUG("setRotatorWrapPosition", "Wrap offset set to: " << String(this->_rotatorWrapOffset) << " steps");
+    }
 }
 
 void CCAARotator::setMotorStepsPerRotation(int steps)
@@ -1124,6 +1169,7 @@ void CCAARotator::setRotatorAbsolutePosition(float position)
     if (!this->_rotatorEnabled)
     {
         this->_rotatorAbsolutePosition = position;
+        return;
     }
     if (this->isRotatorBusy())
     {
@@ -1191,7 +1237,7 @@ void CCAARotator::setRotatorRawStepsPosition(long steps)
 bool CCAARotator::_calculateActiveZone()
 {
     long wrapAngleInSteps = this->_degreesToSteps((this->_rotatorActiveDegrees)/2.0F);
-    long ActiveMidPointInSteps = this->_degreesToSteps(CCAA_ROTATOR_WRAP_POSITION_DEGREES[this->_rotatorWrapPosition]) + (this->_rotatorStepsPerRotation/2L);
+    long ActiveMidPointInSteps = this->_degreesToSteps(this->_rotatorWrapPosition) + (this->_rotatorStepsPerRotation/2L);
     long activeStartSteps = ActiveMidPointInSteps - wrapAngleInSteps;
     long activeEndSteps = ActiveMidPointInSteps + wrapAngleInSteps;
     long currentPosition;
@@ -1199,17 +1245,20 @@ bool CCAARotator::_calculateActiveZone()
     if (this->_rotatorEnabled) {
         currentPosition = this->stepper->getCurrentPosition();
     } else {
-        currentPosition = this->_degreesToSteps(this->_rotatorPosition);
+        currentPosition = this->_degreesToSteps(this->_rotatorAbsolutePosition);
     }
+    
+    LOG_DEBUG("_calculateActiveZone", "wrapAngleInSteps: " << wrapAngleInSteps << " ActiveMidPointInSteps: " << ActiveMidPointInSteps << 
+                " activeStartSteps: " << activeStartSteps << " activeEndSteps: " << activeEndSteps << " currentPosition: " << currentPosition);
 
     if (activeStartSteps < 0) {
         activeStartSteps += this->_rotatorStepsPerRotation;
-    } else if (activeStartSteps > this->_rotatorStepsPerRotation) {
+    } else if (activeStartSteps >= this->_rotatorStepsPerRotation) {
         activeStartSteps -= this->_rotatorStepsPerRotation;
     }
     if (activeEndSteps < 0) {
         activeEndSteps += this->_rotatorStepsPerRotation;
-    } else if (activeEndSteps > this->_rotatorStepsPerRotation) {
+    } else if (activeEndSteps >= this->_rotatorStepsPerRotation) {
         activeEndSteps -= this->_rotatorStepsPerRotation;
     }
 
@@ -1219,10 +1268,25 @@ bool CCAARotator::_calculateActiveZone()
         activeEndSteps = temp;
     }
 
-    if (!this->_testPositionInZone(currentPosition, activeStartSteps, this->_degreesToSteps(this->_rotatorActiveDegrees))) {
-        LOG_ERROR("_calculateActiveZone", "Current position: " << String(currentPosition) << " steps is outside the active zone: " 
-                    << String(activeStartSteps) << " to " << String(activeEndSteps) << " steps");
-        return false;
+    if (this->_rotatorActiveDegrees > 360.0F) {
+        // Make sure wrap zone does not include home position (0L)
+        // test active degrees based on area greater than 360 and start/end points swapped
+        long testActiveDegrees = 720.0F - this->_rotatorActiveDegrees;
+        if (!this->_testPositionInActiveZone(0L, activeStartSteps, this->_degreesToSteps(testActiveDegrees)))
+        {
+            LOG_ERROR("_calculateActiveZone", "Home position is inside the wrap zone: " 
+                        << String(activeStartSteps) << " to " << String(activeEndSteps) << " steps");
+            return false;
+        }
+
+    } else {
+        // Make sure neither the current or home position is outside the active zone
+        if ((!this->_testPositionInActiveZone(currentPosition, activeStartSteps, this->_degreesToSteps(this->_rotatorActiveDegrees))) 
+            || (!this->_testPositionInActiveZone(0L, activeStartSteps, this->_degreesToSteps(this->_rotatorActiveDegrees)))) {
+            LOG_ERROR("_calculateActiveZone", "Current position: " << String(currentPosition) << " steps or Home position is outside the active zone: " 
+                        << String(activeStartSteps) << " to " << String(activeEndSteps) << " steps");
+            return false;
+        }
     }
     LOG_DEBUG("_calculateActiveZone", "Active zone calculated: " << String(activeStartSteps) << " to " << String(activeEndSteps) << " steps");
     this->_rotatorActiveZoneStart = activeStartSteps;
@@ -1231,8 +1295,10 @@ bool CCAARotator::_calculateActiveZone()
     return true;
 }
 
-bool CCAARotator::_testPositionInZone(long position, long zoneStart, long zoneSize)
+// Return true if position is within the active zone
+bool CCAARotator::_testPositionInActiveZone(long position, long zoneStart, long zoneSize)
 {
+    LOG_DEBUG("_testPositionInActiveZone", "Position: " << position << " Start: " << zoneStart << " Size: " << zoneSize);
     if ((zoneSize >= this->_rotatorStepsPerRotation) || (this->_rotatorMode == CCAA_ROTATOR_MODE_CALIBRATION)) {
         return true; // Entire rotation is active
     } else {
@@ -1240,7 +1306,11 @@ bool CCAARotator::_testPositionInZone(long position, long zoneStart, long zoneSi
         if (zoneEnd > this->_rotatorStepsPerRotation) {
             zoneEnd -= this->_rotatorStepsPerRotation;
         }
-        if ((position < zoneStart) && (position > zoneEnd)) {
+        if (zoneStart < zoneEnd) {
+            if ((position < zoneStart) || (position > zoneEnd)) {
+                return false; // Position is outside the zone
+            }
+        } else if ((position < zoneStart) && (position > zoneEnd)) {
             return false; // Position is outside the zone
         }
     }
@@ -1376,7 +1446,8 @@ void CCAARotator::setRotatorActiveZone(float degrees)
         if (!this->_calculateActiveZone()) {
             LOG_ERROR("setRotatorActiveDegrees", "Active zone calculation failed with active degrees: " << String(degrees));
             this->_rotatorActiveDegrees = previousActiveDegrees; 
-            this->_calculateActiveZone(); // Recalculate active zone
+            // => Check
+            //this->_calculateActiveZone(); // Recalculate active zone
         }
     }
 }

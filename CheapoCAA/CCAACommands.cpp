@@ -48,7 +48,7 @@ std::unordered_map<std::string, CCAACommand> CCAACommands = {
   {"SADJ", {CCAA_CMD_SADJ, 1, CCAA_UNITS_NONE}},   // 25 - Rotator Step Adjustment in steps
   {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // 27 - Backlash in steps
   {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // 28 - Rotator Position in degrees
-  {"RWP", {CCAA_CMD_RWP, 1, CCAA_UNITS_NONE}},   // 29 - Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME) 
+  {"RWP", {CCAA_CMD_RWP, 1, CCAA_UNITS_DEGREES}},   // 29 - Wrap position to prevent wire wrapping (0 to 360 degrees from HOME) 
   {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // 30 - Home Rotator NOW - parameter does not matter (No getter)
   {"RMSP", {CCAA_CMD_RMSP, 1, CCAA_UNITS_NONE}},   // 31 - Rotator Micro Switch Pin
   {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // 33 - Rotator Speed: High, Medium, Low (0-2)
@@ -106,7 +106,7 @@ cmdResponse getCmdProcessor(const String &var)
     File root = LittleFS.open("/");
     if (!root)
     {
-      LOG_ERROR("processor", "Failed to open directory: /");
+      LOG_ERROR("getCmdProcessor", "Failed to open directory: /");
       return newResponse;
     }
     newResponse.response = String("");
@@ -115,12 +115,12 @@ cmdResponse getCmdProcessor(const String &var)
     {
       if (file.isDirectory())
       {
-        LOG_INFO("processor", "PATH: " << file.path());
+        LOG_DEBUG("getCmdProcessor", "FOLDER: " << file.path());
         newResponse.response += String("<h2>Directory: ") + String(file.path()) + String("</h2>");
       }
       else
       {
-        LOG_INFO("processor", "--FILE: " << file.name() << " tSIZE: " << file.size());
+        LOG_DEBUG("getCmdProcessor", "--FILE: " << file.name() << " tSIZE: " << file.size());
         newResponse.response += String("<div class=\"filelist\"><fileItem1>") + String(file.name()) + String("</fileItem1><fileItem2>") + String(file.size()) + String("B</fileItem2><fileAction1>");
         newResponse.response += String(" <a href=\"./download?file=") + String(file.path()) + String("\" download=\"") + String(file.name()) + String("\">Download</a></fileAction1><fileAction2>");
         newResponse.response += String("<div class=\"danger\" onclick=\"deleteFile('") + String(file.path()) + String("')\" >Delete</div></fileAction2></div></li>");
@@ -299,8 +299,9 @@ cmdResponse getCmdProcessor(const String &var)
   }
   case CCAA_CMD_RWP:
   {
-    // get the wrap postion
-    newResponse.response = String(theRotator->getRotatorWrapPosition());
+    char buf[8] = "";
+    sprintf(buf, "%3.2f", roundFloat(theRotator->getRotatorWrapPosition(), 2));
+    newResponse.response = String(buf);
     break;
   }
   case CCAA_CMD_RMSP:
@@ -686,14 +687,14 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_RWP:
   {
-    int newWrapPosition = 0;
+    float newWrapPosition = 0.0F;
 
-    if (!isValidValue(newValue, newWrapPosition, CCAA_ROTATOR_WRAP_270_DEGREES, CCAA_ROTATOR_WRAP_0_DEGREES))
+    if (!isValidValue(newValue, newWrapPosition, 360.0F, 0.0F))
     {
       LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
-    theRotator->setRotatorWrapPosition((CCAA_ROTATOR_WRAP_POSITION)newWrapPosition);
+    theRotator->setRotatorWrapPosition(newWrapPosition);
     break;
   }
   case CCAA_CMD_RHOM:
