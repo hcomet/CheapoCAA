@@ -45,12 +45,12 @@ The Web UI has 3 main pages, a rotator control page, a rotator configuration pag
 
 Shows current network information and allows you to configure the hostname and WiFi access point to use for network access. CheapoCAA can be configured to step through multiple access points to make a WiFi connection.
 
-* Network Information
+* **Network Information**
   * WiFi Mode: STA = Station Mode, AP = Access Point Mode.
   * Hostname: Current active hostname. If updated a reboot is required to see the new hostname.  
   **Note:** Changing the hostname will also change the SSID for the device when in Access Point Mode.
   * IP Address.
-* Configure WiFi
+* **Configure WiFi**
   * Name: Allows you to pick an access point for editing the password. Or select `Add WiFi` to add an access point.
   * SSID: Is the access point SSID point to add or edit. To delete an access point, blank out the SSID and click **Update**.
   * Password: Is the password for the access point. **Show Password** will only work for adding a new WiFi access point.
@@ -61,130 +61,76 @@ Changes to any of the WiFi Configuration settings require a reboot to take effec
 
 Changing the default password of ***admin*** to your own password is recommended. Note that you will need to re-flash your device to reset the password to ***admin*** if you forget your password. 
 
-### GPIO Configuration
+#### GPIO Configuration
 
 Set the ESP32-S3 pins to use for connecting to the TMC2209 stepper driver, DS1820 temperature sensor and homing microswitch. Values may be from -1 to 48. A value of -1 will disable the attached function.
 
-* **Stepper Step**:
+* **Stepper Step:** Set the ESP32-S3 pin used to connect to the TMC2209 **STEP** pin. Default is pin ***2***.
 
-  Set the ESP32-S3 pin used to connect to the TMC2209 **STEP** pin. Default is pin ***2***.
+* **Stepper Dir:** Set the ESP32-S3 pin used to connect to the TMC2209 **DIR** pin. Default is pin ***1***.
 
-* **Stepper Dir**:
+* **Stepper Enable:** Set the ESP32-S3 pin used to connect to the TMC2209 **EN** pin. Default is pin ***7***.
 
-  Set the ESP32-S3 pin used to connect to the TMC2209 **DIR** pin. Default is pin ***1***.
+* **Homing Switch:** Set the ESP32-S3 pin used to connect to the Homing Switch. Default is pin ***8***.
 
-* **Stepper Enable**:
+* **UART0 TX:** Set the ESP32-S3 pin used to connect to the TMC2209 **UART** pin. Default is pin ***43***. **(Do not change)**
 
-  Set the ESP32-S3 pin used to connect to the TMC2209 **EN** pin. Default is pin ***7***.
+* **UART0 RX:** Set the ESP32-S3 pin used to connect to the TMC2209 **UART** pin. Default is pin ***44***. **(Do not change)**
 
-* **Homing Switch**:
+* **Motor Temperature:** Set the ESP32-S3 pin used to connect to the DS1820 **DQ** pin. Default is pin ***6***.
 
-  Set the ESP32-S3 pin used to connect to the Homing Switch. Default is pin ***8***.
+* **Status LED:** Set the ESP32-S3 pin used to connect to the status LED. Default is pin ***48*** which connects to the ESP32-S3 Supermini on-board LED.
 
-* **UART0 TX**:
+* **Status LED High:** Select from **1** or **0** to indicate valued used to trigger the LED to be on (High). Default is ***1***.
 
-  Set the ESP32-S3 pin used to connect to the TMC2209 **UART** pin. Default is pin ***43***. **(Do not change)**
+#### Rotator Mechanical and Stepper Configuration
 
-* **UART0 RX**:
+##### Mechanical Configuration
 
-  Set the ESP32-S3 pin used to connect to the TMC2209 **UART** pin. Default is pin ***44***. **(Do not change)**
+* **Motor Steps:** The number of full steps required by the stepper motor to complete a full 360&deg; rotation. 1.8&deg;/step motors have 200 steps per full rotation. Default is ***200***.
 
-* **Motor Temperature**:
+* **Micro Steps:** Micro step setting to be used by the TMC2209 stepper driver. Default is ***16 Micro Steps/Step** is the default. Increasing the micro steps/step can reduce the turning torque of the rotator.
 
-  Set the ESP32-S3 pin used to connect to the DS1820 **DQ** pin. Default is pin ***6***.
+* **Motor Tooth Count:** Number of teeth on the stepper motor drive pulley. Default is ***16***.
 
-* **Status LED**:
+* **Rotator Tooth Count:** Number of teeth on the rotator drive pulley. Default is **190**.
 
-  Set the ESP32-S3 pin used to connect to the status LED. Default is pin ***48*** which connects to the ESP32-S3 Supermini on-board LED.
+* **Gear Ratio:** The calculated ration of rotator tooth count to motor tooth count. Using the defaults will provide a value of ***11.875***
 
-
-* **Status LED High**:
-
-  Select from **1** or **0** to indicate valued used to trigger the LED to be on (High). Default is ***1***.
-
-### Rotator Mechanical and Stepper Configuration
-
-#### Mechanical Configuration
-
-* **Motor Steps**:
-
-  The number of full steps required by the stepper motor to complete a full 360&deg; rotation. 1.8&deg;/step motors have 200 steps per full rotation. Default is ***200***.
-
-* **Micro Steps**:
-
-  Micro step setting to be used by the TMC2209 stepper driver. Default is ***16 Micro Steps/Step** is the default. Increasing the micro steps/step can reduce the turning torque of the rotator.
-
-* **Motor Tooth Count**:
-
-  Number of teeth on the stepper motor drive pulley. Default is ***16***.
-
-* **Rotator Tooth Count**:
-
-  Number of teeth on the rotator drive pulley. Default is **190**.
-
-* **Gear Ratio**:
-
-  The calculated ration of rotator tooth count to motor tooth count. Using the defaults will provide a value of ***11.875***
-
-* **Rotator Mode**:
-
-  The rotator may be in either ***Normal Mode*** or ***Calibration Mode***. 
+* **Rotator Mode:** The rotator may be in either ***Normal Mode*** or ***Calibration Mode***.
   
   * ***Normal Mode*** is the default and the rotator will reset to ***Normal Mode*** when booted. 
   * ***Calibration Mode*** is used to help configure the rotator. When in ***Calibration Mode*** the wire wrap settings will be ignored so that full rotations may be executed. Also, the **Home** function will perform a calibration function to determin the actual steps required for a full rotation. Details on using ***Calibration Mode*** are in the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html).
 
-* **Rotator Step Adjustment**:
+* **Rotator Step Adjustment:** Used to adjust the calculated steps per rotation to the actual steps per rotation. This can be automatically determine using ***Calibration Mode***. Default is ***0***.
 
-  Used to adjust the calculated steps per rotation to the actual steps per rotation. This can be automatically determine using ***Calibration Mode***. Default is ***0***.
+* **Total Rotator Steps:** A calculated value determined by the mechanical settings plus the **Rotator Step Adjustment**. Default values provide a value of ***38000***.
 
-* **Total Rotator Steps**:
+* **Backlash:** The backlash in steps when reversing directions of rotation. Default is ***0***.
 
-  A calculated value determined by the mechanical settings plus the **Rotator Step Adjustment**. Default values provide a value of ***38000***.
+##### Stepper Driver Configuration
 
-* **Backlash**:
-
-  The backlash in steps when reversing directions of rotation. Default is ***0***.
-
-#### Stepper Driver Configuration
-
-* **Driver Run Current**:
-
-  The percent of available current used to drive the stepper motor when moving. Default is ***55***. See the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for details on setting this value.
+* **Driver Run Current:** The percent of available current used to drive the stepper motor when moving. Default is ***55***. See the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for details on setting this value.
   
-* **Driver Hold Current**:
+* **Driver Hold Current:** The percent of available current used to hold the stepper motor in place when not moving. Default is ***15***. See the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for details on setting this value.
 
-  The percent of available current used to hold the stepper motor in place when not moving. Default is ***15***. See the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for details on setting this value.
+* **Motor Temperature:** The temperature, in &deg;C,  provided by the DS1820 temperature probe attached to the stepper motor. A value of ***-127.0*** indicates the probe is either not configured properly or malfunctioning.
 
-* **Motor Temperature**:
+#### TCP API Server Configuration
 
-  The temperature, in &deg;C,  provided by the DS1820 temperature probe attached to the stepper motor. A value of ***-127.0*** indicates the probe is either not configured properly or malfunctioning.
+* **TCP API Server Port:** The TCP port that the TCP API server is listening on for API calls. May be a value from 1 to 65535 and cannot be the same as the Alpaca Server TCP Port. Default is ***58000***.
 
-### TCP API Server Configuration
+* **TCP API Server State:** May be either ***On*** if the server is running or ***Off*** if the server is disabled. Default is ***On***.
 
-* **TCP API Server Port**:
+#### Ascom Alpaca Configuration
 
-  The TCP port that the TCP API server is listening on for API calls. May be a value from 1 to 65535 and cannot be the same as the Alpaca Server TCP Port. Default is ***58000***.
+* **Alpaca Discovery UDP Port:** The UDP port that the Alpaca server is listening on for Alpaca discover calls. May be a value from 1 to 65535. The Ascom Alpaca standard specifies 32227 as the default. Default is ***32227***.
 
-* **TCP API Server State**:
+* **Alpaca Server TCP Port:** The TCP port that the AlpacaI server is listening on for Alpaca API calls. May be a value from 1 to 65535 and cannot be the same as the TCP API Server Port. Default is ***11111***.
 
-  May be either ***On*** if the server is running or ***Off*** if the server is disabled. Default is ***On***.
+* **Alpaca Server State:** May be either ***On*** if the server is running or ***Off*** if the server is disabled. Default is ***Off***.
 
-### Ascom Alpaca Configuration
-
-* **Alpaca Discovery UDP Port**:
-
-  The UDP port that the Alpaca server is listening on for Alpaca discover calls. May be a value from 1 to 65535. The Ascom Alpaca standard specifies 32227 as the default. Default is ***32227***.
-
-* **Alpaca Server TCP Port**:
-
-  The TCP port that the AlpacaI server is listening on for Alpaca API calls. May be a value from 1 to 65535 and cannot be the same as the TCP API Server Port. Default is ***11111***.
-
-* **Alpaca Server State**:
-
-  May be either ***On*** if the server is running or ***Off*** if the server is disabled. Default is ***Off***.
-
-
-### Firmware Update
+#### Firmware Update
 
 CheapoCAA supports two methods for updating firmware.
 
@@ -193,7 +139,7 @@ CheapoCAA supports two methods for updating firmware.
 
 Firmware update progress will be shown in the **Update Progress** section of the UI.
 
-### Reboot Device
+#### Reboot Device
 
 Used to remotely reboot the CheapoCAA.
 
@@ -266,7 +212,7 @@ The table below provides a list of the commands, but the code is the final corre
 |SADJ|&check;|None|Integer| Rotator Step Adjustment in steps|
 |BKLS|&check;|None|Integer| Backlash in steps|
 |RPOS|&check;|&deg;|Float | Rotator Position in DEGREES| |
-|RWP|&check;|None| | Wrap position to prevent wire wrapping (0=0, 1=90, 2=180, 3=270 degrees from HOME) |
+|RWP|&check;|None|Float| Wrap position to prevent wire wrapping (0 to 360 degrees from HOME) |
 |RHOM|&cross;|None|NA | Home the Rotator|
 |RMSP|&check;|None| | Rotator Home Micro Switch Pin|
 |RSPD|&check;|None| |2)|
