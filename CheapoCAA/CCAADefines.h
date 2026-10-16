@@ -22,7 +22,7 @@
 // Rotator configuration defaults
 // *************************************************************************************
 #define CCAA_DEFAULT_DRIVER_EN_PIN 7 // Pin to use for enabling the TMC2209 Driver
-#define CCAA_DEFAULT_DRIVER_STEP_PIN 3 // Pin to use for the TMC2209 Step
+#define CCAA_DEFAULT_DRIVER_STEP_PIN 2 // Pin to use for the TMC2209 Step
 #define CCAA_DEFAULT_DRIVER_DIR_PIN 1 // Pin to use for the TMC2209 Direction
 #define CCAA_DEFAULT_MICRO_SWITCH_PIN 8 // Pin to use for the Micro Switch
 #define CCAA_DEFAULT_DRIVER_SERIAL_PORT Serial0 // Hardware Serial port to use for the TMC2209 Driver
