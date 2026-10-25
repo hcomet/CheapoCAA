@@ -17,7 +17,7 @@
 #include "CCAASetup.h"
 
 char programName[] = "CheapoCAA"; // Program name
-char programVersion[] = "0.0.1";  // program version
+char programVersion[] = "0.0.2";  // program version
 
 CCAASetup *theSetup; // main setup class
 CCAARotator *theRotator;

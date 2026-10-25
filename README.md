@@ -1,5 +1,5 @@
 
-# ![CheapoCAA Logo](images/logo.png)
+# ![CheapoCAA Logo](images/header.png)
 
 # Introducing CheapoCAA
 The Cheapo Camera Angle Adjustor (CheapoCAA) is a do-it-yourself astrophotography camera rotator. Similar to the [CheapoDC](https://github.com/hcomet/cheapodc) the goal was to create a project that is "cheap and easy" to build. The CheapoCAA uses off the shelf modules to minimize the complexity of the electronics build. However, compared to the CheapoDC, the CheapoCAA is both a more complex and more expensive project due to the mechanical requirements of a camera rotator. You should be able to build the CheapoCAA for less than US$100.
@@ -7,7 +7,7 @@ The Cheapo Camera Angle Adjustor (CheapoCAA) is a do-it-yourself astrophotograph
 CheapoCAA capabilities include:
 
 * Provides a step size around 0.01&deg; of rotation with an achievable accuracy of 0.1&deg;
-* no coding or Arduino IDE experience necessary with both [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) and [HTTP OTA Update](https://hcomet.github.io/CheapoDC/CheapoCAAWebUpdate.html) support
+* no coding or Arduino IDE experience necessary with both [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) and [HTTP OTA Update](https://hcomet.github.io/CheapoCAA/CheapoCAAWebUpdate.html) support
 * Comprehensive [Web UI](#web-ui) for configuration and control
 * Extensive [API](#cheapocaa-api) for integration with 3rd party products
 * [INDI](https://www.indilib.org/) and [StellarMate](https://stellarmate.com/) support
@@ -28,16 +28,24 @@ Read the [build document](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html
 
 ## Web UI
 
-CheapoCAA comes with a Web UI that supports basic web authentication. The default is "admin" for both username and password. The password can (and should) be changed on the WebUI [Device Management](#cheapodc-device-management) page. TLS (or HTTPS) is not supported. Security is minimal with the intention to provide a deterrent to someone easily doing an OTA upgrade to the firmware or uploading files to the LittleFS partition.
+CheapoCAA comes with a Web UI that supports basic web authentication. The default is "admin" for both username and password. The password can (and should) be changed on the WebUI [Rotator Configuration](#cheapocaa-rotator-configuration) page. TLS (or HTTPS) is not supported. Security is minimal with the intention to provide a deterrent to someone easily doing an OTA upgrade to the firmware or uploading files to the LittleFS partition.
 
 The Web UI has 3 main pages, a rotator control page, a rotator configuration page, and a file management page.
 
 ### CheapoCAA Rotator Control
 
+The Rotator Control page provides access to the CheapoCAA postioning, movement, homing and wire wrap controls.
+
 ![Rotator Controls](images/controls.png)
 
+#### Rotator Position Widget
+
+At the top of the page is a widget that displays the:
+* 
 
 ### CheapoCAA Rotator Configuration
+
+The Rotator Configuration page provides access to all the parameters needed to configure the CheapoCAA.
 
 ![Rotator Configuration](images/configuration.png)
 
@@ -240,3 +248,66 @@ The table below provides a list of the commands, but the code is the final corre
 |ALPU|&check;|None| | default 32227|
 |ALPP|&check;|None| | default 11111|
 |ALDI|&check;|None|String | Ascom Alpaca unique Device ID |
+
+
+### TCP API
+
+The TCP API uses JSON formatted commands over TCP on port 58000. JSON strings must always be terminated with a newline character "\n". "cmd" in the following formats is the 2 to 4 character command identified in [CCAAommands.cpp](/CheapoCAA/CCAAommands.cpp).
+
+#### Setter format
+
+* Send: **{"SET":{"cmd":"value"}}**
+* Response: **{"RESULT": result}**  
+
+#### Getter format
+
+* Send: **{\"GET\":"cmd"}**
+* Response: **{"cmd":"value"}** - *if successful*
+* Response: **{"RESULT": result}** - *if failure*
+
+***NOTE:*** Where a response of **{"RESULT": result}** is received ***result*** may be one of:  
+
+|   result  |  Reason                                            |
+|:---:|----------------------------------------------|  
+|0|for success |
+|-1|for a command execution error|
+|-2| for an unknown command or API parsing error|
+
+### Web API
+
+The Web API uses POST and "x-www-form-urlencoded" with name value pairs.
+
+#### Setter Format
+
+* Send: **cmd=value**  
+* Response: HTTP status code of 200 on success.
+
+#### Getter Format
+
+* Send: **get=cmd**  
+* Response: **cmd=value**  
+success has HTTP status code of 200.
+
+## Configuration Files
+
+See the Configuration Files section in [Building and Installing CheapoCAA](./CheapoCAA/README.md/#configuration-files).
+
+## [INDI Driver](https://www.indilib.org/)
+
+An INDI driver is now available in the master branch as of INDI release 2.0.7, April 1, 2024. Details should become available on the [INDI website devices list](https://www.indilib.org/) as well as the [StellarMate website devices list](https://www.stellarmate.com/devices.html).
+
+Driver version 1.0 supports the latest versions of the CheapoCAA firmware adding support for the four Additional Controller Outputs. Up to date driver documentation is maintained [here](https://hcomet.github.io/CheapoCAA/indi/CheapoCAA.html).
+
+# Third Party Acknowledgements
+
+* Two libraries are bundled into CheapoCAA:
+  * esp32FOTA from Chris Joyce provides the [Web OTA Update](https://hcomet.github.io/CheapoCAA/CheapoCAAWebUpdate.html) capability for HTTP OTA updates. The original library may be
+  found at [https://github.com/chrisjoyce911/esp32FOTA](https://github.com/chrisjoyce911/esp32FOTA). esp32FOTA also bundles in a semantic version parsing library, [semver](https://github.com/h2non/semver.c), from h2non.
+  * EasyLogger from Alex Skov Jensen provides the debug logging macros. The original library may be
+  found at [https://github.com/x821938/EasyLogger](https://github.com/x821938/EasyLogger).
+* Other libraries used by CheapoCAA include:
+  * [ArduinoJson by Benoit Blanchon](https://arduinojson.org/)
+  * [ESP Async WebServer by ESP32Async](https://github.com/ESP32Async/ESPAsyncWebServer)
+  * [Async TCP by ESP32Async](https://github.com/ESP32Async/AsyncTCP)
+  * [ESP32CertBundle by TANAKA Masayuki](https://github.com/tanakamasayuki/ESP32CertBundle)  
+* The [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) capability uses [ESP Web Tools](https://esphome.github.io/esp-web-tools/) from [Home Assistant](https://www.home-assistant.io/).

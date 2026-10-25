@@ -162,6 +162,12 @@ function updateMotorTemp()
 
 function homeRotator() {
     if (confirm("Confirm Home Rotator")) {
+        if (eStopApplied){
+            eStopApplied = false;
+            if (!document.getElementById("eStopNotification").classList.contains("hidden")) {
+                document.getElementById("eStopNotification").classList.add("hidden");
+            }
+        }
         var xhr = new XMLHttpRequest();
         xhr.open('POST', "/setvalue", true);
         xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
@@ -180,20 +186,18 @@ function homeRotator() {
     }
  }
 function emergencyStop() {
-    //if (confirm("Confirm STOP movement")) {
-        var xhr = new XMLHttpRequest();
-        xhr.open('POST', "/setvalue", true);
-        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
-        xhr.responseType = "json";
-        xhr.onreadystatechange = () => {
-            // Call a function when the state changes.
-            if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
-                eStopApplied = true;
-                refreshData();
-            }
-        };
-        xhr.send("RABM=NOW");
-    //}
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', "/setvalue", true);
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.responseType = "json";
+    xhr.onreadystatechange = () => {
+        // Call a function when the state changes.
+        if (xhr.readyState === XMLHttpRequest.DONE && xhr.status === 200) {
+            eStopApplied = true;
+            refreshData();
+        }
+    };
+    xhr.send("RABM=NOW");
  }
 
 var savedPosJson = {};

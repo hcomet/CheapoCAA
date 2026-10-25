@@ -670,7 +670,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
       LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
     }
-    theRotator->setBacklash(steps);
+    theRotator->setRotatorBacklash(steps);
     break;
   }
   case CCAA_CMD_RPOS:

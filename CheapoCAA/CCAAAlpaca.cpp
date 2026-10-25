@@ -21,7 +21,7 @@ AsyncWebServer *alpacaServer = nullptr;
 AsyncUDP *CCAAUDPServer = nullptr;
 
 const int ALPACA_CHEAPOCAA_DEVICE_NUMBER = 0;
-const char *ALPACA_CHEAPOCAA_DRIVER_VERSION = "0.1";
+const char *ALPACA_CHEAPOCAA_DRIVER_VERSION = "1.0";
 const char *ALPACA_DRIVER_INFO = "CheapoCAA - DIY astrophotography camera rotator. Copyright: 2026 \u00A9 HComet.";
 const char *ALPACA_API_URL = "/api/v1/rotator/0/";
 bool alpacaConnected = false;

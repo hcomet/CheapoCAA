@@ -681,11 +681,11 @@ bool CCAASetup::saveSavedPositions(String savedPositionsJson) {
 bool CCAASetup::setTcpApiPort(unsigned int port, bool restart ) {
   if ((port == getAlpacaTcpPort()) || (port == 0U) || (port > 65535U))
   {
-    LOG_ERROR("setTcpApiPort", invalidValue << String(port));
+    LOG_ERROR("setTcpApiPort", invalidValue << port);
     return false;
   }
 
-  LOG_DEBUG("setTcpApiPort", "Set TCP API port: " << String(port));
+  LOG_DEBUG("setTcpApiPort", "Set TCP API port: " << port);
   this->_tcpApiServerPort = port;
   if (restart && this->getTcpApiServerState())
   {
@@ -717,11 +717,11 @@ void CCAASetup::setTcpApiServerState( bool onOff, bool start ) {
 bool CCAASetup::setAlpacaTcpPort(unsigned int port, bool restart ) {
   if ((port == this->getTcpApiPort()) || (port == 0U) || (port > 65535U))
   {
-    LOG_ERROR("setAlpacaTcpPort", invalidValue << String(port));
+    LOG_ERROR("setAlpacaTcpPort", invalidValue << port);
     return false;
   }
 
-  LOG_DEBUG("setAlpacaTcpPort", "Set Alpaca TCP port: " << String(port));
+  LOG_DEBUG("setAlpacaTcpPort", "Set Alpaca TCP port: " << port);
   this->_alpacaTcpPort = port;
   if (restart && this->getAlpacaServerState())
   {
@@ -733,11 +733,11 @@ bool CCAASetup::setAlpacaTcpPort(unsigned int port, bool restart ) {
 bool CCAASetup::setAlpacaUdpPort(unsigned int port, bool restart ) {
   if ((port == 0U) || (port > 65535U))
   {
-    LOG_ERROR("setAlpacaUdpPort", invalidValue << String(port));
+    LOG_ERROR("setAlpacaUdpPort", invalidValue << port);
     return false;
   }
 
-  LOG_DEBUG("setAlpacaUdpPort", "Set Alpaca UDP port: " << String(port));
+  LOG_DEBUG("setAlpacaUdpPort", "Set Alpaca UDP port: " << port);
   this->_alpacaUdpPort = port;
   if (restart && this->getAlpacaServerState())
   {

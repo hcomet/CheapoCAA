@@ -53,6 +53,12 @@ const int CCAA_ROTATOR_DIRECTION[2] = {
     -1  // Reverse
 };
 
+enum homingDirection
+{
+    ROTATOR_HOMING_SAME_DIRECTION = 0,
+    ROTATOR_HOMING_OPPOSITE_DIRECTION
+};
+
 enum CCAA_ROTATOR_WRAP_POSITION
 {
         CCAA_ROTATOR_WRAP_0_DEGREES = 0, // 0
@@ -100,24 +106,24 @@ public:
         void setMotorGearTeethCount(int count);
         void setRotatorGearTeethCount(int count);
         void setMicroSteps(int steps);
-        void setRotatorMode(CCAA_ROTATOR_MODE mode);
-        void setRotatorStepAdjustment(long steps);
-        void setBacklash(int steps);
-        void setRotatorPosition(float position); // Set the current position of the rotator in degrees
-        void setRotatorSpeed(int speed);
-        void setRotatorAcceleration(int acceleration);
-        void setRotatorReverse(int reverse);
+        void setRotatorMode(CCAA_ROTATOR_MODE mode, bool force = false);
+        void setRotatorStepAdjustment(long steps, bool force = false);
+        void setRotatorBacklash(int steps, bool force = false);
+        void setRotatorPosition(float position, bool force = false); // Set the current position of the rotator in degrees
+        void setRotatorSpeed(int speed, bool force = false);
+        void setRotatorAcceleration(int acceleration, bool force = false);
+        void setRotatorReverse(int reverse, bool force = false );
         void setMoveToPosition(float position);
-        void setRotatorWrapPosition(float wrapPosition);
+        void setRotatorWrapPosition(float wrapPosition, bool force = false);
         void setCurrentAsHomePosition();
         void setRotatorHome(void);
-        void setRotatorHomeType(CCAA_ROTATOR_HOME_TYPE homeType);
-        void setRotatorHomingDirection(int direction);
-        void setRotatorHomeOffset(long offset);
+        void setRotatorHomeType(CCAA_ROTATOR_HOME_TYPE homeType, bool force = false);
+        void setRotatorHomingDirection(int direction, bool force = false);
+        void setRotatorHomeOffset(long offset, bool force = false);
         void setRotatorHomeOnPowerUp(bool homeOnPowerUp) { this->_rotatorHomeOnPowerUp = homeOnPowerUp; };
         void setRotatorActiveZone(float degrees);
         void setRotatorRawStepsPosition(long steps);
-        void setRotatorAbsolutePosition(float position);
+        void setRotatorAbsolutePosition(float position, bool force = false);
         void setRotatorNotMoving() { this->_rotatorMoving = false; };
 
 
@@ -139,7 +145,7 @@ public:
         CCAA_ROTATOR_MODE getRotatorMode() { return this->_rotatorMode; };
         long getRotatorStepAdjustment() { return this->_rotatorStepAdjustment; };
         int getBacklash() { return this->_backlash; };
-        float getRotatorPosition();
+        float getRotatorPosition( bool force = false );
         float getMoveToPosition() { return this->_lastMoveToPosition; };
         int getRotatorSpeed() { return this->_rotatorSpeed; };
         int getRotatorAcceleration() { return this->_rotatorAcceleration; };
@@ -153,7 +159,7 @@ public:
         bool getRotatorHoming() { return (this->_rotatorHoming || this->_rotatorHomeNow || this->_rotatorCalibrating); };
         float getRotatorActiveZone() { return this->_rotatorActiveDegrees; };
         long getRotatorRawStepsPosition();
-        float getRotatorAbsolutePosition();
+        float getRotatorAbsolutePosition( bool force = false );
         float getRotatorAbsoluteOffset();
         bool getRotatorMoving();
 
@@ -161,7 +167,7 @@ public:
         void updateMotorTemperature();
         void homeRotator();
         bool isRotatorReady() {return (this->_rotatorEnabled &&  !this->isRotatorBusy()); };;
-        bool isRotatorBusy() {return (this->_rotatorHoming || this->_rotatorMoving); };
+        bool isRotatorBusy() {return (this->_rotatorHoming || this->_rotatorMoving || this->_rotatorCalibrating); };
         void rotatorIsMovingCallback();
 
         FastAccelStepperEngine *stepperEngine = nullptr;
@@ -176,6 +182,8 @@ private:
 
         void _calculateAndSetMechanics();
         void _performRotationTo(long targetSteps);
+        void _performHomeRotator( bool force = false );
+        bool _homeToTarget(long steps, bool noLimit = false);
         long _degreesToSteps(float degrees) { return (long)(roundf(degrees * this->_rotatorStepsPerDegree)); };
         float _stepsToDegrees(long steps) { return (float)((float)steps * this->_rotatorDegreesPerStep); }; 
         long _calculateTargetPositionInSteps(float position);
@@ -183,6 +191,8 @@ private:
         bool _calculateActiveZone();
         bool _testPositionInActiveZone(long position, long zoneStart, long zoneSize);
         void _targetPositionReachedCallback(long steps);
+        void _savePreCalibrating();
+        void _restorePostCalibrating();
 
         bool _rotatorEnabled;
         int _dirPin;                  // DIR GPIO pin
@@ -233,6 +243,12 @@ private:
         CCAA_ROTATOR_HOME_TYPE _rotatorHomeType;
         long _rotatorHomeOffset; // Home offset in steps
         bool _rotatorHomeOnPowerUp; // Flag to indicate if the rotator should home on power up
+        CCAA_ROTATOR_HOME_TYPE _saveRotatorHomeType = CCAA_ROTATOR_HOME_TO_ZERO;
+        int _saveRotatorHomeDirection = 0;
+        long _saveRotatorHomeOffset = 0L;
+        int _saveRotatorDirection = 0;
+        int _saveRotatorBacklash = 0;
+        long _saveRotatorStepAdjustment = 0L;
 
 };
 

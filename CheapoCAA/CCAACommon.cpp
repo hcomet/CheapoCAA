@@ -33,7 +33,7 @@ bool isValidValue(const String &str, unsigned int &value, unsigned int highRange
   }
   
   testValue = strtoul(testString, &endOfString, 10);
-  LOG_DEBUG("isValidValue", "UI: str: " << str << " testValue: " << String(testValue));
+  LOG_DEBUG("isValidValue", "UI: str: " << str << " testValue: " << testValue);
   if (*endOfString == *testString)
   {
     LOG_DEBUG("isValidValue", "UI: Bad: pointers are the same");
@@ -49,13 +49,13 @@ bool isValidValue(const String &str, unsigned int &value, unsigned int highRange
   {
     if ((testValue > highRange) || (testValue < lowRange))
     {
-      LOG_DEBUG("isValidValue", "UI: Value is out of range: " << String(testValue));
+      LOG_DEBUG("isValidValue", "UI: Value is out of range: " << testValue);
       return false;
     }
   }
 
   value = (unsigned int)testValue;
-  LOG_DEBUG("isValidValue", "UI: Value is good: " << String(testValue));
+  LOG_DEBUG("isValidValue", "UI: Value is good: " << testValue);
   return true;
 }
 
@@ -73,7 +73,7 @@ bool isValidValue(const String &str, int &value, int highRange, int lowRange)
   }
   testString = tempString.c_str();
   testValue = strtol(testString, &endOfString, 10);
-  LOG_DEBUG("isValidValue", "I: str: " << str << " testValue: " << String(testValue));
+  LOG_DEBUG("isValidValue", "I: str: " << str << " testValue: " << testValue);
   if (*endOfString == *testString)
   {
     LOG_DEBUG("isValidValue", "I: Bad: pointers are the same");
@@ -89,13 +89,13 @@ bool isValidValue(const String &str, int &value, int highRange, int lowRange)
   {
     if ((testValue > highRange) || (testValue < lowRange))
     {
-      LOG_DEBUG("isValidValue", "I: Value is out of range: " << String(testValue));
+      LOG_DEBUG("isValidValue", "I: Value is out of range: " << testValue);
       return false;
     }
   }
 
   value = (int)testValue;
-  LOG_DEBUG("isValidValue", "I: Value is good: " << String(testValue));
+  LOG_DEBUG("isValidValue", "I: Value is good: " << testValue);
   return true;
 }
 
@@ -113,7 +113,7 @@ bool isValidValue(const String &str, float &value, float highRange, float lowRan
     return false;
   }
   testValue = strtof(testString, &endOfString);
-  LOG_DEBUG("isValidValue", "F: str: " << str << " testValue: " << String(testValue));
+  LOG_DEBUG("isValidValue", "F: str: " << str << " testValue: " << testValue);
   if (*endOfString == *testString)
   {
     LOG_DEBUG("isValidValue", "F: Bad: pointers are the same");
@@ -129,12 +129,12 @@ bool isValidValue(const String &str, float &value, float highRange, float lowRan
   {
     if ((testValue > highRange) || (testValue < lowRange))
     {
-      LOG_DEBUG("isValidValue", "F: Value is out of range: " << String(testValue));
+      LOG_DEBUG("isValidValue", "F: Value is out of range: " << testValue);
       return false;
     }
   }
 
   value = testValue;
-  LOG_DEBUG("isValidValue", "F: Value is good: " << String(testValue));
+  LOG_DEBUG("isValidValue", "F: Value is good: " << testValue);
   return true;
 }
