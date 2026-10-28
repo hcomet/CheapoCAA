@@ -97,7 +97,7 @@ class CCAASetup
         bool            _statusLEDDelayEnabled;
         bool            _statusLEDHigh;
         char            _IPAddress[16];
-        char            _deviceId[13];  // MAC Address
+        char            _deviceId[16];  // MAC Address
         char            _passwordHash[64];
         bool            _configUpdated; 
         char            _httpOTAURL[256];

@@ -1,28 +1,30 @@
 
-# ![CheapoCAA Logo](images/header.png)
+![CheapoCAA Logo](images/header.png)
 
 # Introducing CheapoCAA
-The Cheapo Camera Angle Adjustor (CheapoCAA) is a do-it-yourself astrophotography camera rotator. Similar to the [CheapoDC](https://github.com/hcomet/cheapodc) the goal was to create a project that is "cheap and easy" to build. The CheapoCAA uses off the shelf modules to minimize the complexity of the electronics build. However, compared to the CheapoDC, the CheapoCAA is both a more complex and more expensive project due to the mechanical requirements of a camera rotator. You should be able to build the CheapoCAA for less than US$100.
 
-CheapoCAA capabilities include:
+The Cheapo Camera Angle Adjustor (CheapoCAA) is a build-it-yourself astrophotography camera rotator. Like the [CheapoDC](https://github.com/hcomet/cheapodc), the project goal is a "cheap and easy" to build reliable astrophotography device. The CheapoCAA uses off the shelf modules to minimize the complexity of the electronics build. Compared to the CheapoDC, the CheapoCAA is both a more complex and more expensive project due to the mechanical requirements of a camera rotator. However, you should be able to build the CheapoCAA for less than US$100.
 
-* Provides a step size around 0.01&deg; of rotation with an achievable accuracy of 0.1&deg;
-* no coding or Arduino IDE experience necessary with both [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) and [HTTP OTA Update](https://hcomet.github.io/CheapoCAA/CheapoCAAWebUpdate.html) support
-* Comprehensive [Web UI](#web-ui) for configuration and control
-* Extensive [API](#cheapocaa-api) for integration with 3rd party products
-* [INDI](https://www.indilib.org/) and [StellarMate](https://stellarmate.com/) support
-* Built in [ASCOM Alpaca](https://ascom-standards.org/About/Overview.htm) support
+CheapoCAA capabilities:
 
-The CheapoCAA is built around an AliExpress manual camera rotator housed in a 3D printed case and automated using a stepper motor controled by an ESP32-S3.
+* Provides a step size around 0.01&deg; of rotation with an achievable accuracy of 0.1&deg;.
+* Supports homing, reverse, position sync, wire wrap prevention, shortest path movement.
+* No coding or Arduino IDE experience necessary with both [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) and [HTTP OTA Update](https://hcomet.github.io/CheapoCAA/CheapoCAAWebUpdate.html) support.
+* Comprehensive [Web UI](#web-ui) for runtime configuration and control.
+* Extensive [API](#cheapocaa-api) for integration with 3rd party products.
+* [INDI](https://www.indilib.org/) and [StellarMate](https://stellarmate.com/) support.
+* Built in [ASCOM Alpaca](https://ASCOM-standards.org/About/Overview.htm) support.
+
+The CheapoCAA is built around an AliExpress manual camera rotator housed in a 3D printed case and automated using a stepper motor controlled by an ESP32-S3.
 The CheapoCAA uses the following components:
 
-* AliExpress manual Camera Angle Adjuster, &LT; US$40.
-* ESP32-S3 Super Mini module and ESP32-S3 Super Mini expansion board, &LT; US$10.
-* Adafruit TMC2209 Stepper Motor Driver Breakout Board, &LT; US$10.
+* [AliExpress manual Camera Angle Adjuster](https://www.aliexpress.com/item/1005012261168091.html?scm_id=1007.40050.354490.0), &LT; US$40.
+* [ESP32-S3 Super Mini module](https://www.espboards.dev/esp32/esp32-s3-super-mini/) and [ESP32-S3 Super Mini expansion board](https://www.aliexpress.com/item/1005009498049729.html), &LT; US$10.
+* [Adafruit TMC2209 Stepper Motor Driver Breakout Board](https://www.adafruit.com/product/6121?srsltid=AYCX9vIcCU8K6751H5PBFoSM7N2LcoZK06BVjYSfnMFY5jNcCSJ137in), &LT; US$10.
 * NEMA 17 Stepper Motor, &LT; US$10.
 * LM2596 Buck Converter Module, &LT; US$2.
 * Assorted 6mm GT2 pulleys and a belt, &LT; $US10.
-* 3D printed components and screws to assemble the rotator, $LT; US$10.
+* 3D printed components and screws to assemble the rotator, &LT; US$10.
 
 Read the [build document](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for detailed information on the hardware components required to complete the project.
 
@@ -34,14 +36,58 @@ The Web UI has 3 main pages, a rotator control page, a rotator configuration pag
 
 ### CheapoCAA Rotator Control
 
-The Rotator Control page provides access to the CheapoCAA postioning, movement, homing and wire wrap controls.
+The Rotator Control page provides access to the CheapoCAA positioning, movement, homing, and wire wrap controls.
 
 ![Rotator Controls](images/controls.png)
 
 #### Rotator Position Widget
 
-At the top of the page is a widget that displays the:
-* 
+At the top of the page is a widget that displays the current rotator position, home position and wire wrap position while providing access to the emergency stop and homing buttons. Read this [document for details](https://hcomet.github.io/CheapoCAA/CheapoCAARotationWidget.html) on the widget and using Rotator Position in both Operation and Calibration mode.
+
+#### Rotator Positioning
+
+* **Move to Position:** Enter a position in degrees between -360&deg; and 360&deg; to rotate to that position. Will show the last Move to Position if known.
+* **Current Position:** Shows the current position in degrees. Entering a value from 0&deg; to 360&deg; will sync the current position to that value.
+* **Absolute Position:** The mechanical position of the rotator in degrees, 0&deg; to 360&deg;. May be used to move to an absolute position in degrees.
+* **Raw Steps:** The mechanical position of the rotator in steps. Values go from 0 to *Total Rotator Steps* as calculated on the [Rotator Configuration page](#cheapocaa-rotator-configuration).
+
+**Note:** Some functions behave differently when the rotator is in Calibration Mode.
+
+#### Saved Positions
+
+* **Save Position As:** While using the rotator the current rotator position may be given a name and saved so that it may be recalled later. Useful for doing multiple night shots and taking Flats. Up to 10 positions may be saved.
+* **Go To Position:** A previously saved position may be selected to rotate to. Only positions saved with rotator direction and homing settings matching the current settings may be selected to maintain consistency and accuracy.
+* **Delete Position:** Select a previously saved position to delete it.
+
+#### Rotator Movement
+
+* **Rotator Direction:** Select between *Normal* (CCW) and *Reverse* (CW) directions. When changing from one direction to the other, all positions calculated relative to *Home* (0&deg;) will be recalculated. This includes the current position, absolute position, raw steps, and wire wrap position. The homing direction will also be reversed to maintain direction to the home micro switch.
+* **Rotator Speed:** Select from 5&deg;/sec, 7.5&deg;/sec, and 10&deg;/sec.
+* **Rotator Acceleration:** Select from:
+  * *Slow*: Reaches full speed in 4 seconds.
+  * *Medium*: Reaches full speed in 2 seconds.
+  * *Fast*: Reaches full speed in 4/3 seconds.
+* **Backlash:** Set in steps from 0 to a maximum of *Total Rotator Steps*/36 (equivalent to 10&deg;). Backlash can be auto calculated in Calibration Mode. A properly built and configured CheapoCAA should have negligible backlash, 1 or 2 steps or less than 0.01&deg;.
+
+#### Rotator Homing
+
+* **Home Type:** Set the homing type to:
+  * *Home to Zero*: Home to micro switch and set 0&deg; (Home) 7.5&deg; from the switch.
+  * *Home to Offset*: Home to the micro switch then back off to number of steps indicated in *Home Offset*.
+  * *Home to set Offset*: Note the starting (current) position. Home to the micro switch and then calculate the steps to the starting position. Set the *Home Offset* to that value then return to the starting position.
+* **Home Direction:** Choose from:
+  * *Same as Rotator*: Homing will move in the same direction as the rotator rotates (forward).
+  * *Opposite to Rotator*: Homing with move int the opposite direction as the rotator rotates (reverse).
+* **Home Offset:** The offset in steps used for *Home to Offset*.
+* **Home on Power Up:** Select *Yes* to automatically perform a homing operation when the CheapoCAA is powered on. Generally, **NOT** recommended since homing ignores wire wrap settings. Default is *No*.
+
+#### Wire Wrap Control
+
+* **Wrap from Home:** Sets the distance from Home (0&deg;) where rotation should stop to prevent wire wrap. May be a value from 0&deg; to 360&deg; but is also restricted based on the *Active Zone* setting. Home (0&deg;) cannot be in a wrap protected zone.
+* **Active Zone:** A Zone centered opposite the *Wrap from Home* position that indicates rotator positions accessible without causing wire wrap. Value may be from 180&deg; to 450&deg;.
+  * Value < 360&deg;: Create a protected zone around the *Wrap from Home* position. The protected zone is (360&deg; - *Active Zone*)/2 degrees on either side of the *Wrap from Home* position.> The rotator will not rotate to an *Absolute Position* within the protected zone.
+  * Value = 360&deg;: All positions around the rotator are accessible but the rotator will not cross the *Wrap from Home* position.
+  * Value > 360&deg;: Creates an overlap zone on either side of the *Wrap from Home* position equal to (*Active Zone* - 360&deg;)/2. All positions on the rotator are accessible; the rotator may enter and access positions within the overlap zone but must exit the overlap zone from the entry side to rotate around to positions beyond the overlap zone.
 
 ### CheapoCAA Rotator Configuration
 
@@ -67,11 +113,11 @@ Changes to any of the WiFi Configuration settings require a reboot to take effec
 
 #### Change Password
 
-Changing the default password of ***admin*** to your own password is recommended. Note that you will need to re-flash your device to reset the password to ***admin*** if you forget your password. 
+Changing the default password of ***admin*** to your own password is recommended. Note that you will need to reflash your device to reset the password to ***admin*** if you forget your password.
 
 #### GPIO Configuration
 
-Set the ESP32-S3 pins to use for connecting to the TMC2209 stepper driver, DS1820 temperature sensor and homing microswitch. Values may be from -1 to 48. A value of -1 will disable the attached function.
+Set the ESP32-S3 pins to use for connecting to the TMC2209 stepper driver, DS1820 temperature sensor and homing micro switch. Values may be from -1 to 48. A value of -1 will disable the attached function.
 
 * **Stepper Step:** Set the ESP32-S3 pin used to connect to the TMC2209 **STEP** pin. Default is pin ***2***.
 
@@ -87,7 +133,7 @@ Set the ESP32-S3 pins to use for connecting to the TMC2209 stepper driver, DS182
 
 * **Motor Temperature:** Set the ESP32-S3 pin used to connect to the DS1820 **DQ** pin. Default is pin ***6***.
 
-* **Status LED:** Set the ESP32-S3 pin used to connect to the status LED. Default is pin ***48*** which connects to the ESP32-S3 Supermini on-board LED.
+* **Status LED:** Set the ESP32-S3 pin used to connect to the status LED. Default is pin ***48*** which connects to the ESP32-S3 Super Mini on-board LED.
 
 * **Status LED High:** Select from **1** or **0** to indicate valued used to trigger the LED to be on (High). Default is ***1***.
 
@@ -103,12 +149,12 @@ Set the ESP32-S3 pins to use for connecting to the TMC2209 stepper driver, DS182
 
 * **Rotator Tooth Count:** Number of teeth on the rotator drive pulley. Default is **190**.
 
-* **Gear Ratio:** The calculated ration of rotator tooth count to motor tooth count. Using the defaults will provide a value of ***11.875***
+* **Gear Ratio:** The calculated ration of rotator tooth count to motor tooth count. Using the defaults will provide a value of ***11.875***.
 
 * **Rotator Mode:** The rotator may be in either ***Normal Mode*** or ***Calibration Mode***.
   
-  * ***Normal Mode*** is the default and the rotator will reset to ***Normal Mode*** when booted. 
-  * ***Calibration Mode*** is used to help configure the rotator. When in ***Calibration Mode*** the wire wrap settings will be ignored so that full rotations may be executed. Also, the **Home** function will perform a calibration function to determin the actual steps required for a full rotation. Details on using ***Calibration Mode*** are in the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html).
+  * ***Normal Mode*** is the default, and the rotator will reset to ***Normal Mode*** when booted.
+  * ***Calibration Mode*** is used to help configure the rotator. When in ***Calibration Mode*** the wire wrap settings will be ignored so that full rotations may be executed. Also, the **Home** function will perform a calibration function to determine the actual steps required for a full rotation. Details on using ***Calibration Mode*** are in the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html).
 
 * **Rotator Step Adjustment:** Used to adjust the calculated steps per rotation to the actual steps per rotation. This can be automatically determine using ***Calibration Mode***. Default is ***0***.
 
@@ -122,7 +168,7 @@ Set the ESP32-S3 pins to use for connecting to the TMC2209 stepper driver, DS182
   
 * **Driver Hold Current:** The percent of available current used to hold the stepper motor in place when not moving. Default is ***15***. See the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for details on setting this value.
 
-* **Motor Temperature:** The temperature, in &deg;C,  provided by the DS1820 temperature probe attached to the stepper motor. A value of ***-127.0*** indicates the probe is either not configured properly or malfunctioning.
+* **Motor Temperature:** The temperature, in &deg;C, provided by the DS1820 temperature probe attached to the stepper motor. A value of ***-127.0*** indicates the probe is either not configured properly or malfunctioning.
 
 #### TCP API Server Configuration
 
@@ -130,11 +176,11 @@ Set the ESP32-S3 pins to use for connecting to the TMC2209 stepper driver, DS182
 
 * **TCP API Server State:** May be either ***On*** if the server is running or ***Off*** if the server is disabled. Default is ***On***.
 
-#### Ascom Alpaca Configuration
+#### ASCOM Alpaca Configuration
 
-* **Alpaca Discovery UDP Port:** The UDP port that the Alpaca server is listening on for Alpaca discover calls. May be a value from 1 to 65535. The Ascom Alpaca standard specifies 32227 as the default. Default is ***32227***.
+* **Alpaca Discovery UDP Port:** The UDP port that the Alpaca server is listening on for Alpaca discover calls. May be a value from 1 to 65535. The ASCOM Alpaca standard specifies 32227 as the default. Default is ***32227***.
 
-* **Alpaca Server TCP Port:** The TCP port that the AlpacaI server is listening on for Alpaca API calls. May be a value from 1 to 65535 and cannot be the same as the TCP API Server Port. Default is ***11111***.
+* **Alpaca Server TCP Port:** The TCP port that the Alpaca server is listening on for Alpaca API calls. May be a value from 1 to 65535 and cannot be the same as the TCP API Server Port. Default is ***11111***.
 
 * **Alpaca Server State:** May be either ***On*** if the server is running or ***Off*** if the server is disabled. Default is ***Off***.
 
@@ -155,9 +201,9 @@ Used to remotely reboot the CheapoCAA.
 
 ![CheapoCAA Device Management](images/filemanagement.png)  
 
-The CheapoCAA uses LittleFS for file storage on the ESP32. Although LittleFS supports directories as well as files CheapoCAA uses a flat structure and all files are managed at the root. The file management page supports **Upload**, **Download** and **Delete** functions. **Upload** supports multi-select to allow for multiple files to be uploaded at once.
+The CheapoCAA uses LittleFS for file storage on the ESP32. Although LittleFS supports directories as well as files CheapoCAA uses a flat structure and all files are managed at the root. The file management page supports **Upload**, **Download**, and **Delete** functions. **Upload** supports multi-select to allow for multiple files to be uploaded at once.
 
-Use the **Download** function to backup the configuration files, ***CCAAConfig.json***, ***CCAAWiFi.json*** and ***CCAASaved.json***, when needed.
+Use the **Download** function to back up the configuration files, ***CCAAConfig.json***, ***CCAAWiFi.json*** and ***CCAASaved.json***, when needed.
 
 ## CheapoCAA API
 
@@ -165,90 +211,85 @@ The CheapoCAA provides API access to all configuration and data items available 
 
 CheapoCAA supports two API mechanisms:
 
-1. TCP API using JSON syntax
-2. Basic Web API utilizing HTTP POST
+1. TCP API using JSON syntax.
+2. Basic Web API utilizing HTTP POST.
 
-The APIs use the same commands which are listed in the top of [CCAAommands.cpp](/CheapoCAA/CCAACommands.cpp). Commands are 2 to 4 character strings. For each command there is a map indicating:
+The APIs use the same commands which are listed in the top of [CCAACommands.cpp](/CheapoCAA/CCAACommands.cpp). Commands are 2 to 4 character strings. For each command there is a map indicating:
 
 * the number of the command,
-* whether or not the value associated with the command is to be saved or loaded using the CDCConfig.json file,
+* whether or not the value associated with the command is to be saved or loaded using the CCAAConfig.json file,
 * units used for the value. Units are HTML or JSON formatted and may be:
   * None: empty string.
   * Degrees Celsius: "\&deg;C"
   * Decimal Degrees: "\&deg;"
   * Percent: "\&percnt;"
-  * Milliseconds: "msec"
-  * Seconds: "sec"
-  * Minutes: "min"
-  * JSON ENUM, for enumerated values like Controller Mode.
-    * ie: "{"Mode":["Automatic","Manual","Off"]}"
 
-The table below provides a list of the commands, but the code is the final correct source of truth here.
+The table below provides a list of the commands, but the code is the final correct source of truth here. Commands are defined at the top of the [CCAACommands.cpp](CheapoCAA/CCAACommands.cpp) file.
 
-* String maximum lengths are identified in the table.
+* All values independent of type are passed as strings and parsed by the API to the correct type. Type and parsing format is provided.
+* String maximum lengths are provided for String types.
 * Floats are rounded to 2 decimal places.
 
 ### CheapoCAA Commands
 
-|Command|Setter|Units|Type|Description|
-|:------:|:---:|-----|----|-----------|
-|TMFL|&cross;|HTML|String| Filelist|
-|FW|&check;|None|String| firmware version|
-|HP|&cross;|Bytes|Integer| Heap size|
-|LFS|&cross;|Bytes|Integer| LittleFS remaining space|
-|UPT|&cross;|Seconds|Integer| Uptime in seconds|
-|LEDP|&check;|None|Integer| Status LED GPIO pin|
-|STPP|&check;|None|Integer| STEP GPIO pin|
-|DIRP|&check;|None|Integer| DIR GPIO pin|
-|ENP|&check;|None|Integer| EN GPIO pin|
-|TXP|&check;|None|Integer| Hardware Serial TX GPIO pin|
-|RXP|&check;|None|Integer| Hardware Serial RX GPIO pin|
-|MTPP|&check;|None|Integer| Motor Temperature Sensor GPIO pin|
-|MTP|&cross;|&deg;C |Float | Motor Temperature (degrees C)|
-|WIFI|&cross;|None|String [4] | WIFI mode AP (Access Point) or STA (Station Mode)|
-|IP|&cross;|None| String [16]| IP Address|
-|HN|&cross;|None| String [16]| Host name|
-|RCUR|&check;|&percnt;|Integer|Driver Run Current (0-100)|
-|HCUR|&check;|&percnt;|Integer|Driver Hold Current (0-100)|
-|RSTR|&cross;|None|Integer| Rotator Steps per full rotation (Calculated)|
-|MSTS|&check;|None|Integer| Motor Steps for one full rotation|
-|MGTC|&check;|None|Integer| Motor Gear Teeth Count|
-|RGTC|&check;|None|Integer| Rotator Gear Teeth Count|
-|RGR|&cross;|None|Float | Gear Ratio of stepper motor to rotator (Calculated)|
-|MCST|&check;|None| | Micro Steps of the stepper motor|
-|RTMD|&cross;|None| | Rotator Mode: 0=Normal, 1=Setup|
-|SADJ|&check;|None|Integer| Rotator Step Adjustment in steps|
-|BKLS|&check;|None|Integer| Backlash in steps|
-|RPOS|&check;|&deg;|Float | Rotator Position in DEGREES| |
-|RWP|&check;|None|Float| Wrap position to prevent wire wrapping (0 to 360 degrees from HOME) |
-|RHOM|&cross;|None|NA | Home the Rotator|
-|RMSP|&check;|None| | Rotator Home Micro Switch Pin|
-|RSPD|&check;|None| |2)|
-|RACC|&check;|None| |2)|
-|RR|&check;|None| | Rotator Reverse (0 = Normal, 1 = Reverse)|
-|RGTP|&cross;|None|Float | Rotator go to position (degrees)|
-|RRST|&cross;|None| | Rotator Raw Steps (Get for value, Set move to value position in Steps)|
-|RABP|&check;|&deg;|Float| Rotator Absolute Position (Get for value, Set move to value position in degrees)|
-|RMVG|&cross;|None| | Rotator moving (0 = Not Moving, 1 = Moving)|
-|RHMT|&check;|None| | Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)|
-|RHMD|&check;|None| | Rotator Home Direction (0 = Same as rotator, 1 = Opposite)|
-|RHOS|&check;|None| | Rotator Home Offset (in steps)|
-|RHOP|&check;|None| | Rotator Home on Power Up (0 = false, 1 = true)|
-|RHMG|&cross;|None| | Rotator currently homing (0 = Not Homing, 1 = Homing)|
-|RACZ|&check;|&deg;|Float | Rotator Active Zone in DEGREES| |
-|RABO|&cross;|&deg;|Float | Rotator Offset of Absolute Position versus Rotator Position in DEGREES| |
-|RABM|&cross;|None| | Rotator Abort Move|
-|PWDH|&check;|None|String | Password Hash|
-|LEDH|&check;|None| | Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)|
-|FWUP|&cross;|None| | Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required|
-|UURL|&check;|URL|String | points to the HTTP OTA update manifest.json|
-|TCPS|&check;|None| | default On|
-|TCPP|&check;|None| | default 58000|
-|ALPS|&check;|None| | default Off|
-|ALPU|&check;|None| | default 32227|
-|ALPP|&check;|None| | default 11111|
-|ALDI|&check;|None|String | Ascom Alpaca unique Device ID |
-
+|Command|Setter|Units|Type|Format|Default|Range|Description|
+|:------:|:---:|---|----|----|----|-----|-----------|
+|ALDI|&cross;|None|String|%.12s|MAC|12 Char|ASCOM Alpaca unique Device ID. The ESP32-S3 MAC address.|
+|ALPP|&check;|None|Integer|%d|11111|0 to 65,535|Alpaca server TCP port.|
+|ALPS|&check;|None|Integer|%d|0|0 or 1|Alpaca server state, 0 = Off. 1 = On.|
+|ALPU|&check;|None|Integer|%d|32227|0 to 65,535|Alpaca discovery UDP port.|
+|BKLS|&check;|None|Long|%d|0|0 to 10&deg;|Backlash in steps.|
+|DIRP|&check;|None|Integer|%d|2|0 to 48|TMC2209  DIR GPIO pin (Direction).|
+|ENP|&check;|None|Integer|%d|7|0 to 48|TMC2209  EN GPIO pin (Enable).|
+|FW|&cross;|None|String|%.8s|||Firmware version (x.y.z).|
+|FWUP|&cross;|None|Integer|%d|0|0 or 1|Firmware Update available, 0 = No, 1 = Yes.|
+|HCUR|&check;|&percnt;|Integer|%d|15|0 to 100|Driver Hold Current.|
+|HN|&cross;|None|String|%.16s|cheapocaa|16 Char|Host name.|
+|HP|&cross;|Bytes|Integer|%d||>=0|Heap size.|
+|IP|&cross;|None|String|%.16s||16 Char|IP Address.|
+|LEDH|&check;|None|Integer|%d|1|0 or 1|Status LED High. 1 = High. 0 = Low.|
+|LEDP|&check;|None|Integer|%d|48|-1 to 48|Status LED GPIO pin.|
+|LFS|&cross;|Bytes|Integer|%d||>=0|LittleFS remaining space.|
+|MCST|&check;|None|Integer|%d|16|0 to 256|Micro Steps of the stepper motor. Must = 1, 2, 4, 8, 16, 32, 64, 128, or  256.|
+|MGTC|&check;|None|Integer|%d|16|>0|Motor Gear Teeth Count.|
+|MSTS|&cross;|None|Integer|%d|200|>0|Motor Steps for one full rotation.|
+|MTP|&cross;|&deg;C|Float|4.10%||>=-127.0|Motor Temperature. -127.0 = disabled.|
+|MTPP|&check;|None|Integer|%d|6|-1 to 48|Motor Temperature Sensor GPIO pin.|
+|PWDH|&cross;|None|String|%.64s||64 Char|Password Hash.|
+|RABM|&check;|None|||||Rotator Abort Move. No GET.|
+|RABO|&cross;|&deg;|Float|%4.2f||-360.0 to 360.0|Rotator Offset of Absolute Position versus Rotator Position in Degrees.|
+|RABP|&check;|&deg;|Float|%4.2f||-360.0 to 360.0|Rotator Absolute Position (Get for value, Set move to value position in degrees).|
+|RACC|&check;|None|Integer|%d|1|0 to 2|Rotator Acceleration, Low to High, 0 to 2.|
+|RACZ|&check;|&deg;|Float|%4.2f|390.0|180.0 to 450.0|Rotator Active Zone in Degrees.|
+|RCUR|&check;|&percnt;|Integer|%d|55|0 to 100|Driver Run Current.|
+|RGR|&cross;|None|Float|%3.2f||>0.0|Gear Ratio of stepper motor to rotator (Calculated).|
+|RGTC|&check;|None|Integer|%d|190|>0|Rotator Gear Teeth Count.|
+|RGTP|&check;|None|Float|%4.2f||-360.0 to 360.0|Rotator go to position.|
+|RHMD|&check;|None|Integer|%d|1|0 or 1|Rotator Home Direction, 0 = Same as rotator, 1 = Opposite.|
+|RHMG|&cross;|None|Integer|%d|0|0 or 1|Rotator currently homing, 0 = Not Homing, 1 = Homing.|
+|RHMT|&check;|None|Integer|%d|0|0 to 2|Rotator Home Type, 0 = Zero, 1 = Offset, 2 = Determine Offset.|
+|RHOM|&cross;|None|||||Home the Rotator.|
+|RHOP|&check;|None|Integer|%d|0|0 or 1|Rotator Home on Power Up, 0 = No, 1 = Yes.|
+|RHOS|&cross;|None|Long|%d|0||Rotator Home Offset (in steps).|
+|RMSP|&check;|None|Integer|%d|8|0 to 48|Rotator Home Micro Switch Pin.|
+|RMVG|&cross;|None|Integer|%d|0|0 or 1|Rotator moving, 0 = Not Moving, 1 = Moving.|
+|RPOS|&check;|&deg;|Float|%4.2f||-360.0 to 360.0|Rotator Position in Degrees.|
+|RR|&check;|None|Integer|%d|0|0 or 1|Rotator Reverse, 0 = Normal, 1 = Reverse.|
+|RRST|&cross;|None|Long|%d||>=0|Rotator Raw Steps (Get for value, Set move to value position in Steps).|
+|RSPD|&check;|None|Integer|%d|1|0 to 2|Rotator speed, 0 = 5&deg;/s, 1 = 7.5&deg;/s, 2 = 10&deg;/s.|
+|RSTR|&cross;|None|Long|%d||>0|Rotator Steps per full rotation (Calculated).|
+|RTMD|&cross;|None|Integer|%d|0|0 or 1|Rotator Mode: 0 = Normal, 1 = Calibration.|
+|RWP|&check;|None|Float|%3.2f|180.0|0.0 to 360.0|Wrap position to prevent wire wrapping.|
+|RXP|&check;|None|Integer|%d|44|0 to 48|Hardware Serial RX GPIO pin.|
+|SADJ|&check;|None|Long|%d|0|0 to 10&deg;|Rotator Step Adjustment in steps.|
+|STPP|&check;|None|Integer|%d|2|0 to 48|Stepper STEP GPIO pin.|
+|TCPP|&check;|None|Integer|%d|58000|0 to 65,535|TCP API port.|
+|TCPS|&check;|None|Integer|%d|1|0 or 1|TCP API server state. 0 = Off, 1 = On.|
+|TMFL|&cross;|HTML|String|%s|||Data partition file list formatted for the [File Management](#cheapocaa-file-management) page. DO NOT use with TCP API.|
+|TXP|&check;|None|Integer|%d|43|0 to 48|Hardware Serial TX GPIO pin.|
+|UPT|&cross;|Seconds|Integer|%d||>0|Uptime in seconds.|
+|UURL|&cross;|URL|String|%.256s||256 Char|points to the HTTP OTA update manifest.json.|
+|WIFI|&cross;|None|String [4]|%s|%.4s|4 Char|WIFI mode AP (Access Point) or STA (Station Mode).|
 
 ### TCP API
 
@@ -267,11 +308,11 @@ The TCP API uses JSON formatted commands over TCP on port 58000. JSON strings mu
 
 ***NOTE:*** Where a response of **{"RESULT": result}** is received ***result*** may be one of:  
 
-|   result  |  Reason                                            |
+|Result|Reason|
 |:---:|----------------------------------------------|  
-|0|for success |
+|0|for success|
 |-1|for a command execution error|
-|-2| for an unknown command or API parsing error|
+|-2|for an unknown command or API parsing error|
 
 ### Web API
 
@@ -309,5 +350,10 @@ Driver version 1.0 supports the latest versions of the CheapoCAA firmware adding
   * [ArduinoJson by Benoit Blanchon](https://arduinojson.org/)
   * [ESP Async WebServer by ESP32Async](https://github.com/ESP32Async/ESPAsyncWebServer)
   * [Async TCP by ESP32Async](https://github.com/ESP32Async/AsyncTCP)
+   * [FastAccelStepper by Jochen Kiemes](https://github.com/gin66/FastAccelStepper)
+   * [TMC2209 by Peter Polidoro](https://github.com/janelia-arduino/TMC2209)
+   * [DallasTemperature byMiles Burton](https://github.com/milesburton/Arduino-Temperature-Control-Library)
+   * [OneWire](http://www.pjrc.com/teensy/td_libs_OneWire.html)
   * [ESP32CertBundle by TANAKA Masayuki](https://github.com/tanakamasayuki/ESP32CertBundle)  
 * The [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) capability uses [ESP Web Tools](https://esphome.github.io/esp-web-tools/) from [Home Assistant](https://www.home-assistant.io/).
+* Also a thank you to [@printabot](https://www.youtube.com/@printabot) who's [video](https://www.youtube.com/watch?v=Xa1GAg9_7Fo&t=3s) on 3D printed bearings using PTFE tubes helped to provide a solution for the rotator bearing used in CheapoCAA.

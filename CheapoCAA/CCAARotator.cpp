@@ -347,30 +347,6 @@ void CCAARotator::_performRotationTo(long targetSteps)
                         }
                     }
                 }
-                // => Check
-                /*
-                if (this->_rotatorActiveZoneStart <= this->_rotatorActiveZoneEnd) {
-                    if (((moveDirection == 1)) && (currentPosition <= this->_rotatorActiveZoneStart) && (targetSteps >= this->_rotatorActiveZoneEnd)) {
-                        LOG_DEBUG("_performRotationTo", "Crossing wrap position (case 1). Adjusting steps to move.");
-                        stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
-                        moveDirection = -1;
-                    } else if (((moveDirection == -1)) && (currentPosition >= this->_rotatorActiveZoneEnd) && (targetSteps <= this->_rotatorActiveZoneStart)) {
-                        LOG_DEBUG("_performRotationTo", "Crossing wrap position (case 2). Adjusting steps to move.");
-                        stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
-                        moveDirection = 1;
-                    }
-                } else {
-                    if (((moveDirection == 1)) && (currentPosition <= this->_rotatorActiveZoneEnd) && (targetSteps >= this->_rotatorActiveZoneStart)) {
-                        LOG_DEBUG("_performRotationTo", "Crossing wrap position (case 3). Adjusting steps to move.");
-                        stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
-                        moveDirection = -1;
-                    } else if (((moveDirection == -1)) && (currentPosition >= this->_rotatorActiveZoneStart) && (targetSteps <= this->_rotatorActiveZoneEnd)) {
-                        LOG_DEBUG("_performRotationTo", "Crossing wrap position (case 2). Adjusting steps to move.");
-                        stepsToMove = this->_rotatorStepsPerRotation - stepsToMove;
-                        moveDirection = 1;
-                    }
-                }
-                */
             }
             
 
@@ -422,8 +398,6 @@ void CCAARotator::setRotatorPosition(float position, bool force)
         // Calculate the offset from the absolute angle to position
             LOG_DEBUG("setRotatorPosition", "Rotator Enabled: Current position: " << String(this->stepper->getCurrentPosition()) << " steps");
             LOG_DEBUG("setRotatorPosition", "Current absolute Offset: " << String(this->_rotatorAbsolutePositionOffset) << " steps");
-            // => Check 
-            //this->_rotatorAbsolutePositionOffset = this->stepper->getCurrentPosition() - this->_degreesToSteps(position);
             this->_rotatorAbsolutePositionOffset = this->_degreesToSteps( this->_stepsToDegrees( this->stepper->getCurrentPosition()) - position);
             this->_rotatorPosition = position;
             LOG_DEBUG("setRotatorPosition", "New current position set to: " << position << " degrees (Offset:" << String(this->_rotatorWrapOffset) << " steps)");
@@ -1048,9 +1022,9 @@ void CCAARotator::_performHomeRotator( bool force )
 
             // Move additional steps off the micro switch to ensure it is fully released
             this->_homeToTarget(reverseDirection * homingDirection * switchReleaseSteps, true);
-            
-            currentPosition = this->stepper->getCurrentPosition();
-            LOG_DEBUG("_performHomeRotator", "Moved additional offset to position: " << currentPosition << " steps");
+            // => Check
+            // currentPosition = this->stepper->getCurrentPosition();
+            LOG_DEBUG("_performHomeRotator", "Moved additional offset to position: " << this->stepper->getCurrentPosition() << " steps");
             
             // Move back to the limit switch slowly
             if (!this->_homeToTarget(homingDirection * homingMaxSteps, false)) {
@@ -1158,6 +1132,8 @@ void CCAARotator::_performHomeRotator( bool force )
         this->setRotatorBacklash(0, true); // Temporarily set backlash to 0 for Calibration mode
         this->setRotatorStepAdjustment(0L, true);
 
+        zeroOffset = (long)((CCAA_DEFAULT_MICRO_SWITCH_DEGREES/360.0F) * (float)this->_rotatorStepsPerRotation); 
+
         LOG_DEBUG("_performHomeRotator", "Calibration mode: Start backlash calibration with Home to Zero.");
         
         // To calibrate backlash:
@@ -1240,63 +1216,71 @@ void CCAARotator::_performHomeRotator( bool force )
         this->stepper->applySpeedAcceleration();
 
         // Move back out for the 360 degree calibration
-        this->_homeToTarget(-1L * autoBacklashDirection * fourDegreesInSteps, true);
+        this->_homeToTarget(-1L * autoBacklashDirection * zeroOffset, true);
 
-        zeroOffset = (long)((CCAA_DEFAULT_MICRO_SWITCH_DEGREES/360.0F) * (float)this->_rotatorStepsPerRotation); 
+        // Calibrate 360 degree rotation steps
+        // 1 - home forward to zero to start (mswitch - zeroOffset = home)
+        // 2 - Move forward 330 degrees and record position (stepTracker)
+        // 3 - Home forward to zero again. (mswitch - zeroOffset = home)
+        // 4 - 1st calibration (calibration1Steps) = 330 degree steps (stepTracker) + MSwitch steps (_rotatorRawStepsToHome) - zeroOffset
+        // 5 - Set up for 2nd round in reverse direction
+        //     - move forward 30 degrees past the microswitch 
+        //     - set reverse direction
+        //     - set homing to same direction
+        // 6 - repeat 1 thru 4 to calculate 2nd calibration
+        // 7- Take the average of the two calibrations and set the rotatorStepAdjustment based on it
 
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: First homing to zero position.");
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-1 Step 1 - First homing to zero position.");
         
         this->_performHomeRotator( true ); // Call _performHomeRotator() to perform initial homing for known state;
         this->updateMotorTemperature();
 
-        // Temporarily set mode to Configuration to move around 330 degrees.
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 1: Move forward past limit switch to 330 degrees.");
+        // Temporarily set mode to Calibration to move around 330 degrees.
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-1 Step 2 - Move forward past limit switch to 330 degrees.");
 
         this->_homeToTarget(this->_calculateTargetPositionInSteps(330.0F), true);
         this->updateMotorTemperature();
         stepTracker = this->stepper->getCurrentPosition();
 
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 1: Now at " << stepTracker << " steps, moving back to limit switch to determine offset.");
-        // => Check
-        // this->_rotatorHomeNow =true;
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-1 Step 2 - Now at " << stepTracker << " steps, moving back to limit switch to determine offset.");
         this->_performHomeRotator( true );
         this->updateMotorTemperature();
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 1: After second homing, starting steps(a): " << stepTracker);
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 1: After second homing, steps to home(b): " << String(this->_rotatorRawStepsToHome));
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 1: After second homing, zero offset(c): " << zeroOffset);
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-1 Step 3 - After second homing, starting steps(a): " << stepTracker);
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-1 Step 3 - After second homing, steps to home(b): " << String(this->_rotatorRawStepsToHome));
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-1 Step 3 - After second homing, zero offset(c): " << zeroOffset);
         calibration1Steps = stepTracker + this->_rotatorRawStepsToHome - zeroOffset;
 
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 1: After second homing, final config steps a + b - c = " << calibration1Steps);
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-1 Step 4 - After second homing, final config steps a + b - c = " << calibration1Steps);
         LOG_ALERT("_performHomeRotator", "Calibration mode: Forward 360 degree calibration: " << calibration1Steps << " steps.");
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 2: move to 30 past limit switch before setting 2nd stage parameters.");
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-1 Step 5a - move to 30 past limit switch before setting 2nd stage parameters.");
         this->_homeToTarget(this->_calculateTargetPositionInSteps(30.0F), true);
 
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 2: Set to Reverse direction for 2nd configuration round.");
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-1 Step 5b - Set to Reverse direction for 2nd configuration round.");
         this->setRotatorReverse( ROTATOR_REVERSE_REVERSE, true ); 
         this->setRotatorHomingDirection( ROTATOR_HOMING_SAME_DIRECTION, true);
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 2:First homing to zero position.");
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-2 Step 1 - First homing to zero position.");
         
         this->_performHomeRotator( true ); // Call _performHomeRotator() to perform initial homing for known state;
         this->updateMotorTemperature();
 
-        // Temporarily set mode to Configuration to move around 330 degrees.
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 2: Move forward past limit switch to 330 degrees.");
+        // Temporarily set mode to Calibration to move around 330 degrees.
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-2 Step 2 - Move forward past limit switch to 330 degrees.");
 
         this->_homeToTarget(this->_calculateTargetPositionInSteps(330.0F), true);
         this->updateMotorTemperature();
         stepTracker = this->stepper->getCurrentPosition();
 
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 2: Now at " << stepTracker << " steps, moving back to limit switch to determine offset.");
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-2 Step 3 - Now at " << stepTracker << " steps, moving back to limit switch to determine offset.");
         
         this->_performHomeRotator( true );
         this->updateMotorTemperature();
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 2: After second homing, starting steps(a): " << stepTracker);
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 2: After second homing, steps to home(b): " << this->_rotatorRawStepsToHome);
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 2: After second homing, zero offset(c): " << zeroOffset);
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-2 Step 3 - After second homing, starting steps(a): " << stepTracker);
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-2 Step 3 - After second homing, steps to home(b): " << this->_rotatorRawStepsToHome);
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-2 Step 3 - After second homing, zero offset(c): " << zeroOffset);
         calibration2Steps = stepTracker + this->_rotatorRawStepsToHome - zeroOffset;
         calibrationStepAdjustment = ((calibration1Steps + calibration2Steps)/2L) - this->_rotatorStepsPerRotation;
 
-        LOG_DEBUG("_performHomeRotator", "Calibration mode: 2: After second homing, final config steps a + b - c = " << calibration2Steps);
+        LOG_DEBUG("_performHomeRotator", "Calibration mode: 360-2 Step 4 - After second homing, final config steps a + b - c = " << calibration2Steps);
         LOG_ALERT("_performHomeRotator", "Calibration mode: Reverse 360 degree calibration: " << calibration2Steps << " steps.");
         LOG_ALERT("_performHomeRotator", "Calibration mode: Final calibration Rotator Step Adjustment = " << calibrationStepAdjustment << " steps.");
         LOG_ALERT("_performHomeRotator", "Calibration mode: Final calibration Error = " << abs(calibration1Steps - calibration2Steps)/2L << " steps.");
@@ -1357,8 +1341,6 @@ void CCAARotator::setRotatorAbsolutePosition(float position, bool force )
         // Set the absolute position offset
         long positionInSteps = this->_degreesToSteps(position);
         theRotator->stepper->setCurrentPosition(positionInSteps);
-        // => Check
-        // this->_rotatorAbsolutePositionOffset = positionInSteps - this->_degreesToSteps(this->_rotatorPosition);
         this->_rotatorAbsolutePositionOffset = this->_degreesToSteps(this->_stepsToDegrees(positionInSteps) - this->_rotatorPosition);
         LOG_DEBUG("setRotatorAbsolutePosition", "Absolute position set to: " << position << " degrees (" << positionInSteps << " steps)");
     }
@@ -1611,11 +1593,10 @@ void CCAARotator::setRotatorActiveZone(float degrees)
 
     if (this->_rotatorEnabled)
     {
-        if (!this->_calculateActiveZone()) {
+        if (!this->_calculateActiveZone()) 
+        {
             LOG_ERROR("setRotatorActiveDegrees", "Active zone calculation failed with active degrees: " << degrees);
-            this->_rotatorActiveDegrees = previousActiveDegrees; 
-            // => Check
-            //this->_calculateActiveZone(); // Recalculate active zone
+            this->_rotatorActiveDegrees = previousActiveDegrees;
         }
     }
 }

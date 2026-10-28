@@ -507,8 +507,6 @@ void processAlpacaPutCommand(AsyncWebServerRequest *request)
       clientTxId = request->getParam(i)->value();
       if (isValidValue(clientTxId, txIdValue))
       {
-        // => Check
-        // response = String("\"ClientTransactionID\":") + clientTxId + String(",\"ServerTransactionID\":") + String(alpacaServerTxNumber);
         responseJson["ClientTransactionID"] = txIdValue;
         responseJson["ServerTransactionID"] = alpacaServerTxNumber;
       }

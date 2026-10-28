@@ -689,7 +689,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   {
     float newWrapPosition = 0.0F;
 
-    if (!isValidValue(newValue, newWrapPosition, 360.0F, 0.0F))
+    if (!isValidValue(newValue, newWrapPosition, CCAA_ROTATOR_MAX_POSITION, CCAA_ROTATOR_MIN_POSITION))
     {
       LOG_ERROR("setCmdProcessor", invalidValue << newValue);
       return false;
@@ -875,7 +875,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   case CCAA_CMD_UURL:
   {
-    // => Check - nucomment before release
+    // => Check - uncomment before release
     // if (caller != LOADCONFIG) {
     //   return false;
     // }

@@ -76,12 +76,6 @@ function onLoad(event) {
             displayMotorTemp(motorTemp);
             setTimeout(updateMotorTemp(), 30000);
         }
-        // => Check
-        // if flip is present then must be on the Rotator Controls page
-        // set warning for Rotator Mode if needed
-        //if (document.getElementById("RTMDH").dataset.cdc != "1") {
-        //    document.getElementById("modeWarning").style = "display: none;";
-        //}
     }
     if (homingElement && movingElement) {
         if (homingElement.dataset.cdc == "1") {

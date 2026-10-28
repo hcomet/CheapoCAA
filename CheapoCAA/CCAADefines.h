@@ -165,7 +165,7 @@
 // If not defined the the level will default to LOG_LEVEL_DEBUG. Everything will get logged
 // *************************************************************************************
 
-#define LOG_LEVEL LOG_LEVEL_DEBUG
+#define LOG_LEVEL LOG_LEVEL_INFO
 //#define LOG_FILTER "_performHomeRotator"
 //#define LOG_FILTER_EXCLUDE "processor,getCmdProcessor,SaveConfig,handleGetValue,_writeStatusLED"
 
