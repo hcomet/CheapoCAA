@@ -26,9 +26,18 @@ window.addEventListener('load', onLoad);
 function onLoad(event) {
     var homingElement = document.getElementById("RHMGH");
     var movingElement = document.getElementById("RMVGH");
+    var rotatorStatus = document.getElementById("RSTAH");
     var flipRotatorElement = document.getElementById("flipRotatorBox");  
     var savedPosElement = document.getElementById("SSVDPOSS");
     var warnCalibrationMode = document.getElementById("rotatorModeWarning");
+    // Check status
+    if (rotatorStatus)
+    {
+        if (rotatorStatus.dataset.cdc == "0")
+        {
+            document.getElementById("rotatorDisabled").classList.remove("hidden");
+        }
+    }
     //var cameraBox = document.getElementById("cameraBox")
     if (document.getElementById("RHOM")) {
         homeButtonPresent = true;

@@ -20,62 +20,64 @@
 // CheapoCAA Command map
 // ******************************************************************
 std::unordered_map<std::string, CCAACommand> CCAACommands = {
-  {"TMFL", {CCAA_CMD_TMFL, 0, CCAA_UNITS_NONE}},   // 0 - Filelist
-  {"FW", {CCAA_CMD_FW, 1, CCAA_UNITS_NONE}},   // 1 - firmware version
-  {"HP", {CCAA_CMD_HP, 0, CCAA_UNITS_NONE}},   // 2 - Heap size
-  {"LFS", {CCAA_CMD_LFS, 0, CCAA_UNITS_NONE}},   // 3 - LittleFS remaining space
-  {"UPT", {CCAA_CMD_UPT, 0, CCAA_UNITS_NONE}},   // 4 - Uptime in seconds
-  {"LEDP", {CCAA_CMD_LEDP, 1, CCAA_UNITS_NONE}},   // 5 - Status LED GPIO pin
-  {"STPP", {CCAA_CMD_STPP, 1, CCAA_UNITS_NONE}},   // 6 - STEP GPIO pin
-  {"DIRP", {CCAA_CMD_DIRP, 1, CCAA_UNITS_NONE}},   // 7 - DIR GPIO pin
-  {"ENP", {CCAA_CMD_ENP, 1, CCAA_UNITS_NONE}},   // 8 - EN GPIO pin
-  {"TXP", {CCAA_CMD_TXP, 1, CCAA_UNITS_NONE}},   // 9 - Hardware Serial TX GPIO pin
-  {"RXP", {CCAA_CMD_RXP, 1, CCAA_UNITS_NONE}},   // 10 - Hardware Serial RX GPIO pin
-  {"MTPP", {CCAA_CMD_MTPP, 1, CCAA_UNITS_NONE}},   // 11 - Motor Temperature Sensor GPIO pin
-  {"MTP", {CCAA_CMD_MTP, 0, CCAA_UNITS_DEGREES_C}},   // 12 - Motor Temperature (degrees C)
-  {"WIFI", {CCAA_CMD_WIFI, 0, CCAA_UNITS_NONE}},   // 13 - WIFI mode AP (Access Point) or STA (Station Mode)
-  {"IP", {CCAA_CMD_IP, 0, CCAA_UNITS_NONE}},   // 14 - IP Address
-  {"HN", {CCAA_CMD_HN, 0, CCAA_UNITS_NONE}},   // 15 - Host name
-  {"RCUR", {CCAA_CMD_RCUR, 1, CCAA_UNITS_PERCENT}},   // 16 - Driver Run Current (0-100)
-  {"HCUR", {CCAA_CMD_HCUR, 1, CCAA_UNITS_PERCENT}},   // 17 - Driver Hold Current (0-100)
-  {"RSTR", {CCAA_CMD_RSTR, 0, CCAA_UNITS_NONE}},     // 18 - Rotator Steps per full rotation (Calculated)
-  {"MSTS", {CCAA_CMD_MSTS, 1, CCAA_UNITS_NONE}},   // 19 - Motor Steps for one full rotation
-  {"MGTC", {CCAA_CMD_MGTC, 1, CCAA_UNITS_NONE}},   // 20 - Motor Gear Teeth Count
-  {"RGTC", {CCAA_CMD_RGTC, 1, CCAA_UNITS_NONE}},   // 21 - Rotator Gear Teeth Count
-  {"RGR", {CCAA_CMD_RGR, 0, CCAA_UNITS_NONE}},   // 22 - Gear Ratio of stepper motor to rotator (Calculated)
-  {"MCST", {CCAA_CMD_MCST, 1, CCAA_UNITS_NONE}},   // 23 - Micro Steps of the stepper motor
-  {"RTMD", {CCAA_CMD_RTMD, 0, CCAA_UNITS_NONE}},   // 24 - Rotator Mode: 0=Normal, 1=Setup
-  {"SADJ", {CCAA_CMD_SADJ, 1, CCAA_UNITS_NONE}},   // 25 - Rotator Step Adjustment in steps
-  {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // 27 - Backlash in steps
-  {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // 28 - Rotator Position in degrees
-  {"RWP", {CCAA_CMD_RWP, 1, CCAA_UNITS_DEGREES}},   // 29 - Wrap position to prevent wire wrapping (0 to 360 degrees from HOME) 
-  {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // 30 - Home Rotator NOW - parameter does not matter (No getter)
-  {"RMSP", {CCAA_CMD_RMSP, 1, CCAA_UNITS_NONE}},   // 31 - Rotator Micro Switch Pin
-  {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // 33 - Rotator Speed: High, Medium, Low (0-2)
-  {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // 34 - Rotator Acceleration: High, Medium, Low (0-2)
-  {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // 35 - Rotator Reverse (0 = Normal, 1 = Reverse)
-  {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // 36 - Rotator go to position (degrees)
-  {"RRST", {CCAA_CMD_RRST, 0, CCAA_UNITS_NONE}},   // 37 - Rotator Raw Steps (Get for value, Set move to value position in Steps)
-  {"RABP", {CCAA_CMD_RABP, 1, CCAA_UNITS_DEGREES}},   // 38 - Rotator Absolute Position (Get for value, Set move to value position in degrees)
-  {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // 39 - Rotator moving (0 = Not Moving, 1 = Moving)
-  {"RHMT", {CCAA_CMD_RHMT, 1, CCAA_UNITS_NONE}},   // 40 - Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
-  {"RHMD", {CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE}},   // 41 - Rotator Home Direction (0 = Same as rotator, 1 = Opposite)
-  {"RHOS", {CCAA_CMD_RHOS, 1, CCAA_UNITS_NONE}},   // 42 - Rotator Home Offset (in steps)
-  {"RHOP", {CCAA_CMD_RHOP, 1, CCAA_UNITS_NONE}},   // 43 - Rotator Home on Power Up (0 = false, 1 = true)
-  {"RHMG", {CCAA_CMD_RHMG, 0, CCAA_UNITS_NONE}},   // 44 - Rotator currently homing (0 = Not Homing, 1 = Homing)
-  {"RACZ", {CCAA_CMD_RACZ, 1, CCAA_UNITS_DEGREES}},   // 45 - Rotator Active Zone in degrees
-  {"RABO", {CCAA_CMD_RABO, 0, CCAA_UNITS_DEGREES}},   // 46 - Rotator Offset of Absolute Position versus Rotator Position in degrees
-  {"RABM", {CCAA_CMD_RABM, 0, CCAA_UNITS_NONE}},   // 49 - Rotator Abort Move
-  {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // 50 - Password Hash
-  {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // 51 - Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
-  {"FWUP", {CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE}},   // 52 - Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
-  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}},   // 53 - Update URL - points to the HTTP OTA update manifest.json
-  {"TCPS", {CCAA_CMD_TCPS, 1, CCAA_UNITS_NONE}},   // 55 - TCP API Server State (0 = Off, 1 = On) - default On
-  {"TCPP", {CCAA_CMD_TCPP, 1, CCAA_UNITS_NONE}},   // 56 - TCP API Server port (unsigned int) - default 58000
-  {"ALPS", {CCAA_CMD_ALPS, 1, CCAA_UNITS_NONE}},   // 60 - Ascom Alpaca Server State (0 = Off, 1 = On) - default Off
-  {"ALPU", {CCAA_CMD_ALPU, 1, CCAA_UNITS_NONE}},   // 61 - Ascom Alpaca Server UDP Discovery Port (unsigned int) - default 32227
-  {"ALPP", {CCAA_CMD_ALPP, 1, CCAA_UNITS_NONE}},   // 62 - Ascom Alpaca Server Port (unsigned int) - default 11111
-  {"ALDI", {CCAA_CMD_ALDI, 0, CCAA_UNITS_NONE}}    // 63 - Ascom Alpaca unique Device ID - string representation of the ESP32 MAC
+  {"TMFL", {CCAA_CMD_TMFL, 0, CCAA_UNITS_NONE}},   // Filelist
+  {"FW", {CCAA_CMD_FW, 1, CCAA_UNITS_NONE}},   // firmware version
+  {"HP", {CCAA_CMD_HP, 0, CCAA_UNITS_NONE}},   // Heap size
+  {"LFS", {CCAA_CMD_LFS, 0, CCAA_UNITS_NONE}},   // LittleFS remaining space
+  {"UPT", {CCAA_CMD_UPT, 0, CCAA_UNITS_NONE}},   // Uptime in seconds
+  {"LEDP", {CCAA_CMD_LEDP, 1, CCAA_UNITS_NONE}},   // Status LED GPIO pin
+  {"STPP", {CCAA_CMD_STPP, 1, CCAA_UNITS_NONE}},   // STEP GPIO pin
+  {"DIRP", {CCAA_CMD_DIRP, 1, CCAA_UNITS_NONE}},   // DIR GPIO pin
+  {"SDLH", {CCAA_CMD_SDLH, 1, CCAA_UNITS_NONE}},    // DIR pin Low/High 0=Low, 1=High
+  {"ENP", {CCAA_CMD_ENP, 1, CCAA_UNITS_NONE}},   // EN GPIO pin
+  {"TXP", {CCAA_CMD_TXP, 1, CCAA_UNITS_NONE}},   // Hardware Serial TX GPIO pin
+  {"RXP", {CCAA_CMD_RXP, 1, CCAA_UNITS_NONE}},   // Hardware Serial RX GPIO pin
+  {"MTPP", {CCAA_CMD_MTPP, 1, CCAA_UNITS_NONE}},   // Motor Temperature Sensor GPIO pin
+  {"MTP", {CCAA_CMD_MTP, 0, CCAA_UNITS_DEGREES_C}},   // Motor Temperature (degrees C)
+  {"WIFI", {CCAA_CMD_WIFI, 0, CCAA_UNITS_NONE}},   // WIFI mode AP (Access Point) or STA (Station Mode)
+  {"IP", {CCAA_CMD_IP, 0, CCAA_UNITS_NONE}},   // IP Address
+  {"HN", {CCAA_CMD_HN, 0, CCAA_UNITS_NONE}},   // Host name
+  {"RSTA", {CCAA_CMD_RSTA, 0, CCAA_UNITS_NONE}},   // Rotator Status (0 = Disabled, 1 = Enabled)
+  {"RCUR", {CCAA_CMD_RCUR, 1, CCAA_UNITS_PERCENT}},   // Driver Run Current (0-100)
+  {"HCUR", {CCAA_CMD_HCUR, 1, CCAA_UNITS_PERCENT}},   // Driver Hold Current (0-100)
+  {"RSTR", {CCAA_CMD_RSTR, 0, CCAA_UNITS_NONE}},     // Rotator Steps per full rotation (Calculated)
+  {"MSTS", {CCAA_CMD_MSTS, 1, CCAA_UNITS_NONE}},   // Motor Steps for one full rotation
+  {"MGTC", {CCAA_CMD_MGTC, 1, CCAA_UNITS_NONE}},   // Motor Gear Teeth Count
+  {"RGTC", {CCAA_CMD_RGTC, 1, CCAA_UNITS_NONE}},   // Rotator Gear Teeth Count
+  {"RGR", {CCAA_CMD_RGR, 0, CCAA_UNITS_NONE}},   // Gear Ratio of stepper motor to rotator (Calculated)
+  {"MCST", {CCAA_CMD_MCST, 1, CCAA_UNITS_NONE}},   // Micro Steps of the stepper motor
+  {"RTMD", {CCAA_CMD_RTMD, 0, CCAA_UNITS_NONE}},   // Rotator Mode: 0=Normal, 1=Setup
+  {"SADJ", {CCAA_CMD_SADJ, 1, CCAA_UNITS_NONE}},   // Rotator Step Adjustment in steps
+  {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // Backlash in steps
+  {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // Rotator Position in degrees
+  {"RWP", {CCAA_CMD_RWP, 1, CCAA_UNITS_DEGREES}},   // Wrap position to prevent wire wrapping (0 to 360 degrees from HOME) 
+  {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // Home Rotator NOW - parameter does not matter (No getter)
+  {"RMSP", {CCAA_CMD_RMSP, 1, CCAA_UNITS_NONE}},   // Rotator Micro Switch Pin
+  {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // Rotator Speed: High, Medium, Low (0-2)
+  {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // Rotator Acceleration: High, Medium, Low (0-2)
+  {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // Rotator Reverse (0 = Normal, 1 = Reverse)
+  {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // Rotator go to position (degrees)
+  {"RRST", {CCAA_CMD_RRST, 0, CCAA_UNITS_NONE}},   // Rotator Raw Steps (Get for value, Set move to value position in Steps)
+  {"RABP", {CCAA_CMD_RABP, 1, CCAA_UNITS_DEGREES}},   // Rotator Absolute Position (Get for value, Set move to value position in degrees)
+  {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // Rotator moving (0 = Not Moving, 1 = Moving)
+  {"RHMT", {CCAA_CMD_RHMT, 1, CCAA_UNITS_NONE}},   // Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
+  {"RHMD", {CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE}},   // Rotator Home Direction (0 = Same as rotator, 1 = Opposite)
+  {"RHOS", {CCAA_CMD_RHOS, 1, CCAA_UNITS_NONE}},   // Rotator Home Offset (in steps)
+  {"RHOP", {CCAA_CMD_RHOP, 1, CCAA_UNITS_NONE}},   // Rotator Home on Power-up (0 = false, 1 = true)
+  {"RHMG", {CCAA_CMD_RHMG, 0, CCAA_UNITS_NONE}},   // Rotator currently homing (0 = Not Homing, 1 = Homing)
+  {"RACZ", {CCAA_CMD_RACZ, 1, CCAA_UNITS_DEGREES}},   // Rotator Active Zone in degrees
+  {"RABO", {CCAA_CMD_RABO, 0, CCAA_UNITS_DEGREES}},   // Rotator Offset of Absolute Position versus Rotator Position in degrees
+  {"RABM", {CCAA_CMD_RABM, 0, CCAA_UNITS_NONE}},   // Rotator Abort Move
+  {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // Password Hash
+  {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
+  {"FWUP", {CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE}},   // Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
+  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}},   // Update URL - points to the HTTP OTA update manifest.json
+  {"TCPS", {CCAA_CMD_TCPS, 1, CCAA_UNITS_NONE}},   // TCP API Server State (0 = Off, 1 = On) - default On
+  {"TCPP", {CCAA_CMD_TCPP, 1, CCAA_UNITS_NONE}},   // TCP API Server port (unsigned int) - default 58000
+  {"ALPS", {CCAA_CMD_ALPS, 1, CCAA_UNITS_NONE}},   // Ascom Alpaca Server State (0 = Off, 1 = On) - default Off
+  {"ALPU", {CCAA_CMD_ALPU, 1, CCAA_UNITS_NONE}},   // Ascom Alpaca Server UDP Discovery Port (unsigned int) - default 32227
+  {"ALPP", {CCAA_CMD_ALPP, 1, CCAA_UNITS_NONE}},   // Ascom Alpaca Server Port (unsigned int) - default 11111
+  {"ALDI", {CCAA_CMD_ALDI, 0, CCAA_UNITS_NONE}}    // Ascom Alpaca unique Device ID - string representation of the ESP32 MAC
 };  
 
 // ******************************************************************
@@ -185,6 +187,12 @@ cmdResponse getCmdProcessor(const String &var)
 
     break;
   }
+  case CCAA_CMD_SDLH:
+  {
+    newResponse.response = String(theRotator->getDirPinLowHigh());
+
+    break;
+  }
   case CCAA_CMD_ENP:
   {
     newResponse.response = String(theRotator->getEnPin());
@@ -233,6 +241,11 @@ cmdResponse getCmdProcessor(const String &var)
   case CCAA_CMD_HN:
   {
     newResponse.response = String(theSetup->getWiFiHostname());
+    break;
+  }
+  case CCAA_CMD_RSTA:
+  {
+    newResponse.response = String(theRotator->getRotatorEnabled());
     break;
   }
   case CCAA_CMD_RCUR:
@@ -508,6 +521,18 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
       return false;
     }
     theRotator->setDirPin(pin);
+    break;
+  }
+  case CCAA_CMD_SDLH:
+  {
+    int lowHigh = 0;
+
+    if (!isValidValue(newValue, lowHigh, 1, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setDirPinLowHigh(lowHigh);
     break;
   }
   case CCAA_CMD_ENP:

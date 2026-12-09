@@ -48,6 +48,7 @@ enum CCAACommandNumbers
     CCAA_CMD_LEDP,      // Status LED GPIO pin
     CCAA_CMD_STPP,      // STEP GPIO pin
     CCAA_CMD_DIRP,      // DIR GPIO pin
+    CCAA_CMD_SDLH,      // DIR pin state, 0 = Low, 1 = High
     CCAA_CMD_ENP,       // EN GPIO pin
     CCAA_CMD_TXP,       // Hardware Serial TX GPIO pin
     CCAA_CMD_RXP,       // Hardware Serial RX GPIO pin
@@ -56,6 +57,7 @@ enum CCAACommandNumbers
     CCAA_CMD_WIFI,      // WIFI mode AP (Access Point) or STA (Station Mode)
     CCAA_CMD_IP,        // IP Address
     CCAA_CMD_HN,        // Host name
+    CCAA_CMD_RSTA,      // Rotator Status (0 = Disabled, 1 = Enabled)
     CCAA_CMD_RCUR,      // Driver Run Current (0-100)
     CCAA_CMD_HCUR,      // Driver Hold Current (0-100)
     CCAA_CMD_RSTR,      // Rotator Steps per full rotation (Calculated)
@@ -81,7 +83,7 @@ enum CCAACommandNumbers
     CCAA_CMD_RHMT,      // Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
     CCAA_CMD_RHMD,      // Rotator Home Direction (0 = Same as rotator, 1 = Opposite)
     CCAA_CMD_RHOS,      // Rotator Home Offset (in steps)
-    CCAA_CMD_RHOP,      // Rotator Home on Power Up (0 = false, 1 = true)
+    CCAA_CMD_RHOP,      // Rotator Home on Power-up (0 = false, 1 = true)
     CCAA_CMD_RHMG,      // Rotator currently homing (0 = Not Homing, 1 = Homing)
     CCAA_CMD_RACZ,      // Rotator Active Zone in degrees
     CCAA_CMD_RABO,      // Rotator Offset of Absolute Position versus Rotator Position in degrees

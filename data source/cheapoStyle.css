@@ -21,7 +21,7 @@
   }
   body{
     display: flex;
-    width: 100%;
+    overflow-y:hidden;
     place-content: center;
     vertical-align: top;
   }
@@ -131,7 +131,7 @@
     grid-area: content;
     background-color: var(--bg-color);
     padding: 10px;
-    max-height: 70vh;
+    max-height: 75vh;
     scroll-behavior: auto;
     overflow: auto;
   }
@@ -139,8 +139,7 @@
   footer {
     grid-area: footer;
     padding: 0px;
-    min-height: 40px;
-    grid-area: footer;
+    min-height: 125px;
     background-color: var(--bg-color);
     text-align: center;
   }
@@ -233,12 +232,12 @@
   }
   
   .config {
+    max-height: 100vh;
     max-width: 100%;
-    margin-bottom: 100%;
     place-self: center;
     display: grid;
     grid-gap: 5px;
-    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
     grid-template-areas:
       "header"
       "content"
@@ -380,7 +379,7 @@ form#passwordForm {
   /* Center the loader */
   #loader {
     position: absolute;
-    left: 50vw;
+    left: 49vw;
     top: 30vh;
     z-index: 1;
     width: 120px;

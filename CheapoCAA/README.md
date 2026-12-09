@@ -70,6 +70,11 @@ The ***CCAADefines.h*** file contains many default  runtime as well as compile t
   
 ### First Time Device Configuration
 
+<u>**IMPORTANT:**</u> CheapoCAA does a status check on the TMC2209 driver when it initializes. This includes checking serial communications and driver status
+after energizing the stepper motor. If an error is found then the Status LED will be on a fast blink and an error message will show in the Web UI. You can
+continue to configure WiFi settings but the rotator functions will not be 
+available.
+
 If you have not modified the default CCAAWiFi.json then the CheapoCAA will enter AP (Access Point) mode when booted the first time. This is also the case if you used [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) to install the CheapoCAA firmware.
 
 * Connect to the access point, SSID: ***cheapocaa*** and Password: ***cheapocaa***.
@@ -79,11 +84,35 @@ If you have not modified the default CCAAWiFi.json then the CheapoCAA will enter
 * After rebooting. The CheapoCAA should be connected to your WiFi network. Refresh your browser and stay on the [Rotator Configuration](../README.md#cheapocaa-rotator-configuration) page.
 * If you have used GPIO pins other than the default pins indicated in the [CheapoCAA build document](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) go to the [GPIO Configuration](../README.md#gpio-configuration) section and change the appropriate values to match your build. Then [Reboot](../README.md#reboot-device) the CheapoCAA.
 * After the reboot, resume configuration in the [Rotator Mechanical and Stepper Configuration](../README.md#rotator-mechanical-and-stepper-configuration) section. If you are using a different sized GT2 primary pulley or stepper with a different resolution change the default values.
-* The [build document](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) gives more details on how to use *Calibration Mode* to set both the *Rotator Step Adjustment* and *Backlash* values.
+* The [build document](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) gives more details on how to use *Calibration Mode* and how automated calibration can set both the *Rotator Step Adjustment* and *Backlash* values.
 * The [build document](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) also provides details on how to set the *Driver Run Current* and *Driver Hold Current* values.
 * And don't forget to [Change your password](../README.md#change-password).
 
 Your CheapoCAA should now be ready to use.
+
+## Rotator Disabled Error
+
+The CheapoCAA does a status check on the TMC2209 drive when the firmware initializes. If an error is found then the CheapoCAA disables the driver and
+goes into a Rotator Disabled error state. When in an error state the Status LED will be in a
+continuous fast blink and an error message will be shown in the Web UI. Current
+rotator status can also be queried through the [API](../README.md#tcp-api) and the RSTA command.
+
+To resolve the error you will need to use a USB connection and serial console
+with the CheapoCAA. An error on initialization will either be a serial 
+communications error or a general error. A serial communications error is 
+an issue with the serial connection between the ESP32-S3 and the TMC2209. A
+general error will also cause a dump of the TMC2209 status registers. Possible
+causes include:
+
+* No 12 volt power to the TMC2209 module.
+* Bad or swapped connections between the ESP32-S3 and the TMC2209.
+* Bad or swapped connections between the TMC2209 module and the stepper motor.
+
+Note that a CheapoCAA powered only with a USB connection will generate a general error.
+
+While in the error state all rotator movement functions will be disabled. 
+CheapoCAA configurations items such as WiFi, GPIO pins, firmware updates and 
+reboot will continue to work.
 
 ## Upgrading to a new release
 

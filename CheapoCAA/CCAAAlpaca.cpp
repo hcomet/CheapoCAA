@@ -304,6 +304,13 @@ void processAlpacaGetCommand(AsyncWebServerRequest *request, bool management = f
     return;
   }
 
+  // Check rotator status
+  if (theRotator->getRotatorEnabled() == 0) // Rotator disabled and in error state
+  {
+    request->send(500, "text/plain", "Rotator disabled with device error.");
+    return;
+  }
+
   // Process Command
 
   switch (mappedGetCommand->number)
@@ -530,8 +537,14 @@ void processAlpacaPutCommand(AsyncWebServerRequest *request)
     return;
   }
 
-  // Process Command
+  // Check rotator status
+  if (theRotator->getRotatorEnabled() == 0) // Rotator disabled and in error state
+  {
+    request->send(500, "text/plain", "Rotator disabled with device error.");
+    return;
+  }
 
+  // Process Command
   switch (mappedGetCommand->number)
   {
   case ALPACA_CMD_ACTION:

@@ -40,9 +40,9 @@ The Rotator Control page provides access to the CheapoCAA positioning, movement,
 
 ![Rotator Controls](images/controls.png)
 
-#### Rotator Position Widget
+#### Rotator Position Display
 
-At the top of the page is a widget that displays the current rotator position, home position and wire wrap position while providing access to the emergency stop and homing buttons. Read this [document for details](https://hcomet.github.io/CheapoCAA/CheapoCAARotationWidget.html) on the widget and using Rotator Position in both Operation and Calibration mode.
+At the top of the page is a widget that displays the current rotator position, home position and wire wrap position while providing access to the emergency stop and homing buttons. The [CheapoCAA Rotator Movement](https://hcomet.github.io/CheapoCAA/CheapoCAAMovement.html) document provides details on the CheapoCAA positioning and homing controls.
 
 #### Rotator Positioning
 
@@ -61,7 +61,7 @@ At the top of the page is a widget that displays the current rotator position, h
 
 #### Rotator Movement
 
-* **Rotator Direction:** Select between *Normal* (CCW) and *Reverse* (CW) directions. When changing from one direction to the other, all positions calculated relative to *Home* (0&deg;) will be recalculated. This includes the current position, absolute position, raw steps, and wire wrap position. The homing direction will also be reversed to maintain direction to the home micro switch.
+* **Rotator Direction:** Select between *Normal* (CCW) and *Reverse* (CW) directions. When changing from one direction to the other, the current position will be maintained but all mechanical positions calculated relative to *Home* (0&deg;) will be recalculated. This includes the absolute position, raw steps, and wire wrap position. The homing direction will be reversed to maintain the direction to the homing micro switch.
 * **Rotator Speed:** Select from 5&deg;/sec, 7.5&deg;/sec, and 10&deg;/sec.
 * **Rotator Acceleration:** Select from:
   * *Slow*: Reaches full speed in 4 seconds.
@@ -79,7 +79,7 @@ At the top of the page is a widget that displays the current rotator position, h
   * *Same as Rotator*: Homing will move in the same direction as the rotator rotates (forward).
   * *Opposite to Rotator*: Homing with move int the opposite direction as the rotator rotates (reverse).
 * **Home Offset:** The offset in steps used for *Home to Offset*.
-* **Home on Power Up:** Select *Yes* to automatically perform a homing operation when the CheapoCAA is powered on. Generally, **NOT** recommended since homing ignores wire wrap settings. Default is *No*.
+* **Home on Power-up:** Select *Yes* to automatically perform a homing operation when the CheapoCAA is powered on (power cycle required not just a reboot). **NOT** generally recommended since homing ignores wire wrap settings. Default is *No*.
 
 #### Wire Wrap Control
 
@@ -120,68 +120,49 @@ Changing the default password of ***admin*** to your own password is recommended
 Set the ESP32-S3 pins to use for connecting to the TMC2209 stepper driver, DS1820 temperature sensor and homing micro switch. Values may be from -1 to 48. A value of -1 will disable the attached function.
 
 * **Stepper Step:** Set the ESP32-S3 pin used to connect to the TMC2209 **STEP** pin. Default is pin ***2***.
-
 * **Stepper Dir:** Set the ESP32-S3 pin used to connect to the TMC2209 **DIR** pin. Default is pin ***1***.
-
+* **Stepper Dir Low/High:** Set the Stepper Dir pin to High or Low. This results in a mechanical reversal of the stepper direction. Not the same as setting the [***Rotator Direction***](#rotator-movement) to *Reverse*. Default is ***High***.
 * **Stepper Enable:** Set the ESP32-S3 pin used to connect to the TMC2209 **EN** pin. Default is pin ***7***.
-
 * **Homing Switch:** Set the ESP32-S3 pin used to connect to the Homing Switch. Default is pin ***8***.
-
 * **UART0 TX:** Set the ESP32-S3 pin used to connect to the TMC2209 **UART** pin. Default is pin ***43***. **(Do not change)**
-
 * **UART0 RX:** Set the ESP32-S3 pin used to connect to the TMC2209 **UART** pin. Default is pin ***44***. **(Do not change)**
-
 * **Motor Temperature:** Set the ESP32-S3 pin used to connect to the DS1820 **DQ** pin. Default is pin ***6***.
-
 * **Status LED:** Set the ESP32-S3 pin used to connect to the status LED. Default is pin ***48*** which connects to the ESP32-S3 Super Mini on-board LED.
-
-* **Status LED High:** Select from **1** or **0** to indicate valued used to trigger the LED to be on (High). Default is ***1***.
+* **Status LED On:** Select from **High** or **Low** to indicate valued used to trigger the LED to be on. Default is ***High***.
 
 #### Rotator Mechanical and Stepper Configuration
 
 ##### Mechanical Configuration
 
 * **Motor Steps:** The number of full steps required by the stepper motor to complete a full 360&deg; rotation. 1.8&deg;/step motors have 200 steps per full rotation. Default is ***200***.
-
 * **Micro Steps:** Micro step setting to be used by the TMC2209 stepper driver. Default is ***16 Micro Steps/Step** is the default. Increasing the micro steps/step can reduce the turning torque of the rotator.
-
 * **Motor Tooth Count:** Number of teeth on the stepper motor drive pulley. Default is ***16***.
-
 * **Rotator Tooth Count:** Number of teeth on the rotator drive pulley. Default is **190**.
-
 * **Gear Ratio:** The calculated ration of rotator tooth count to motor tooth count. Using the defaults will provide a value of ***11.875***.
-
 * **Rotator Mode:** The rotator may be in either ***Normal Mode*** or ***Calibration Mode***.
   
   * ***Normal Mode*** is the default, and the rotator will reset to ***Normal Mode*** when booted.
   * ***Calibration Mode*** is used to help configure the rotator. When in ***Calibration Mode*** the wire wrap settings will be ignored so that full rotations may be executed. Also, the **Home** function will perform a calibration function to determine the actual steps required for a full rotation. Details on using ***Calibration Mode*** are in the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html).
 
 * **Rotator Step Adjustment:** Used to adjust the calculated steps per rotation to the actual steps per rotation. This can be automatically determine using ***Calibration Mode***. Default is ***0***.
-
 * **Total Rotator Steps:** A calculated value determined by the mechanical settings plus the **Rotator Step Adjustment**. Default values provide a value of ***38000***.
-
 * **Backlash:** The backlash in steps when reversing directions of rotation. Default is ***0***.
 
 ##### Stepper Driver Configuration
 
 * **Driver Run Current:** The percent of available current used to drive the stepper motor when moving. Default is ***55***. See the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for details on setting this value.
-  
 * **Driver Hold Current:** The percent of available current used to hold the stepper motor in place when not moving. Default is ***15***. See the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for details on setting this value.
-
 * **Motor Temperature:** The temperature, in &deg;C, provided by the DS1820 temperature probe attached to the stepper motor. A value of ***-127.0*** indicates the probe is either not configured properly or malfunctioning.
 
 #### TCP API Server Configuration
 
 * **TCP API Server Port:** The TCP port that the TCP API server is listening on for API calls. May be a value from 1 to 65535 and cannot be the same as the Alpaca Server TCP Port. Default is ***58000***.
-
 * **TCP API Server State:** May be either ***On*** if the server is running or ***Off*** if the server is disabled. Default is ***On***.
 
 #### ASCOM Alpaca Configuration
 
 * **Alpaca Discovery UDP Port:** The UDP port that the Alpaca server is listening on for Alpaca discover calls. May be a value from 1 to 65535. The ASCOM Alpaca standard specifies 32227 as the default. Default is ***32227***.
-
 * **Alpaca Server TCP Port:** The TCP port that the Alpaca server is listening on for Alpaca API calls. May be a value from 1 to 65535 and cannot be the same as the TCP API Server Port. Default is ***11111***.
-
 * **Alpaca Server State:** May be either ***On*** if the server is running or ***Off*** if the server is disabled. Default is ***Off***.
 
 #### Firmware Update
@@ -269,7 +250,7 @@ The table below provides a list of the commands, but the code is the final corre
 |RHMG|&cross;|None|Integer|%d|0|0 or 1|Rotator currently homing, 0 = Not Homing, 1 = Homing.|
 |RHMT|&check;|None|Integer|%d|0|0 to 2|Rotator Home Type, 0 = Zero, 1 = Offset, 2 = Determine Offset.|
 |RHOM|&cross;|None|||||Home the Rotator.|
-|RHOP|&check;|None|Integer|%d|0|0 or 1|Rotator Home on Power Up, 0 = No, 1 = Yes.|
+|RHOP|&check;|None|Integer|%d|0|0 or 1|Rotator Home on Power-up, 0 = No, 1 = Yes.|
 |RHOS|&cross;|None|Long|%d|0||Rotator Home Offset (in steps).|
 |RMSP|&check;|None|Integer|%d|8|0 to 48|Rotator Home Micro Switch Pin.|
 |RMVG|&cross;|None|Integer|%d|0|0 or 1|Rotator moving, 0 = Not Moving, 1 = Moving.|
@@ -277,11 +258,13 @@ The table below provides a list of the commands, but the code is the final corre
 |RR|&check;|None|Integer|%d|0|0 or 1|Rotator Reverse, 0 = Normal, 1 = Reverse.|
 |RRST|&cross;|None|Long|%d||>=0|Rotator Raw Steps (Get for value, Set move to value position in Steps).|
 |RSPD|&check;|None|Integer|%d|1|0 to 2|Rotator speed, 0 = 5&deg;/s, 1 = 7.5&deg;/s, 2 = 10&deg;/s.|
+|RSTA|&cross;|None|Integer|%d||0 or 1|Rotator Status, 0 = Disabled (Error state), 1 = Enabled|
 |RSTR|&cross;|None|Long|%d||>0|Rotator Steps per full rotation (Calculated).|
 |RTMD|&cross;|None|Integer|%d|0|0 or 1|Rotator Mode: 0 = Normal, 1 = Calibration.|
 |RWP|&check;|None|Float|%3.2f|180.0|0.0 to 360.0|Wrap position to prevent wire wrapping.|
 |RXP|&check;|None|Integer|%d|44|0 to 48|Hardware Serial RX GPIO pin.|
 |SADJ|&check;|None|Long|%d|0|0 to 10&deg;|Rotator Step Adjustment in steps.|
+|SDLH|&check;|None|Integer|%d|1|0 or 1|Stepper Dir pin Low/High, 0 = Low, 1 = High|
 |STPP|&check;|None|Integer|%d|2|0 to 48|Stepper STEP GPIO pin.|
 |TCPP|&check;|None|Integer|%d|58000|0 to 65,535|TCP API port.|
 |TCPS|&check;|None|Integer|%d|1|0 or 1|TCP API server state. 0 = Off, 1 = On.|

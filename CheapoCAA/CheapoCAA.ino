@@ -5,9 +5,6 @@
 // (c) Copyright Stephen Hillier 2026. All Rights Reserved.
 // ******************************************************************
 //
-// Look at CCAADefines.h to configure ESP32 and WiF before building
-//
-// ******************************************************************
 #include <Arduino.h>
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
@@ -17,7 +14,9 @@
 #include "CCAASetup.h"
 
 char programName[] = "CheapoCAA"; // Program name
-char programVersion[] = "0.0.2";  // program version
+char programVersion[] = "0.0.3";  // program version
+
+esp_reset_reason_t cheapocaaResetReason;
 
 CCAASetup *theSetup; // main setup class
 CCAARotator *theRotator;
@@ -116,7 +115,8 @@ void updateMotorTempTimer(int timeCheck)
 // Main setup
 void setup()
 {
-
+  bool rotatorError = false;
+  cheapocaaResetReason = esp_reset_reason();
   sleep(1);
   Serial.begin(115200);
   sleep(1);
@@ -144,11 +144,24 @@ void setup()
     LOG_ERROR("Main-setup", "Wifi connection failure");
   }
 
-  theRotator->setEnabled();
+  if (!theRotator->setEnabled())
+  {
+    rotatorError = true;
+    LOG_ERROR("Main-setup", "Enable Rotator failure.");
+  }
 
   setupServers();
 
-  theSetup->statusLEDDelay( RESET_DELAY );
+  if (rotatorError)
+  {
+    theSetup->blinkStatusLEDEvery(50);
+    theSetup->statusLEDOn();
+    theSetup->statusLEDDelay(DISABLE_DELAY);
+  }
+  else
+  {
+    theSetup->statusLEDDelay( RESET_DELAY );
+  }
   
   // Synchronize with RTC for scheduling
   milliLast = millis();

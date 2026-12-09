@@ -18,6 +18,7 @@
         </header>
         <main>
             <div class="hidden"> <!-- Set of items with values needed for JS to work but do not display-->
+                <input type="number" id="RSTAH" class="hidenValue" data-cdc="%RSTA%" disabled/> <!-- Rotator Status -->
                 <input type="number" id="RMVGH" class="hidenValue" data-cdc="%RMVG%" disabled/> <!-- Rotator Moving -->
                 <input type="number" id="RHMGH" class="hiddenValue" data-cdc="%RHMG%" disabled/> <!-- Rotator Homing -->
                 <input type="number" id="MTPPH" class="hiddenValue" data-cdc="%MTPP%" disabled/> <!-- Motor Temperature Sensor PIN -->
@@ -99,6 +100,9 @@
                     <label for="0">Check to flip.</label>
                 </span>
             </div><!-- .rotatorbox -->
+            <div class="warning hidden" id="rotatorDisabled">
+                <h2><strong>Error:</strong> Rotator disabled. Check console for errors.</h2>
+            </div>
             <div class="warning hidden" id="rotatorModeWarning">
                 <h2><strong>Warning:</strong> Rotator in Calibration Mode</h2>
             </div>
@@ -289,7 +293,7 @@
                 <cfact><button type="button" class="cbtn hidden" id="RHOS" disabled>Update</button></cfact>
             </div>
             <div class="cfln">
-                <cfitm>Home on Power Up:</cfitm>
+                <cfitm>Home on Power-up:</cfitm>
                 <cfvl>
                     <div class="crdg">
                         <select name="RHOP" id="RHOPS" data-cdc="%RHOP%">

@@ -13,7 +13,6 @@
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #include "CCAADefines.h"
-#include "CCAACommon.h"
 
 #define CCAA_ROTATOR_RATE_JSONARRAY "{\"Rate\":[\"Slow\",\"Medium\",\"FAST\"]}"
 enum rotatorRate
@@ -93,12 +92,14 @@ public:
         CCAARotator(void);
         bool setEnabled();
         void setDisabled();
+        // => Check need range checking
         void setDirPin(int pin) { this->_dirPin = pin; };
         void setStepPin(int pin) { this->_stepPin = pin; };
         void setEnPin(int pin) { this->_enPin = pin; };
         void setMsPin(int pin) { this->_msPin = pin; };
         void setTxPin(int pin) { this->_txPin = pin; };
         void setRxPin(int pin) { this->_rxPin = pin; };
+        void setDirPinLowHigh(int lowHigh) { this->_dirPinLowHigh = lowHigh; };
         void setDriverRunCurrent(int current);
         void setDriverHoldCurrent(int current);
         void setMotorTemperaturePin(int pin);
@@ -126,13 +127,13 @@ public:
         void setRotatorAbsolutePosition(float position, bool force = false);
         void setRotatorNotMoving() { this->_rotatorMoving = false; };
 
-
         int getDirPin() { return this->_dirPin; };
         int getStepPin() { return this->_stepPin; };
         int getEnPin() { return this->_enPin; };
         int getMsPin() { return this->_msPin; };
         int getTxPin() { return this->_txPin; };
         int getRxPin() { return this->_rxPin; };
+        int getDirPinLowHigh() { return this->_dirPinLowHigh; };
         int getDriverRunCurrent() { return this->_DriverRunCurrent; };
         int getDriverHoldCurrent() { return this->_DriverHoldCurrent; };
         int getMotorTemperaturePin() { return this->_motorTemperaturePin; };    
@@ -162,6 +163,7 @@ public:
         float getRotatorAbsolutePosition( bool force = false );
         float getRotatorAbsoluteOffset();
         bool getRotatorMoving();
+        int getRotatorEnabled() { return (int) this->_rotatorEnabled; };
 
         bool rotatorAbortMove();
         void updateMotorTemperature();
@@ -201,6 +203,7 @@ private:
         int _msPin;                  // Micro switch GPIO pin
         int _txPin;                   // Hardware Serial TX GPIO pin
         int _rxPin;                   // Hardware Serial RX GPIO pin
+        int _dirPinLowHigh;          // Stepper Dir Pin Low=0 High=1
         int _DriverRunCurrent;     // TMC2209 Run Current (0-100)
         int _DriverHoldCurrent;    // TMC2209 Hold Current (0-100)
         bool _motorTemperatureAvailable; // Motor temperature sensor configured
@@ -242,7 +245,7 @@ private:
         long _rotatorRawStepsToHome;
         CCAA_ROTATOR_HOME_TYPE _rotatorHomeType;
         long _rotatorHomeOffset; // Home offset in steps
-        bool _rotatorHomeOnPowerUp; // Flag to indicate if the rotator should home on power up
+        bool _rotatorHomeOnPowerUp; // Flag to indicate if the rotator should home on power-up
         CCAA_ROTATOR_HOME_TYPE _saveRotatorHomeType = CCAA_ROTATOR_HOME_TO_ZERO;
         int _saveRotatorHomeDirection = 0;
         long _saveRotatorHomeOffset = 0L;

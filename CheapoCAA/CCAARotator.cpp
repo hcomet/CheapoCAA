@@ -57,6 +57,7 @@ CCAARotator::CCAARotator(void)
     this->_DriverHoldCurrent = CCAA_DEFAULT_DRIVER_HOLD_CURRENT;
     this->_DriverRunCurrent = CCAA_DEFAULT_DRIVER_RUN_CURRENT;
     this->_dirPin = CCAA_DEFAULT_DRIVER_DIR_PIN;
+    this->_dirPinLowHigh = CCAA_DEFAULT_DIR_PIN_LOW_HIGH;
     this->_stepPin = CCAA_DEFAULT_DRIVER_STEP_PIN;
     this->_enPin = CCAA_DEFAULT_DRIVER_EN_PIN;
     this->_msPin = CCAA_DEFAULT_MICRO_SWITCH_PIN; 
@@ -72,7 +73,7 @@ CCAARotator::CCAARotator(void)
     this->_calculateAndSetMechanics();
     this->_rotatorHomeOffset = 0L;
     this->_rotatorHomeType = CCAA_DEFAULT_ROTATOR_HOME_TYPE;
-    this->_rotatorHomeOnPowerUp = false;
+    this->_rotatorHomeOnPowerUp = CCAA_DEFAULT_ROTATOR_HOME_ON_POWER_UP;
     this->_rotatorHomingDirection = CCAA_DEFAULT_ROTATOR_HOMING_DIRECTION;
     this->_rotatorWrapPosition = CCAA_DEFAULT_ROTATOR_WRAP_POSITION;
     this->_rotatorWrapOffset = this->_degreesToSteps(this->_rotatorWrapPosition);
@@ -112,6 +113,10 @@ void CCAARotator::setDisabled()
 
 bool CCAARotator::setEnabled()
 {
+    TMC2209::Settings driverSettings;
+    TMC2209::Status driverStatus;
+    TMC2209::GlobalStatus driverGlobalStatus;
+    bool tmc2209Error = false;
     this->_rotatorEnabled = true;
     LOG_DEBUG("setEnabled", "Rotator: enabling rotator.");
     // Set driver configuration
@@ -134,16 +139,25 @@ bool CCAARotator::setEnabled()
     this->driver->enableCoolStep(2, 2); 
     this->driver->enableStealthChop();
     if (this->_rotatorReverseDirection) {
-        this->driver->disableInverseMotorDirection();
-    } else {
         this->driver->enableInverseMotorDirection();
+    } else {
+        this->driver->disableInverseMotorDirection();
     }
     this->driver->enable();
+    // Verify TMC2209 driver communications is working
+    if (!this->driver->isSetupAndCommunicating())
+    {
+        LOG_ERROR("setEnabled", "TMC2209 serial communications error.")
+        this->driver->disable();
+        this->_rotatorEnabled = false;
+        return false;
+    }
+   
     
     // Set stepper configuration
     // enable pin controlled by the TMC2209 driver
     this->stepper = this->stepperEngine->stepperConnectToPin(this->_stepPin, FasDriver::RMT);
-    this->stepper->setDirectionPin(this->_dirPin, false, 0);
+    this->stepper->setDirectionPin(this->_dirPin, (bool) this->_dirPinLowHigh, 0);
     this->stepper->enableOutputs();
 
     // recalculate mechanics
@@ -155,15 +169,15 @@ bool CCAARotator::setEnabled()
     this->setRotatorWrapPosition(this->_rotatorWrapPosition);
     this->_rotatorWrapZoneExit = 0;
 
-    if (this->_rotatorHomeOnPowerUp)
+    if ((this->_rotatorHomeOnPowerUp) && (cheapocaaResetReason == ESP_RST_POWERON))
     {
-        LOG_DEBUG("setEnabled", "Rotator is set to home on power up.");
+        LOG_DEBUG("setEnabled", "Rotator is set to home on power-up.");
         this->_rotatorHomeNow = true; // Set home now flag to true
-        //this->homeRotator(); // Call homeRotator to ensure the rotator is homed on power up
+        //this->homeRotator(); // Call homeRotator to ensure the rotator is homed on power-up
     }
     else
     {
-        LOG_DEBUG("setEnabled", "Rotator is not set to home on power up.");
+        LOG_DEBUG("setEnabled", "Rotator is not set to home on power-up or not a power-up.");
         this->_rotatorHomeNow = false; // Set home now flag to false
         
         // Move 2 times microsteps back and forth to ensure the stepper is initialized
@@ -190,11 +204,81 @@ bool CCAARotator::setEnabled()
         this->setRotatorAbsolutePosition(this->_rotatorAbsolutePosition);
         this->setRotatorMode(CCAA_ROTATOR_MODE_OPERATING); // Set back to operating mode
     }
+
+    // Now that some moves have been attempted, check driver status for errors
+    driverSettings = this->driver->getSettings();
+    driverStatus = this->driver->getStatus();
+    driverGlobalStatus = this->driver->getGlobalStatus();
+
+    tmc2209Error = !(driverSettings.is_communicating && driverSettings.is_setup && driverSettings.software_enabled);
+
+    tmc2209Error = tmc2209Error || (bool) driverGlobalStatus.drv_err || (bool) driverStatus.over_temperature_warning ||
+                    (bool) driverStatus.over_temperature_shutdown || (bool) driverStatus.short_to_ground_a ||
+                    (bool) driverStatus.short_to_ground_b || (bool) driverStatus.low_side_short_a ||
+                    (bool) driverStatus.open_load_b;
+
+
+    if (tmc2209Error)
+    {
+        LOG_ERROR("setEnabled", "TMC2209 general error detected. Detailed settings and status follow.")
+
+        LOG_ERROR("setEnabled", "Settings:\n" <<
+            "  is_communicating = " << driverSettings.is_communicating << "\n" <<
+            "  is_setup = " << driverSettings.is_setup << "\n" <<
+            "  software_enabled = " << driverSettings.software_enabled << "\n" <<
+            "  microsteps_per_step = " << driverSettings.microsteps_per_step << "\n" <<
+            "  inverse_motor_direction_enabled = " << driverSettings.inverse_motor_direction_enabled << "\n" <<
+            "  stealth_chop_enabled = " << driverSettings.stealth_chop_enabled << "\n" <<
+            "  standstill_mode = " << driverSettings.standstill_mode << "\n" <<
+            "  irun_percent = " << driverSettings.irun_percent << "\n" <<
+            "  irun_register_value = " << driverSettings.irun_register_value << "\n" <<
+            "  ihold_percent = " << driverSettings.ihold_percent << "\n" <<
+            "  ihold_register_value = " << driverSettings.ihold_register_value << "\n" <<
+            "  iholddelay_register_value = " << driverSettings.iholddelay_register_value << "\n" <<
+            "  automatic_current_scaling_enabled = " << driverSettings.automatic_current_scaling_enabled << "\n" <<
+            "  automatic_gradient_adaptation_enabled = " << driverSettings.automatic_gradient_adaptation_enabled << "\n" <<
+            "  pwm_offset = " << driverSettings.pwm_offset << "\n" <<
+            "  pwm_gradient = " << driverSettings.pwm_gradient << "\n" <<
+            "  cool_step_enabled = " << driverSettings.cool_step_enabled << "\n" <<
+            "  analog_current_scaling_enabled = " << driverSettings.analog_current_scaling_enabled << "\n" <<
+            "  internal_sense_resistors_enabled = " << driverSettings.internal_sense_resistors_enabled << "\n"
+        );
+
+        LOG_ERROR("setEnabled", "Status:\n" << 
+            "  over_temperature_warning = " << driverStatus.over_temperature_warning << "\n" <<
+            "  over_temperature_shutdown = " << driverStatus.over_temperature_shutdown << "\n" <<
+            "  short_to_ground_a = " << driverStatus.short_to_ground_a << "\n" <<
+            "  short_to_ground_b = " << driverStatus.short_to_ground_b << "\n" <<
+            "  low_side_short_a = " << driverStatus.low_side_short_a << "\n" <<
+            "  open_load_b = " << driverStatus.open_load_b << "\n" <<
+            "  over_temperature_120c = " << driverStatus.over_temperature_120c << "\n" <<
+            "  over_temperature_143c = " << driverStatus.over_temperature_143c << "\n" <<
+            "  over_temperature_150c = " << driverStatus.over_temperature_150c << "\n" <<
+            "  over_temperature_157c = " << driverStatus.over_temperature_157c << "\n" <<
+            "  reserved0 = " << driverStatus.reserved0 << "\n" <<
+            "  current_scaling = " << driverStatus.current_scaling << "\n" <<
+            "  reserved1 = " << driverStatus.reserved1 << "\n" <<
+            "  stealth_chop_mode = " << driverStatus.stealth_chop_mode << "\n" <<
+            "  standstill = " << driverStatus.standstill << "\n"
+        );
+
+        
+        LOG_ERROR("setEnabled", "Global Status:\n" << 
+            "  reset = " << driverGlobalStatus.reset << "\n" <<
+            "  drv_err = " << driverGlobalStatus.drv_err << "\n" <<
+            "  uv_cp = " << driverGlobalStatus.uv_cp << "\n" <<
+            "  reserved = " << driverGlobalStatus.reserved << "\n" 
+        );
+
+        this->driver->disable();
+        this->_rotatorEnabled = false;
+        return false;
+    }
+    
     this->_lastMoveToPosition = this->_rotatorPosition; // Initialize last move to position
     if (!this->_calculateActiveZone()) {
         LOG_ERROR("setEnabled", "Active zone calculation failed with active degrees: " << String(this->_rotatorActiveDegrees));
     }
-
     
     LOG_DEBUG("setEnabled", "Rotator enabled with Stepper and TMC2209 configured");
 
@@ -372,7 +456,7 @@ void CCAARotator::_performRotationTo(long targetSteps)
         }
         else
         {
-            LOG_ERROR("_performRotationTo", "Target postion out of bounds: " << targetSteps);
+            LOG_ERROR("_performRotationTo", "Target position out of bounds: " << targetSteps);
         }
     }
     else
@@ -405,7 +489,7 @@ void CCAARotator::setRotatorPosition(float position, bool force)
         else
         {
            LOG_DEBUG("setRotatorPosition", "Rotator NOT Enabled: Current position: " << String(this->_rotatorPosition) << " degrees");
-            // set rotator postion for later use, cannot calculate absolute offset
+            // set rotator position for later use, cannot calculate absolute offset
             this->_rotatorPosition = position;
             LOG_DEBUG("setRotatorPosition", "New current position set to: " << position << " degrees.");
          
@@ -479,7 +563,7 @@ float CCAARotator::getRotatorPosition( bool force ) {
     return this->_rotatorPosition; 
 }
 
-// Rotator direction is controlled by the TMC2209 driver. This alows all the movement and postion calculations to assume
+// Rotator direction is controlled by the TMC2209 driver. This allows all the movement and position calculations to assume
 // only a forward direction. The driver will invert the direction if needed.
 void CCAARotator::setRotatorReverse(int reverse, bool force)
 {
@@ -498,33 +582,36 @@ void CCAARotator::setRotatorReverse(int reverse, bool force)
     this->_rotatorReverseDirection = (reverse == 1);
     if ((previousDirection != this->_rotatorReverseDirection) && this->_rotatorEnabled)
     {
-        float newPosition = 360.0F - this->getRotatorPosition( force );
+        float savedPosition = this->getRotatorPosition( force );  // Save original position to sync after flip
         float newAbsolutePosition = 360.0F - this->getRotatorAbsolutePosition( force );
         float newWrapPosition = 360.0F - this->getRotatorWrapPosition();
         bool flipMode = (this->_rotatorMode == CCAA_ROTATOR_MODE_OPERATING);
 
-        if (newPosition == 360.0F)
-            newPosition = 0.0F;
-        if (newAbsolutePosition == 360.0F)
-            newAbsolutePosition = 0.0F;
-        if (newWrapPosition == 360.0F)
-            newWrapPosition = 0.0F;
-
         if (this->_rotatorReverseDirection) {
-            this->driver->disableInverseMotorDirection();
-        } else {
             this->driver->enableInverseMotorDirection();
+        } else {
+            this->driver->disableInverseMotorDirection();
         }
         
-        // Flip everything relative to Home being physical Zero
+        // Flip everything mechanical relative to Home being physical Zero
         if (flipMode)
+        {    
             this->setRotatorMode(CCAA_ROTATOR_MODE_CALIBRATION, force); // Temporarily in calibration mode if needed
-        this->setRotatorAbsolutePosition(newAbsolutePosition, force);
-        if (flipMode)
-            this->setRotatorMode(CCAA_ROTATOR_MODE_OPERATING, force); // Set back to operating mode if needed
+        } 
         
-        setRotatorPosition( newPosition, force );
+        // Reset the mechanical position while in temporary calibration mode to prevent movement
+        this->setRotatorAbsolutePosition(newAbsolutePosition, force);
+        
+        if (flipMode)
+        {
+            this->setRotatorMode(CCAA_ROTATOR_MODE_OPERATING, force); // Set back to operating mode if needed
+        }
+
+        // Move the Wrap position to align with the new mechanical raw position
         setRotatorWrapPosition( newWrapPosition, force );
+        
+        // Make sure rotator position synced with original position
+        setRotatorPosition( savedPosition, force );
 
         // Also reverse the wrap zone exit direction
         this->_rotatorWrapZoneExit *= -1;
@@ -890,11 +977,12 @@ void CCAARotator::_restorePostCalibrating()
 
 void CCAARotator::_performHomeRotator( bool force )
 {
-    float speedInStepsPerSecond = (ROTATOR_SPEED_RATE[this->_rotatorSpeed] / 360.0F) * (float)this->_rotatorStepsPerRotation ;
+    float speedInStepsPerSecond = (ROTATOR_SPEED_RATE[this->_rotatorSpeed] / 360.0F) * (float)this->_rotatorStepsPerRotation;
     float accelerationInStepsPerSecond = ROTATOR_ACCELERATION_RATE[this->_rotatorAcceleration] * speedInStepsPerSecond;
-    float homingSpeed = (ROTATOR_SPEED_RATE[this->_rotatorSpeed] * (float)this->_rotatorStepsPerRotation / 360.0F)/2.0F;
+    // float homingSpeed = (ROTATOR_SPEED_RATE[this->_rotatorSpeed] * (float)this->_rotatorStepsPerRotation / 360.0F)/2.0F;
+    float homingSpeed = (ROTATOR_SPEED_RATE[0] / 360.0F) * (float)this->_rotatorStepsPerRotation; // 5 degrees/sec
     float homingAcceleration = homingSpeed/2.0;
-    float fineHomingSpeed = homingSpeed/5.0; 
+    float fineHomingSpeed = homingSpeed/5.0; // 1 degree/sec
     float fineHomingAcceleration = fineHomingSpeed/2.0;
 
     if (!(this->_rotatorHomeNow || force)) {
@@ -1147,7 +1235,7 @@ void CCAARotator::_performHomeRotator( bool force )
         // 8 - abs(A -B)/2 is the backlash in steps
         // Loop steps 3 to 8 for autoBacklashMaxCount and average the result
 
-        this->_performHomeRotator( true ); // 1 -  home to zero for starting postion
+        this->_performHomeRotator( true ); // 1 -  home to zero for starting position
         this->updateMotorTemperature();
 
         // 2 - Move to limit switch

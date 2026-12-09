@@ -21,8 +21,12 @@
         </header>
         <main>
             <div class="hidden"> <!-- Set of items with values needed for JS to work but do not display-->
-                <input type="number" id="RMVGH" data-cdc="%RMVG%" /> <!-- Rotator Moving -->
-                <input type="number" id="RHMGH" data-cdc="%RHMG%" /> <!-- Rotator Homing -->
+                <input type="number" id="RSTAH" class="hidenValue" data-cdc="%RSTA%" disabled/> <!-- Rotator status -->
+                <input type="number" id="RMVGH" class="hidenValue" data-cdc="%RMVG%" disabled/> <!-- Rotator Moving -->
+                <input type="number" id="RHMGH" class="hidenValue" data-cdc="%RHMG%" disabled/> <!-- Rotator Homing -->
+            </div>
+            <div class="warning hidden" id="rotatorDisabled">
+                <h2><strong>Error:</strong> Rotator disabled. Check console for errors.</h2>
             </div>
             <h2>WiFi Configuration</h2>
             <div class="cf2clm">
@@ -133,6 +137,18 @@
                 <cfact><button type="button" class="cbtn" id="DIRP" disabled>Update</button></cfact>
             </div>
             <div class="cfln">
+                <cfitm>Stepper Dir Low/High:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="SDLH" id="SDLHS" data-cdc="%SDLH%">
+                            <option id="SDLH-1" value="0">Low</option>
+                            <option id="SDLH-2" value="1">High</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="SDLH" disabled>Update</button></cfact>
+            </div>
+            <div class="cfln">
                 <cfitm>Stepper Enable:</cfitm>
                 <cfvl>
                     <div class="crdg"><input type="number" name="ENP" step="1" min="0" max="48"
@@ -199,12 +215,12 @@
                 <cfact><button type="button" class="cbtn" id="LEDP" disabled="">Update</button></cfact>
             </div>
             <div class="cfln">
-                <cfitm>Status LED High:</cfitm>
+                <cfitm>Status LED On:</cfitm>
                 <cfvl>
                     <div class="crdg"><select name="LEDH" id="LEDHS" data-cdc="%LEDH%"
                             value="%LEDH%">
-                            <option id="0" value="0">0</option>
-                            <option id="1" value="1">1</option>
+                            <option id="LEDH-0" value="0">Low</option>
+                            <option id="LEDH-1" value="1">High</option>
                         </select>
                     </div>
                 </cfvl>

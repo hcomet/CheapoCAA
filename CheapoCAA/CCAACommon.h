@@ -20,6 +20,8 @@ extern CCAASetup    *theSetup;                               // main setup class
 class CCAARotator;
 extern CCAARotator    *theRotator;
 
+extern esp_reset_reason_t cheapocaaResetReason;
+
 // Common error messages
 const char rotatorNotReady[] = "Rotator is not ready.";
 const char rotatorIsBusy[] = "Rotator is busy.";

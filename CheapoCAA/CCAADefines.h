@@ -24,6 +24,7 @@
 #define CCAA_DEFAULT_DRIVER_EN_PIN 7 // Pin to use for enabling the TMC2209 Driver
 #define CCAA_DEFAULT_DRIVER_STEP_PIN 2 // Pin to use for the TMC2209 Step
 #define CCAA_DEFAULT_DRIVER_DIR_PIN 1 // Pin to use for the TMC2209 Direction
+#define CCAA_DEFAULT_DIR_PIN_LOW_HIGH 1 // Default set High
 #define CCAA_DEFAULT_MICRO_SWITCH_PIN 8 // Pin to use for the Micro Switch
 #define CCAA_DEFAULT_DRIVER_SERIAL_PORT Serial0 // Hardware Serial port to use for the TMC2209 Driver
 #define CCAA_DEFAULT_DRIVER_SERIAL_BAUD 115200 // Baud rate for the TMC2209 Driver
@@ -49,7 +50,7 @@
 #define CCAA_DEFAULT_ROTATOR_HOMING_REPEATS 3 // Number of times to repeat homing to improve accuracy
 #define CCAA_DEFAULT_HOMING_SWITCH_RELEASE_STEPS 100L // Default steps to move away to guarantee the micro switch is released when homing
 #define CCAA_DEFAULT_ROTATOR_HOME_TYPE CCAA_ROTATOR_HOME_TO_ZERO // Default home type (0 = Zero, 1 = Offset, 2 = Determine)
-#define CCAA_DEFAULT_ROTATOR_HOME_ON_POWER_UP false // Default home on power up (true = home on power up, false = do not home on power up)
+#define CCAA_DEFAULT_ROTATOR_HOME_ON_POWER_UP false // Default home on power-up (true = home on power-up, false = do not home on power-up)
 #define CCAA_DEFAULT_ROTATOR_WRAP_POSITION 180.0F // Default wrap position (0.0F to 360.0F) to prevent wire wrapping
 #define CCAA_DEFAULT_ROTATOR_ACTIVE_DEGREES 390.0F // Number of degrees the rotator can move centered opposite the wrap position
 #define CCAA_DEFAULT_MICRO_SWITCH_DEGREES 7.5F // Width of one slope of the micro switch stop on the rotator pulley in degrees.
@@ -100,7 +101,6 @@
 // *************************************************************************************
 #define CCAA_ROTATOR_MIN_POSITION 0.0F // Minimum position of the rotator in degrees
 #define CCAA_ROTATOR_MAX_POSITION 360.0F  // Maximum position of the rotator
-#define CCAA_ROTATOR_DEFAULT_POSITION 180.0F // Default position of the rotator in degrees
 #define CCAA_DEFAULT_ROTATOR_WRAP_ANGLE 5.0F // Used to create a +/- wrap zone at the wrap position
 #define CCAA_ROTATOR_MIN_ACTIVE_ZONE 180.0F // Minimum active zone in degrees
 #define CCAA_ROTATOR_MAX_ACTIVE_ZONE 450.0F // 360 degrees plus 90 degree wrap zone
