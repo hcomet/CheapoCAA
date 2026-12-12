@@ -46,6 +46,7 @@ int saveConfigLast = 0;
 // Update motor temperature in seconds
 int updateMotorTempDelta = 0;
 int updateMotorTempLast = 0;
+bool tempQueryStarted = false;
 
 // Timer functions for scheduled services
 void ledTimer(int timeCheck)
@@ -106,9 +107,19 @@ void updateMotorTempTimer(int timeCheck)
 
   if (updateMotorTempDelta >= CCAA_DEFAULT_CHECK_MOTOR_TEMP_EVERY)
   {
-    // Update config file too
-    updateMotorTempLast = timeCheck;
-    theRotator->updateMotorTemperature();
+    // First time through start temperature query
+    if (!tempQueryStarted)
+    {
+      theRotator->updateMotorTemperature(false);
+      tempQueryStarted = true;
+    }
+    else
+    {
+      // Retrieve and update temp 2nd time through
+      updateMotorTempLast = timeCheck;
+      tempQueryStarted = false;
+      theRotator->updateMotorTemperature(true);
+    }
   }
 }
 

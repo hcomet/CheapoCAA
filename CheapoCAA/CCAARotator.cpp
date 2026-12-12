@@ -847,13 +847,20 @@ void CCAARotator::setMotorTemperaturePin(int pin)
     this->_motorTemperaturePin = pin; 
 }
 
-void CCAARotator::updateMotorTemperature()
+// Set updateNow = false to start slow temperature request, then true to update
+void CCAARotator::updateMotorTemperature( bool updateNow )
 {
     if (this->_motorTemperatureAvailable && this->_rotatorEnabled) {
-        this->motorTemperatureSensor->requestTemperatures();
-        vTaskDelay(750);
-        this->_motorTemperature = this->motorTemperatureSensor->getTempCByIndex(0);
-        LOG_DEBUG("getMotorTemperature", "Current motor temperature: " << String(this->_motorTemperature) << " °C");
+        if (!updateNow)
+        {
+            this->motorTemperatureSensor->requestTemperatures();
+            LOG_DEBUG("updateMotorTemperature", "Initiate Temperature request");
+        }
+        else
+        {
+            this->_motorTemperature = this->motorTemperatureSensor->getTempCByIndex(0);
+            LOG_DEBUG("updateMotorTemperature", "Current motor temperature: " << String(this->_motorTemperature) << " °C");
+        }      
     } else {
         this->_motorTemperature = -127.0F; // Invalid temperature
         LOG_DEBUG("getMotorTemperature", "Rotator is not enabled or temperature sensor is not initialized");

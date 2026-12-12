@@ -269,7 +269,7 @@ void setupServers(void) {
   // Cleanup HTTP OTA to free heap
   cleanupHttpOTA();
 
-  // Set up Ascom Alpaca Server
+  // Set up ASCOM Alpaca Server
   if (theSetup->getAlpacaServerState()) {
     startAlpacaServer();
   }

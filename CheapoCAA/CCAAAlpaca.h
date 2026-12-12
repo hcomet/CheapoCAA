@@ -1,5 +1,5 @@
 // ******************************************************************
-// CheapoCAA Ascom Alpaca API for Rotator
+// CheapoCAA ASCOM Alpaca API for Rotator
 // Cheap and easy Camera Angle Adjuster
 // Details at https://github.com/hcomet/CheapoCAA
 // (c) Copyright Stephen Hillier 2026. All Rights Reserved.

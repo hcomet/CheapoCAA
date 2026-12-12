@@ -166,7 +166,7 @@ public:
         int getRotatorEnabled() { return (int) this->_rotatorEnabled; };
 
         bool rotatorAbortMove();
-        void updateMotorTemperature();
+        void updateMotorTemperature( bool updateNow = true );
         void homeRotator();
         bool isRotatorReady() {return (this->_rotatorEnabled &&  !this->isRotatorBusy()); };;
         bool isRotatorBusy() {return (this->_rotatorHoming || this->_rotatorMoving || this->_rotatorCalibrating); };
