@@ -14,7 +14,7 @@
 #include "CCAASetup.h"
 
 char programName[] = "CheapoCAA"; // Program name
-char programVersion[] = "0.0.4";  // program version
+char programVersion[] = "0.0.5";  // program version
 
 esp_reset_reason_t cheapocaaResetReason;
 

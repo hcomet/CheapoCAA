@@ -145,15 +145,6 @@
 #endif  // CCAA_ENABLE_HTTP_OTA
 
 
-// units - HTML Escaped
-#define CCAA_UNITS_DEGREES "&deg;"
-#define CCAA_UNITS_DEGREES_C "&deg;C"
-#define CCAA_UNITS_PERCENT "&percnt;"
-#define CCAA_UNITS_MILLISEC "msec"
-#define CCAA_UNITS_SECOND "sec"
-#define CCAA_UNITS_MINUTE "min"
-#define CCAA_UNITS_NONE ""
-
 #define CCAA_NA "--"
 #define CCAA_BLANK ""
 

@@ -7,7 +7,6 @@
 #include <Arduino.h>
 #include "FS.h"
 #include <LittleFS.h>
-#include <unordered_map>
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
 #include "CCAARotator.h"
@@ -16,90 +15,348 @@
 #include "CCAAWebSrvr.h"
 #include "CCAACommands.h"
 
-// ******************************************************************
-// CheapoCAA Command map
-// ******************************************************************
-std::unordered_map<std::string, CCAACommand> CCAACommands = {
-  {"TMFL", {CCAA_CMD_TMFL, 0, CCAA_UNITS_NONE}},   // Filelist
-  {"FW", {CCAA_CMD_FW, 1, CCAA_UNITS_NONE}},   // firmware version
-  {"HP", {CCAA_CMD_HP, 0, CCAA_UNITS_NONE}},   // Heap size
-  {"LFS", {CCAA_CMD_LFS, 0, CCAA_UNITS_NONE}},   // LittleFS remaining space
-  {"UPT", {CCAA_CMD_UPT, 0, CCAA_UNITS_NONE}},   // Uptime in seconds
-  {"LEDP", {CCAA_CMD_LEDP, 1, CCAA_UNITS_NONE}},   // Status LED GPIO pin
-  {"STPP", {CCAA_CMD_STPP, 1, CCAA_UNITS_NONE}},   // STEP GPIO pin
-  {"DIRP", {CCAA_CMD_DIRP, 1, CCAA_UNITS_NONE}},   // DIR GPIO pin
-  {"SDLH", {CCAA_CMD_SDLH, 1, CCAA_UNITS_NONE}},    // DIR pin Low/High 0=Low, 1=High
-  {"ENP", {CCAA_CMD_ENP, 1, CCAA_UNITS_NONE}},   // EN GPIO pin
-  {"TXP", {CCAA_CMD_TXP, 1, CCAA_UNITS_NONE}},   // Hardware Serial TX GPIO pin
-  {"RXP", {CCAA_CMD_RXP, 1, CCAA_UNITS_NONE}},   // Hardware Serial RX GPIO pin
-  {"MTPP", {CCAA_CMD_MTPP, 1, CCAA_UNITS_NONE}},   // Motor Temperature Sensor GPIO pin
-  {"MTP", {CCAA_CMD_MTP, 0, CCAA_UNITS_DEGREES_C}},   // Motor Temperature (degrees C)
-  {"WIFI", {CCAA_CMD_WIFI, 0, CCAA_UNITS_NONE}},   // WIFI mode AP (Access Point) or STA (Station Mode)
-  {"IP", {CCAA_CMD_IP, 0, CCAA_UNITS_NONE}},   // IP Address
-  {"HN", {CCAA_CMD_HN, 0, CCAA_UNITS_NONE}},   // Host name
-  {"RSTA", {CCAA_CMD_RSTA, 0, CCAA_UNITS_NONE}},   // Rotator Status (0 = Disabled, 1 = Enabled)
-  {"DROE", {CCAA_CMD_DROE, 1, CCAA_UNITS_NONE}},   // Disable Rotator on Error (0 = No, 1 = Yes)
-  {"RCUR", {CCAA_CMD_RCUR, 1, CCAA_UNITS_PERCENT}},   // Driver Run Current (0-100)
-  {"HCUR", {CCAA_CMD_HCUR, 1, CCAA_UNITS_PERCENT}},   // Driver Hold Current (0-100)
-  {"RSTR", {CCAA_CMD_RSTR, 0, CCAA_UNITS_NONE}},     // Rotator Steps per full rotation (Calculated)
-  {"MSTS", {CCAA_CMD_MSTS, 1, CCAA_UNITS_NONE}},   // Motor Steps for one full rotation
-  {"MGTC", {CCAA_CMD_MGTC, 1, CCAA_UNITS_NONE}},   // Motor Gear Teeth Count
-  {"RGTC", {CCAA_CMD_RGTC, 1, CCAA_UNITS_NONE}},   // Rotator Gear Teeth Count
-  {"RGR", {CCAA_CMD_RGR, 0, CCAA_UNITS_NONE}},   // Gear Ratio of stepper motor to rotator (Calculated)
-  {"MCST", {CCAA_CMD_MCST, 1, CCAA_UNITS_NONE}},   // Micro Steps of the stepper motor
-  {"RTMD", {CCAA_CMD_RTMD, 0, CCAA_UNITS_NONE}},   // Rotator Mode: 0=Normal, 1=Setup
-  {"SADJ", {CCAA_CMD_SADJ, 1, CCAA_UNITS_NONE}},   // Rotator Step Adjustment in steps
-  {"BKLS", {CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE}},   // Backlash in steps
-  {"RPOS", {CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES}},   // Rotator Position in degrees
-  {"RWP", {CCAA_CMD_RWP, 1, CCAA_UNITS_DEGREES}},   // Wrap position to prevent wire wrapping (0 to 360 degrees from HOME) 
-  {"RHOM", {CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE}},  // Home Rotator NOW - parameter does not matter (No getter)
-  {"RMSP", {CCAA_CMD_RMSP, 1, CCAA_UNITS_NONE}},   // Rotator Micro Switch Pin
-  {"RSPD", {CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE}},   // Rotator Speed: High, Medium, Low (0-2)
-  {"RACC", {CCAA_CMD_RACC, 1, CCAA_UNITS_NONE}},   // Rotator Acceleration: High, Medium, Low (0-2)
-  {"RR", {CCAA_CMD_RR, 1, CCAA_UNITS_NONE}},   // Rotator Reverse (0 = Normal, 1 = Reverse)
-  {"RGTP", {CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE}},   // Rotator go to position (degrees)
-  {"RRST", {CCAA_CMD_RRST, 0, CCAA_UNITS_NONE}},   // Rotator Raw Steps (Get for value, Set move to value position in Steps)
-  {"RABP", {CCAA_CMD_RABP, 1, CCAA_UNITS_DEGREES}},   // Rotator Absolute Position (Get for value, Set move to value position in degrees)
-  {"RMVG", {CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE}},   // Rotator moving (0 = Not Moving, 1 = Moving)
-  {"RHMT", {CCAA_CMD_RHMT, 1, CCAA_UNITS_NONE}},   // Rotator Home Type (0 = Zero, 1 = Offset, 2 = Determine)
-  {"RHMD", {CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE}},   // Rotator Home Direction (0 = Same as rotator, 1 = Opposite)
-  {"RHOS", {CCAA_CMD_RHOS, 1, CCAA_UNITS_NONE}},   // Rotator Home Offset (in steps)
-  {"RHOP", {CCAA_CMD_RHOP, 1, CCAA_UNITS_NONE}},   // Rotator Home on Power-up (0 = false, 1 = true)
-  {"RHMG", {CCAA_CMD_RHMG, 0, CCAA_UNITS_NONE}},   // Rotator currently homing (0 = Not Homing, 1 = Homing)
-  {"RACZ", {CCAA_CMD_RACZ, 1, CCAA_UNITS_DEGREES}},   // Rotator Active Zone in degrees
-  {"RABO", {CCAA_CMD_RABO, 0, CCAA_UNITS_DEGREES}},   // Rotator Offset of Absolute Position versus Rotator Position in degrees
-  {"RABM", {CCAA_CMD_RABM, 0, CCAA_UNITS_NONE}},   // Rotator Abort Move
-  {"PWDH", {CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE}},   // Password Hash
-  {"LEDH", {CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE}},   // Status LED High, if 44 then HIGH = 45 if 46 then HIGH = 47 (LOW is opposite)
-  {"FWUP", {CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE}},   // Firmware Update GET returns 49=yes 50=no POST initiates update PWD Hash required
-  {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}},   // Update URL - points to the HTTP OTA update manifest.json
-  {"TCPS", {CCAA_CMD_TCPS, 1, CCAA_UNITS_NONE}},   // TCP API Server State (0 = Off, 1 = On) - default On
-  {"TCPP", {CCAA_CMD_TCPP, 1, CCAA_UNITS_NONE}},   // TCP API Server port (unsigned int) - default 58000
-  {"ALPS", {CCAA_CMD_ALPS, 1, CCAA_UNITS_NONE}},   // ASCOM Alpaca Server State (0 = Off, 1 = On) - default Off
-  {"ALPU", {CCAA_CMD_ALPU, 1, CCAA_UNITS_NONE}},   // ASCOM Alpaca Server UDP Discovery Port (unsigned int) - default 32227
-  {"ALPP", {CCAA_CMD_ALPP, 1, CCAA_UNITS_NONE}},   // ASCOM Alpaca Server Port (unsigned int) - default 11111
-  {"ALDI", {CCAA_CMD_ALDI, 0, CCAA_UNITS_NONE}}    // ASCOM Alpaca unique Device ID - string representation of the ESP32 MAC
-};  
+/* ANSI-C code produced by gperf version 3.1 */
+/* Command-line: gperf -t -n --output-file=tcpapi.cpp tcpapi_gperf.txt  */
+/* Computed positions: -k'1-2,4' */
+
+#if !((' ' == 32) && ('!' == 33) && ('"' == 34) && ('#' == 35) && ('%' == 37) && ('&' == 38) && ('\'' == 39) && ('(' == 40) && (')' == 41) && ('*' == 42) && ('+' == 43) && (',' == 44) && ('-' == 45) && ('.' == 46) && ('/' == 47) && ('0' == 48) && ('1' == 49) && ('2' == 50) && ('3' == 51) && ('4' == 52) && ('5' == 53) && ('6' == 54) && ('7' == 55) && ('8' == 56) && ('9' == 57) && (':' == 58) && (';' == 59) && ('<' == 60) && ('=' == 61) && ('>' == 62) && ('?' == 63) && ('A' == 65) && ('B' == 66) && ('C' == 67) && ('D' == 68) && ('E' == 69) && ('F' == 70) && ('G' == 71) && ('H' == 72) && ('I' == 73) && ('J' == 74) && ('K' == 75) && ('L' == 76) && ('M' == 77) && ('N' == 78) && ('O' == 79) && ('P' == 80) && ('Q' == 81) && ('R' == 82) && ('S' == 83) && ('T' == 84) && ('U' == 85) && ('V' == 86) && ('W' == 87) && ('X' == 88) && ('Y' == 89) && ('Z' == 90) && ('[' == 91) && ('\\' == 92) && (']' == 93) && ('^' == 94) && ('_' == 95) && ('a' == 97) && ('b' == 98) && ('c' == 99) && ('d' == 100) && ('e' == 101) && ('f' == 102) && ('g' == 103) && ('h' == 104) && ('i' == 105) && ('j' == 106) && ('k' == 107) && ('l' == 108) && ('m' == 109) && ('n' == 110) && ('o' == 111) && ('p' == 112) && ('q' == 113) && ('r' == 114) && ('s' == 115) && ('t' == 116) && ('u' == 117) && ('v' == 118) && ('w' == 119) && ('x' == 120) && ('y' == 121) && ('z' == 122) && ('{' == 123) && ('|' == 124) && ('}' == 125) && ('~' == 126))
+/* The character set is not based on ISO-646.  */
+#error "gperf generated tables don't work with this execution character set. Please report a bug to <bug-gperf@gnu.org>."
+#endif
+
+// line 1 "tcpapi_gperf.txt"
+
+/* Command-line: gperf -t -n --output-file=alpacaCmd.cpp ascom_alpaca_api_commands_gperf.txt  */
+/* Computed positions: -k'1,7,9' */
+
+const char CCAA_UNITS_NONE[] = "";
+const char CCAA_UNITS_DEGREES_C[] = "&deg;C";
+const char CCAA_UNITS_PERCENT[] = "&percent;";
+const char CCAA_UNITS_DEGREES[] = "&deg;C";
+
+#define TOTAL_KEYWORDS 59
+#define MIN_WORD_LENGTH 2
+#define MAX_WORD_LENGTH 4
+#define MIN_HASH_VALUE 5
+#define MAX_HASH_VALUE 145
+/* maximum key range = 141, duplicates = 0 */
+
+static CCAACommand wordlist[] =
+    {
+        {""}, {""}, {""}, {""}, {""},
+        // line 91 "tcpapi_gperf.txt"
+        {"IP", CCAA_CMD_IP, 0, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        {""},
+        // line 90 "tcpapi_gperf.txt"
+        {"WIFI", CCAA_CMD_WIFI, 0, CCAA_UNITS_NONE},
+        {""},
+        // line 83 "tcpapi_gperf.txt"
+        {"DIRP", CCAA_CMD_DIRP, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 78 "tcpapi_gperf.txt"
+        {"HP", CCAA_CMD_HP, 0, CCAA_UNITS_NONE},
+        {""},
+        // line 77 "tcpapi_gperf.txt"
+        {"FW", CCAA_CMD_FW, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 87 "tcpapi_gperf.txt"
+        {"RXP", CCAA_CMD_RXP, 1, CCAA_UNITS_NONE},
+        {""},
+        // line 127 "tcpapi_gperf.txt"
+        {"FWUP", CCAA_CMD_FWUP, 0, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 125 "tcpapi_gperf.txt"
+        {"PWDH", CCAA_CMD_PWDH, 1, CCAA_UNITS_NONE},
+        // line 109 "tcpapi_gperf.txt"
+        {"RMSP", CCAA_CMD_RMSP, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        // line 107 "tcpapi_gperf.txt"
+        {"RWP", CCAA_CMD_RWP, 1, CCAA_UNITS_DEGREES},
+        // line 108 "tcpapi_gperf.txt"
+        {"RHOM", CCAA_CMD_RHOM, 0, CCAA_UNITS_NONE},
+        // line 92 "tcpapi_gperf.txt"
+        {"HN", CCAA_CMD_HN, 0, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 120 "tcpapi_gperf.txt"
+        {"RHOP", CCAA_CMD_RHOP, 1, CCAA_UNITS_NONE},
+        {""},
+        // line 118 "tcpapi_gperf.txt"
+        {"RHMD", CCAA_CMD_RHMD, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 112 "tcpapi_gperf.txt"
+        {"RR", CCAA_CMD_RR, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        {""},
+        // line 86 "tcpapi_gperf.txt"
+        {"TXP", CCAA_CMD_TXP, 1, CCAA_UNITS_NONE},
+        // line 89 "tcpapi_gperf.txt"
+        {"MTP", CCAA_CMD_MTP, 0, CCAA_UNITS_DEGREES_C},
+        // line 84 "tcpapi_gperf.txt"
+        {"SDLH", CCAA_CMD_SDLH, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 80 "tcpapi_gperf.txt"
+        {"UPT", CCAA_CMD_UPT, 0, CCAA_UNITS_NONE},
+        // line 88 "tcpapi_gperf.txt"
+        {"MTPP", CCAA_CMD_MTPP, 1, CCAA_UNITS_NONE},
+        // line 124 "tcpapi_gperf.txt"
+        {"RABM", CCAA_CMD_RABM, 0, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 106 "tcpapi_gperf.txt"
+        {"RPOS", CCAA_CMD_RPOS, 1, CCAA_UNITS_DEGREES},
+        // line 115 "tcpapi_gperf.txt"
+        {"RABP", CCAA_CMD_RABP, 1, CCAA_UNITS_DEGREES},
+        // line 110 "tcpapi_gperf.txt"
+        {"RSPD", CCAA_CMD_RSPD, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 119 "tcpapi_gperf.txt"
+        {"RHOS", CCAA_CMD_RHOS, 1, CCAA_UNITS_NONE},
+        // line 98 "tcpapi_gperf.txt"
+        {"MSTS", CCAA_CMD_MSTS, 1, CCAA_UNITS_NONE},
+        // line 79 "tcpapi_gperf.txt"
+        {"LFS", CCAA_CMD_LFS, 0, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 105 "tcpapi_gperf.txt"
+        {"BKLS", CCAA_CMD_BKLS, 1, CCAA_UNITS_NONE},
+        // line 101 "tcpapi_gperf.txt"
+        {"RGR", CCAA_CMD_RGR, 0, CCAA_UNITS_NONE},
+        // line 116 "tcpapi_gperf.txt"
+        {"RMVG", CCAA_CMD_RMVG, 0, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 97 "tcpapi_gperf.txt"
+        {"RSTR", CCAA_CMD_RSTR, 0, CCAA_UNITS_NONE},
+        // line 113 "tcpapi_gperf.txt"
+        {"RGTP", CCAA_CMD_RGTP, 0, CCAA_UNITS_NONE},
+        // line 103 "tcpapi_gperf.txt"
+        {"RTMD", CCAA_CMD_RTMD, 0, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 117 "tcpapi_gperf.txt"
+        {"RHMT", CCAA_CMD_RHMT, 1, CCAA_UNITS_NONE},
+        // line 121 "tcpapi_gperf.txt"
+        {"RHMG", CCAA_CMD_RHMG, 0, CCAA_UNITS_NONE},
+        // line 85 "tcpapi_gperf.txt"
+        {"ENP", CCAA_CMD_ENP, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 82 "tcpapi_gperf.txt"
+        {"STPP", CCAA_CMD_STPP, 1, CCAA_UNITS_NONE},
+        // line 93 "tcpapi_gperf.txt"
+        {"RSTA", CCAA_CMD_RSTA, 0, CCAA_UNITS_NONE},
+        // line 94 "tcpapi_gperf.txt"
+        {"DROE", CCAA_CMD_DROE, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 114 "tcpapi_gperf.txt"
+        {"RRST", CCAA_CMD_RRST, 0, CCAA_UNITS_NONE},
+        // line 134 "tcpapi_gperf.txt"
+        {"ALDI", CCAA_CMD_ALDI, 0, CCAA_UNITS_NONE},
+        // line 123 "tcpapi_gperf.txt"
+        {"RABO", CCAA_CMD_RABO, 0, CCAA_UNITS_DEGREES},
+        {""},
+        {""},
+        // line 96 "tcpapi_gperf.txt"
+        {"HCUR", CCAA_CMD_HCUR, 1, CCAA_UNITS_PERCENT},
+        // line 133 "tcpapi_gperf.txt"
+        {"ALPP", CCAA_CMD_ALPP, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        {""},
+        // line 122 "tcpapi_gperf.txt"
+        {"RACZ", CCAA_CMD_RACZ, 1, CCAA_UNITS_DEGREES},
+        {""},
+        {""},
+        {""},
+        // line 95 "tcpapi_gperf.txt"
+        {"RCUR", CCAA_CMD_RCUR, 1, CCAA_UNITS_PERCENT},
+        // line 76 "tcpapi_gperf.txt"
+        {"TMFL", CCAA_CMD_TMFL, 0, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        {""},
+        // line 102 "tcpapi_gperf.txt"
+        {"MCST", CCAA_CMD_MCST, 1, CCAA_UNITS_NONE},
+        // line 99 "tcpapi_gperf.txt"
+        {"MGTC", CCAA_CMD_MGTC, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        // line 130 "tcpapi_gperf.txt"
+        {"TCPP", CCAA_CMD_TCPP, 1, CCAA_UNITS_NONE},
+        // line 111 "tcpapi_gperf.txt"
+        {"RACC", CCAA_CMD_RACC, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        // line 81 "tcpapi_gperf.txt"
+        {"LEDP", CCAA_CMD_LEDP, 1, CCAA_UNITS_NONE},
+        // line 131 "tcpapi_gperf.txt"
+        {"ALPS", CCAA_CMD_ALPS, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        // line 126 "tcpapi_gperf.txt"
+        {"LEDH", CCAA_CMD_LEDH, 1, CCAA_UNITS_NONE},
+        // line 104 "tcpapi_gperf.txt"
+        {"SADJ", CCAA_CMD_SADJ, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        {""},
+        // line 100 "tcpapi_gperf.txt"
+        {"RGTC", CCAA_CMD_RGTC, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        {""},
+        // line 132 "tcpapi_gperf.txt"
+        {"ALPU", CCAA_CMD_ALPU, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        // line 129 "tcpapi_gperf.txt"
+        {"TCPS", CCAA_CMD_TCPS, 1, CCAA_UNITS_NONE},
+        {""},
+        {""},
+        {""},
+        {""},
+        {""},
+        {""},
+        {""},
+        {""},
+        {""},
+        // line 128 "tcpapi_gperf.txt"
+        {"UURL", CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}
+};
+
+#ifdef __GNUC__
+__inline
+#else
+#ifdef __cplusplus
+inline
+#endif
+#endif
+static unsigned int hash(const char *str, size_t len)
+{
+      static unsigned char asso_values[] =
+          {
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 31, 20, 60, 7, 55,
+              7, 46, 10, 0, 60, 15, 55, 1, 22, 36,
+              5, 146, 20, 30, 45, 45, 146, 10, 0, 146,
+              45, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146, 146, 146, 146, 146,
+              146, 146, 146, 146, 146, 146};
+      unsigned int hval = 0;
+
+      switch (len)
+      {
+      default:
+            hval += asso_values[(unsigned char)str[3]];
+      /*FALLTHROUGH*/
+      case 3:
+      case 2:
+            hval += asso_values[(unsigned char)str[1]];
+      /*FALLTHROUGH*/
+      case 1:
+            hval += asso_values[(unsigned char)str[0]];
+            break;
+      }
+      return hval;
+}
+
+CCAACommand *findCCAACommand(const char *str, size_t len)
+{
+
+      if (len <= MAX_WORD_LENGTH && len >= MIN_WORD_LENGTH)
+      {
+            unsigned int key = hash(str, len);
+
+            if (key <= MAX_HASH_VALUE)
+            {
+                  const char *s = wordlist[key].name;
+
+                  if (*str == *s && !strcmp(str + 1, s + 1))
+                        return &wordlist[key];
+            }
+      }
+      return nullptr;
+}
+
+CCAACommand *getNextCCAACommand(unsigned int &lastKey)
+{
+  LOG_DEBUG("getNextCCAACommand", "inbound lastKey = " << lastKey);
+  if ((lastKey >= 0) && (lastKey <= MAX_HASH_VALUE))
+  {
+    for (unsigned int i = lastKey; i <= MAX_HASH_VALUE; i++)
+    {
+      const char *s = wordlist[i].name;
+      if (s != nullptr && s[0] != '\0')
+      {
+        lastKey = i + 1;
+        LOG_DEBUG("getNextCCAACommand", "outbound lastKey = " << lastKey);
+        return &wordlist[i];
+      }
+    }
+}
+  return nullptr;
+}
+
 
 // ******************************************************************
 // Process CCAA get commands and return results
 cmdResponse getCmdProcessor(const String &var)
 {
+  CCAACommand *cmdToProcess = findCCAACommand(var.c_str(), var.length());
   cmdResponse newResponse;
-  int command;
+  unsigned int command;
 
   newResponse.response = String();
   newResponse.units = String();
 
-  // std::unordered_map<std::string, int>::const_iterator found = CCAACommands.find(var.c_str());
-
-  if (CCAACommands.count(var.c_str()) == 0)
+  if (cmdToProcess == nullptr)
   {
     LOG_DEBUG("getCmdProcessor", "Command not found: " << var);
     return newResponse;
   }
 
-  command = CCAACommands.at(var.c_str()).number;
+  command = cmdToProcess->number;
   LOG_DEBUG("getCmdProcessor", "Get Command: " << var << " number " << command);
 
   switch (command)
@@ -463,7 +720,7 @@ cmdResponse getCmdProcessor(const String &var)
     break;
   }
 
-  newResponse.units = String(CCAACommands.at(var.c_str()).units.c_str());
+  newResponse.units = String(cmdToProcess->units);
   return newResponse;
 }
 
@@ -472,8 +729,8 @@ cmdResponse getCmdProcessor(const String &var)
 //************************************************************************************************
 bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
 {
+  CCAACommand *cmdToProcess = findCCAACommand(var.c_str(), var.length());
   uint8_t command;
-  CCAACommand setCommand;
 
   if ((caller < 0) || ( caller >= MAXCMDCALLERS))
   {
@@ -481,7 +738,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     return false;
   }
 
-  if (CCAACommands.count(var.c_str()) == 0)
+  if (cmdToProcess == nullptr)
   {
     LOG_DEBUG("setCmdProcessor", "Command not found: " << var);
     return false;
@@ -489,11 +746,10 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
 
   LOG_DEBUG("setCmdProcessor", "SET Command: " << var << "  Value: " << newValue);
 
-  setCommand = CCAACommands.at(var.c_str());
-  command = setCommand.number;
+  command = cmdToProcess->number;
   LOG_DEBUG("setCmdProcessor", "SET Command: " << var << " maps to " << command);
 
-  if ((caller == LOADCONFIG) && (setCommand.saveToConfig == 0 ))
+  if ((caller == LOADCONFIG) && (cmdToProcess->saveToConfig == 0 ))
   {
     LOG_DEBUG("setCmdProcessor", "Command cannot be loaded from config file: " << var);
     return false;
@@ -1008,7 +1264,7 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   }
 
-  if ((caller != LOADCONFIG) && (CCAACommands.at(var.c_str()).saveToConfig))
+  if ((caller != LOADCONFIG) && ((bool)cmdToProcess->saveToConfig))
   {
     theSetup->setConfigUpdated();
   };

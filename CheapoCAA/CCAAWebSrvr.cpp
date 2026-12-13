@@ -13,8 +13,6 @@
 #include "FS.h"
 #include <LittleFS.h>
 #include <ArduinoJson.h>
-#include <unordered_map>
-//#include <esp_task_wdt.h>
 #include "CCAADefines.h"
 #include "CCAAEasyLogger.h"
 #include "CCAASetup.h"
@@ -200,17 +198,18 @@ String htmlEscape(const char* inputString) {
 }
 
 String processor(const String &var) {
+  CCAACommand *cmdToProcess = findCCAACommand(var.c_str(), var.length());
   String response = String();
   cmdResponse getResponse;
   uint8_t command;
 
-  if (CCAACommands.count(var.c_str()) == 0)
+  if (cmdToProcess == nullptr)
   {
     LOG_DEBUG("processor", "Command not found: " << var);
     return response;
   }
 
-  command = CCAACommands.at(var.c_str()).number;
+  command = cmdToProcess->number;
   
   getResponse = getCmdProcessor( var );
 
@@ -306,17 +305,41 @@ void setupServers(void) {
   CCAAWebServer->on("/cheapoJS.js", HTTP_GET, [](AsyncWebServerRequest *request) {
    request->send(LittleFS, "/cheapoJS.js", "text/javascript");
   });
+
+  CCAAWebServer->on("/cheapoJS.js.gz", HTTP_GET, [](AsyncWebServerRequest *request) {
+    AsyncWebServerResponse *response = request->beginResponse(LittleFS, "/cheapoJS.js.gz", "application/javascript");
+    response->addHeader("Content-Encoding", "gzip");
+    request->send(response);
+  });
   
   CCAAWebServer->on("/controlJS.js", HTTP_GET, [](AsyncWebServerRequest *request) {
    request->send(LittleFS, "/controlJS.js", "text/javascript");
+  });
+
+  CCAAWebServer->on("/controlJS.js.gz", HTTP_GET, [](AsyncWebServerRequest *request) {
+    AsyncWebServerResponse *response = request->beginResponse(LittleFS, "/controlJS.js.gz", "application/javascript");
+    response->addHeader("Content-Encoding", "gzip");
+    request->send(response);
   });
 
   CCAAWebServer->on("/configJS.js", HTTP_GET, [](AsyncWebServerRequest *request) {
    request->send(LittleFS, "/configJS.js", "text/javascript");
   });
 
+  CCAAWebServer->on("/configJS.js.gz", HTTP_GET, [](AsyncWebServerRequest *request) {
+    AsyncWebServerResponse *response = request->beginResponse(LittleFS, "/configJS.js.gz", "application/javascript");
+    response->addHeader("Content-Encoding", "gzip");
+    request->send(response);
+  });
+
   CCAAWebServer->on("/filemgmtJS.js", HTTP_GET, [](AsyncWebServerRequest *request) {
    request->send(LittleFS, "/filemgmtJS.js", "text/javascript");
+  });
+
+  CCAAWebServer->on("/filemgmtJS.js.gz", HTTP_GET, [](AsyncWebServerRequest *request) {
+    AsyncWebServerResponse *response = request->beginResponse(LittleFS, "/filemgmtJS.js.gz", "application/javascript");
+    response->addHeader("Content-Encoding", "gzip");
+    request->send(response);
   });
 
   // rotator control is default page

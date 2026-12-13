@@ -60,6 +60,8 @@ bool CCAASetup::SaveConfig(void)
   if (updateConfig)
   {
 	  JsonDocument doc;
+    unsigned int commandKey = 0;
+    bool continueProcessing = true;
 
     File file = LittleFS.open(CCAA_CONFIG_FILE, FILE_WRITE);
     if (!file)
@@ -68,6 +70,30 @@ bool CCAASetup::SaveConfig(void)
       return false;
     }
 
+    while (continueProcessing)
+    {
+      CCAACommand *currentCommand = getNextCCAACommand(commandKey);
+      if (currentCommand != nullptr)
+      {
+        bool saveInfo = (bool) currentCommand->saveToConfig;
+
+        if (saveInfo)
+        {
+          String cmd = String(currentCommand->name);
+          cmdResponse response = getCmdProcessor(cmd);
+          String value = response.response;
+
+          LOG_DEBUG("SaveConfig", "Add to doc: " << cmd << " value: " << value);
+          doc[cmd] = value;
+        }
+      }
+      else
+      {
+        continueProcessing = false;
+      }
+    }
+    // => Check *********************
+    /*
     for (auto &[cmdTxt, cmdInfo] : CCAACommands)
     {
       // String  cmd = String(cmdTxt.c_str());
@@ -83,7 +109,7 @@ bool CCAASetup::SaveConfig(void)
         LOG_DEBUG("SaveConfig", "Add to doc: " << cmd << " value: " << value);
         doc[cmd] = value;
       }
-    }
+    }*/
 
     if (serializeJson(doc, file) == 0)
     {

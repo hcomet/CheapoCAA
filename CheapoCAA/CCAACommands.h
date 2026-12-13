@@ -7,15 +7,15 @@
 #ifndef MY_CCAACMDS_H
 #define MY_CCAACMDS_H
 #include <Arduino.h>
-#include <unordered_map>
 #include "CCAADefines.h"
 #include "CCAACommon.h"
 
 struct CCAACommand
 {
+    char *name;
     uint8_t number;
     uint8_t saveToConfig;
-    std::string units;
+    const char *units;
 };
 
 struct cmdResponse
@@ -31,9 +31,6 @@ enum    cmdCaller
     TCPAPI,
     MAXCMDCALLERS
 };
-
-extern std::unordered_map<std::string, CCAACommand> CCAACommands;
-
 
 // *************************************************************************************
 // CheapoCAA Commands
@@ -101,6 +98,12 @@ enum CCAACommandNumbers
     CCAA_CMD_ALDI,      // ASCOM Alpaca unique Device ID - string representation of the ESP32 MAC
     TOTAL_CCAA_COMMANDS // Total number of commands
 };
+
+// A CCAA command by text and length
+CCAACommand *findCCAACommand(const char *str, size_t len);
+
+// Get next CCAA command starting at lastKey. lastKey updated to key for command returned. 
+CCAACommand *getNextCCAACommand(unsigned int &lastKey);
 
 // Process CCAA get commands and return results
 cmdResponse getCmdProcessor(const String &var);

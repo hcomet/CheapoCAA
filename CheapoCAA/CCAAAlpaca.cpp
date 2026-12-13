@@ -92,7 +92,7 @@ inline
 #endif
 #endif
     static unsigned int
-    hash(register const char *str, register size_t len)
+    hash(const char *str, size_t len)
 {
   static unsigned char asso_values[] =
       {
@@ -122,7 +122,7 @@ inline
           61, 61, 61, 61, 61, 61, 61, 61, 61, 61,
           61, 61, 61, 61, 61, 61, 61, 61, 61, 61,
           61, 61, 61, 61, 61, 61, 61};
-  register unsigned int hval = 0;
+  unsigned int hval = 0;
 
   switch (len)
   {
@@ -146,7 +146,7 @@ inline
 }
 
 alpacaCmdMap *
-findAlpacaCommand(register const char *str, register size_t len)
+findAlpacaCommand(const char *str, size_t len)
 {
   static alpacaCmdMap wordlist[] =
       {
@@ -214,11 +214,11 @@ findAlpacaCommand(register const char *str, register size_t len)
 
   if (len <= MAX_WORD_LENGTH && len >= MIN_WORD_LENGTH)
   {
-    register unsigned int key = hash(str, len);
+    unsigned int key = hash(str, len);
 
     if (key <= MAX_HASH_VALUE)
     {
-      register const char *s = wordlist[key].name;
+      const char *s = wordlist[key].name;
 
       if (*str == *s && !strcmp(str + 1, s + 1))
         return &wordlist[key];
