@@ -86,6 +86,7 @@ CCAARotator::CCAARotator(void)
     this->_rotatorSpeed = CCAA_DEFAULT_ROTATOR_SPEED;
     this->_rotatorAcceleration = CCAA_DEFAULT_ROTATOR_ACCELERATION;
     this->_rotatorReverseDirection = CCAA_DEFAULT_ROTATOR_REVERSE_DIRECTION;
+    this->_rotatorDisableOnStatusError = CCAA_DEFAULT_DISABLE_ON_STATUS_ERROR;
     this->_rotatorLastDirection = 0; // Initialize last direction to unknown
     this->_rotatorMoving = false; // Initialize moving flag to false
     this->_rotatorHoming = false; // Initialize homing flag to false
@@ -148,9 +149,12 @@ bool CCAARotator::setEnabled()
     if (!this->driver->isSetupAndCommunicating())
     {
         LOG_ERROR("setEnabled", "TMC2209 serial communications error.")
-        this->driver->disable();
-        this->_rotatorEnabled = false;
-        return false;
+        if (this->_rotatorDisableOnStatusError == 1)
+        {
+            this->driver->disable();
+            this->_rotatorEnabled = false;
+            return false;
+        }
     }
    
     
@@ -217,7 +221,7 @@ bool CCAARotator::setEnabled()
                     (bool) driverStatus.short_to_ground_b || (bool) driverStatus.low_side_short_a ||
                     (bool) driverStatus.open_load_b;
 
-
+    
     if (tmc2209Error)
     {
         LOG_ERROR("setEnabled", "TMC2209 general error detected. Detailed settings and status follow.")
@@ -270,9 +274,12 @@ bool CCAARotator::setEnabled()
             "  reserved = " << driverGlobalStatus.reserved << "\n" 
         );
 
-        this->driver->disable();
-        this->_rotatorEnabled = false;
-        return false;
+        if (this->_rotatorDisableOnStatusError == 1)
+        {
+            this->driver->disable();
+            this->_rotatorEnabled = false;
+            return false;
+        }
     }
     
     this->_lastMoveToPosition = this->_rotatorPosition; // Initialize last move to position
@@ -1710,4 +1717,16 @@ void CCAARotator::setRotatorMode(CCAA_ROTATOR_MODE mode, bool force )
 
     this->_rotatorMode = mode;
     LOG_DEBUG("setRotatorMode", "Rotator mode set to: " << (mode == CCAA_ROTATOR_MODE_OPERATING ? "Operating" : "Calibration"));
+}
+
+void CCAARotator::setDisableOnStatusError(int setting)
+{
+    if ((setting < 0) || (setting > 1))
+    {
+        LOG_ERROR("setDisableOnStatusError", invalidValue << setting);
+        return;
+    }
+
+    this->_rotatorDisableOnStatusError = setting;
+    LOG_DEBUG("setDisableOnStatusError", "Disable on TMC2209 status error: " << setting);
 }

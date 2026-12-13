@@ -71,8 +71,8 @@ bool CCAASetup::SaveConfig(void)
     for (auto &[cmdTxt, cmdInfo] : CCAACommands)
     {
       // String  cmd = String(cmdTxt.c_str());
-      int cmdNumber = cmdInfo.number;
-      bool saveInfo = cmdInfo.saveToConfig;
+      // uint8_t cmdNumber = cmdInfo.number;
+      bool saveInfo = (bool) cmdInfo.saveToConfig;
 
       if (saveInfo)
       {
@@ -188,15 +188,12 @@ bool CCAASetup::LoadConfig(void)
     LOG_DEBUG("LoadConfig", "From config file: " << file.name() << " Key: " << kv.key().c_str() << " Value: " << kv.value().as<const char *>());
     if (!kv.value().isNull())
     {
-      std::unordered_map<std::string, CCAACommand>::const_iterator pos = CCAACommands.find(kv.key().c_str());
-      if (pos != CCAACommands.end()) 
+      // setCmdProcessor will filter bad commands, no need to check here
+      if (!setCmdProcessor(String(kv.key().c_str()), String(kv.value().as<const char *>()), LOADCONFIG))
       {
-        bool loadValue = pos->second.saveToConfig;
-
-        if (loadValue)
-          setCmdProcessor(String(kv.key().c_str()), String(kv.value().as<const char *>()), LOADCONFIG);
+        LOG_ALERT("LoadConfig", "Invalid Config key value in file: " <<  kv.key().c_str() << " Value: " << kv.value().as<const char *>());
       }
-    }
+  }
     else
     {
       LOG_ALERT("LoadConfig", "Config file value for: " << kv.key().c_str() << " is nullptr");
@@ -524,6 +521,7 @@ bool CCAASetup::statusLEDDelayComplete()
 // Password Hash - MD5 (32 characters)
 void    CCAASetup::setPasswordHash( String pwdHash ) 
 {
+  memset(this->_passwordHash, '\0', sizeof(this->_passwordHash));
   strlcpy(this->_passwordHash, pwdHash.c_str(), sizeof(this->_passwordHash));
 }
 

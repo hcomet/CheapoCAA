@@ -202,7 +202,7 @@ String htmlEscape(const char* inputString) {
 String processor(const String &var) {
   String response = String();
   cmdResponse getResponse;
-  int command;
+  uint8_t command;
 
   if (CCAACommands.count(var.c_str()) == 0)
   {

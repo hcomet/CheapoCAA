@@ -3,34 +3,37 @@
 
 # Introducing CheapoCAA
 
-The Cheapo Camera Angle Adjustor (CheapoCAA) is a build-it-yourself astrophotography camera rotator. Like the [CheapoDC](https://github.com/hcomet/cheapodc), the project goal is a "cheap and easy" to build reliable astrophotography device. The CheapoCAA uses off the shelf modules to minimize the complexity of the electronics build. Compared to the CheapoDC, the CheapoCAA is both a more complex and more expensive project due to the mechanical requirements of a camera rotator. However, you should be able to build the CheapoCAA for less than US$100.
+The Cheapo Camera Angle Adjuster (CheapoCAA) is a build-it-yourself astrophotography camera rotator. Like the [CheapoDC](https://github.com/hcomet/cheapodc), the project goal is a "cheap and easy" to build reliable astrophotography device. The CheapoCAA uses off the shelf modules to minimize the complexity of the electronics build. Compared to the CheapoDC, the CheapoCAA is both a more complex and more expensive project due to the mechanical requirements of a camera rotator. However, you should be able to build the CheapoCAA for less than US$100.
 
 CheapoCAA capabilities:
 
 * Provides a step size around 0.01&deg; of rotation with an achievable accuracy of 0.1&deg;.
+* Thickness of 12.5 mm in the optical train.
+* Weighs approximately 650 g.
 * Supports homing, reverse, position sync, wire wrap prevention, shortest path movement.
 * No coding or Arduino IDE experience necessary with both [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) and [HTTP OTA Update](https://hcomet.github.io/CheapoCAA/CheapoCAAWebUpdate.html) support.
 * Comprehensive [Web UI](#web-ui) for runtime configuration and control.
 * Extensive [API](#cheapocaa-api) for integration with 3rd party products.
-* [INDI](https://www.indilib.org/) and [StellarMate](https://stellarmate.com/) support.
+* [INDI](https://www.indilib.org/) and [StellarMate](https://stellarmate.com/) support (driver in development for early 2027).
 * Built in [ASCOM Alpaca](https://ASCOM-standards.org/About/Overview.htm) support.
 
 The CheapoCAA is built around an AliExpress manual camera rotator housed in a 3D printed case and automated using a stepper motor controlled by an ESP32-S3.
 The CheapoCAA uses the following components:
 
-* [AliExpress manual Camera Angle Adjuster](https://www.aliexpress.com/item/1005012261168091.html?scm_id=1007.40050.354490.0), &LT; US$40.
-* [ESP32-S3 Super Mini module](https://www.espboards.dev/esp32/esp32-s3-super-mini/) and [ESP32-S3 Super Mini expansion board](https://www.aliexpress.com/item/1005009498049729.html), &LT; US$10.
-* [Adafruit TMC2209 Stepper Motor Driver Breakout Board](https://www.adafruit.com/product/6121?srsltid=AYCX9vIcCU8K6751H5PBFoSM7N2LcoZK06BVjYSfnMFY5jNcCSJ137in), &LT; US$10.
-* NEMA 17 Stepper Motor, &LT; US$10.
-* LM2596 Buck Converter Module, &LT; US$2.
-* Assorted 6mm GT2 pulleys and a belt, &LT; $US10.
-* 3D printed components and screws to assemble the rotator, &LT; US$10.
+* [AliExpress manual Camera Angle Adjuster](https://www.aliexpress.com/item/1005012261168091.html?scm_id=1007.40050.354490.0), < US$40.
+* [ESP32-S3 Super Mini module](https://www.espboards.dev/esp32/esp32-s3-super-mini/) and [ESP32-S3 Super Mini expansion board](https://www.aliexpress.com/item/1005009498049729.html), < US$10.
+* [Adafruit TMC2209 Stepper Motor Driver Breakout Board](https://www.adafruit.com/product/6121), < US$10.
+* NEMA 17 Stepper Motor, < US$10.
+* LM2596 Buck Converter Module, < US$2.
+* DS18B20 1-Wire temperature sensor, < US$2.
+* Assorted 6mm GT2 pulleys and a belt, < $US10.
+* 3D printed components and screws to assemble the rotator, < US$10.
 
 Read the [build document](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for detailed information on the hardware components required to complete the project.
 
 ## Web UI
 
-CheapoCAA comes with a Web UI that supports basic web authentication. The default is "admin" for both username and password. The password can (and should) be changed on the WebUI [Rotator Configuration](#cheapocaa-rotator-configuration) page. TLS (or HTTPS) is not supported. Security is minimal with the intention to provide a deterrent to someone easily doing an OTA upgrade to the firmware or uploading files to the LittleFS partition.
+CheapoCAA comes with a Web UI that supports basic web authentication. The default is "admin" for both username and password. The password can (and should) be changed on the Web UI [Rotator Configuration](#cheapocaa-rotator-configuration) page. TLS (or HTTPS) is not supported. Security is minimal with the intention to provide a deterrent to someone easily doing an OTA upgrade to the firmware or uploading files to the LittleFS partition.
 
 The Web UI has 3 main pages, a rotator control page, a rotator configuration page, and a file management page.
 
@@ -77,7 +80,7 @@ At the top of the page is a widget that displays the current rotator position, h
   * *Home to set Offset*: Note the starting (current) position. Home to the micro switch and then calculate the steps to the starting position. Set the *Home Offset* to that value then return to the starting position.
 * **Home Direction:** Choose from:
   * *Same as Rotator*: Homing will move in the same direction as the rotator rotates (forward).
-  * *Opposite to Rotator*: Homing with move int the opposite direction as the rotator rotates (reverse).
+  * *Opposite to Rotator*: Homing with move in the opposite direction as the rotator rotates (reverse).
 * **Home Offset:** The offset in steps used for *Home to Offset*.
 * **Home on Power-up:** Select *Yes* to automatically perform a homing operation when the CheapoCAA is powered on (power cycle required not just a reboot). **NOT** generally recommended since homing ignores wire wrap settings. Default is *No*.
 
@@ -85,7 +88,7 @@ At the top of the page is a widget that displays the current rotator position, h
 
 * **Wrap from Home:** Sets the distance from Home (0&deg;) where rotation should stop to prevent wire wrap. May be a value from 0&deg; to 360&deg; but is also restricted based on the *Active Zone* setting. Home (0&deg;) cannot be in a wrap protected zone.
 * **Active Zone:** A Zone centered opposite the *Wrap from Home* position that indicates rotator positions accessible without causing wire wrap. Value may be from 180&deg; to 450&deg;.
-  * Value < 360&deg;: Create a protected zone around the *Wrap from Home* position. The protected zone is (360&deg; - *Active Zone*)/2 degrees on either side of the *Wrap from Home* position.> The rotator will not rotate to an *Absolute Position* within the protected zone.
+  * Value < 360&deg;: Create a protected zone around the *Wrap from Home* position. The protected zone is (360&deg; - *Active Zone*)/2 degrees on either side of the *Wrap from Home* position. The rotator will not rotate to an *Absolute Position* within the protected zone.
   * Value = 360&deg;: All positions around the rotator are accessible but the rotator will not cross the *Wrap from Home* position.
   * Value > 360&deg;: Creates an overlap zone on either side of the *Wrap from Home* position equal to (*Active Zone* - 360&deg;)/2. All positions on the rotator are accessible; the rotator may enter and access positions within the overlap zone but must exit the overlap zone from the entry side to rotate around to positions beyond the overlap zone.
 
@@ -135,21 +138,23 @@ Set the ESP32-S3 pins to use for connecting to the TMC2209 stepper driver, DS182
 ##### Mechanical Configuration
 
 * **Motor Steps:** The number of full steps required by the stepper motor to complete a full 360&deg; rotation. 1.8&deg;/step motors have 200 steps per full rotation. Default is ***200***.
-* **Micro Steps:** Micro step setting to be used by the TMC2209 stepper driver. Default is ***16 Micro Steps/Step** is the default. Increasing the micro steps/step can reduce the turning torque of the rotator.
+* **Micro Steps:** Micro step setting to be used by the TMC2209 stepper driver. Default is ***16 Micro Steps/Step*** is the default. Increasing the micro steps/step can reduce the turning torque of the rotator.
 * **Motor Tooth Count:** Number of teeth on the stepper motor drive pulley. Default is ***16***.
 * **Rotator Tooth Count:** Number of teeth on the rotator drive pulley. Default is **190**.
-* **Gear Ratio:** The calculated ration of rotator tooth count to motor tooth count. Using the defaults will provide a value of ***11.875***.
+* **Gear Ratio:** The calculated ratio of rotator tooth count to motor tooth count. Using the defaults will provide a value of ***11.875***.
 * **Rotator Mode:** The rotator may be in either ***Normal Mode*** or ***Calibration Mode***.
   
   * ***Normal Mode*** is the default, and the rotator will reset to ***Normal Mode*** when booted.
   * ***Calibration Mode*** is used to help configure the rotator. When in ***Calibration Mode*** the wire wrap settings will be ignored so that full rotations may be executed. Also, the **Home** function will perform a calibration function to determine the actual steps required for a full rotation. Details on using ***Calibration Mode*** are in the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html).
 
-* **Rotator Step Adjustment:** Used to adjust the calculated steps per rotation to the actual steps per rotation. This can be automatically determine using ***Calibration Mode***. Default is ***0***.
+* **Rotator Step Adjustment:** Used to adjust the calculated steps per rotation to the actual steps per rotation. This can be automatically determined using ***Calibration Mode***. Default is ***0***.
 * **Total Rotator Steps:** A calculated value determined by the mechanical settings plus the **Rotator Step Adjustment**. Default values provide a value of ***38000***.
 * **Backlash:** The backlash in steps when reversing directions of rotation. Default is ***0***.
 
 ##### Stepper Driver Configuration
 
+* **Disable on Error:** Whether or not to disable the rotator if a TMC2209 initialization error occurs. Default is ***Yes***. See
+[Rotator Disable Error](CheapoCAA/README.md#rotator-disabled-error) information for details.
 * **Driver Run Current:** The percent of available current used to drive the stepper motor when moving. Default is ***55***. See the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for details on setting this value.
 * **Driver Hold Current:** The percent of available current used to hold the stepper motor in place when not moving. Default is ***15***. See the [rotator build documentation](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for details on setting this value.
 * **Motor Temperature:** The temperature, in &deg;C, provided by the DS1820 temperature probe attached to the stepper motor. A value of ***-127.0*** indicates the probe is either not configured properly or malfunctioning.
@@ -220,7 +225,8 @@ The table below provides a list of the commands, but the code is the final corre
 |ALPS|&check;|None|Integer|%d|0|0 or 1|Alpaca server state, 0 = Off. 1 = On.|
 |ALPU|&check;|None|Integer|%d|32227|0 to 65,535|Alpaca discovery UDP port.|
 |BKLS|&check;|None|Long|%d|0|0 to 10&deg;|Backlash in steps.|
-|DIRP|&check;|None|Integer|%d|2|0 to 48|TMC2209  DIR GPIO pin (Direction).|
+|DIRP|&check;|None|Integer|%d|1|0 to 48|TMC2209  DIR GPIO pin (Direction).|
+|DROE|&check;|None|Integer|%d|1|0 or 1|Disable rotator on initialization error, 0 = No, 1 = Yes.|
 |ENP|&check;|None|Integer|%d|7|0 to 48|TMC2209  EN GPIO pin (Enable).|
 |FW|&cross;|None|String|%.8s|||Firmware version (x.y.z).|
 |FWUP|&cross;|None|Integer|%d|0|0 or 1|Firmware Update available, 0 = No, 1 = Yes.|
@@ -234,7 +240,7 @@ The table below provides a list of the commands, but the code is the final corre
 |MCST|&check;|None|Integer|%d|16|0 to 256|Micro Steps of the stepper motor. Must = 1, 2, 4, 8, 16, 32, 64, 128, or  256.|
 |MGTC|&check;|None|Integer|%d|16|>0|Motor Gear Teeth Count.|
 |MSTS|&cross;|None|Integer|%d|200|>0|Motor Steps for one full rotation.|
-|MTP|&cross;|&deg;C|Float|4.10%||>=-127.0|Motor Temperature. -127.0 = disabled.|
+|MTP|&cross;|&deg;C|Float|4.1f%||>=-127.0|Motor Temperature. -127.0 = disabled.|
 |MTPP|&check;|None|Integer|%d|6|-1 to 48|Motor Temperature Sensor GPIO pin.|
 |PWDH|&cross;|None|String|%.64s||64 Char|Password Hash.|
 |RABM|&check;|None|||||Rotator Abort Move. No GET.|
@@ -272,11 +278,11 @@ The table below provides a list of the commands, but the code is the final corre
 |TXP|&check;|None|Integer|%d|43|0 to 48|Hardware Serial TX GPIO pin.|
 |UPT|&cross;|Seconds|Integer|%d||>0|Uptime in seconds.|
 |UURL|&cross;|URL|String|%.256s||256 Char|points to the HTTP OTA update manifest.json.|
-|WIFI|&cross;|None|String [4]|%s|%.4s|4 Char|WIFI mode AP (Access Point) or STA (Station Mode).|
+|WIFI|&cross;|None|String [4]|%.4s||4 Char|WIFI mode AP (Access Point) or STA (Station Mode).|
 
 ### TCP API
 
-The TCP API uses JSON formatted commands over TCP on port 58000. JSON strings must always be terminated with a newline character "\n". "cmd" in the following formats is the 2 to 4 character command identified in [CCAAommands.cpp](/CheapoCAA/CCAAommands.cpp).
+The TCP API uses JSON formatted commands over TCP on port 58000. JSON strings must always be terminated with a newline character "\n". "cmd" in the following formats is the 2 to 4 character command identified in [CCAACommands.cpp](/CheapoCAA/CCAACommands.cpp).
 
 #### Setter format
 
@@ -314,7 +320,7 @@ success has HTTP status code of 200.
 
 ## Configuration Files
 
-See the Configuration Files section in [Building and Installing CheapoCAA](./CheapoCAA/README.md/#configuration-files).
+See the Configuration Files section in [Building and Installing CheapoCAA](./CheapoCAA/README.md#configuration-files).
 
 ## [INDI Driver](https://www.indilib.org/)
 
@@ -335,7 +341,7 @@ Driver version 1.0 supports the latest versions of the CheapoCAA firmware adding
   * [Async TCP by ESP32Async](https://github.com/ESP32Async/AsyncTCP)
    * [FastAccelStepper by Jochen Kiemes](https://github.com/gin66/FastAccelStepper)
    * [TMC2209 by Peter Polidoro](https://github.com/janelia-arduino/TMC2209)
-   * [DallasTemperature byMiles Burton](https://github.com/milesburton/Arduino-Temperature-Control-Library)
+   * [DallasTemperature by Miles Burton](https://github.com/milesburton/Arduino-Temperature-Control-Library)
    * [OneWire](http://www.pjrc.com/teensy/td_libs_OneWire.html)
   * [ESP32CertBundle by TANAKA Masayuki](https://github.com/tanakamasayuki/ESP32CertBundle)  
 * The [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) capability uses [ESP Web Tools](https://esphome.github.io/esp-web-tools/) from [Home Assistant](https://www.home-assistant.io/).

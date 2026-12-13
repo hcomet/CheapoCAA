@@ -8,8 +8,8 @@
 </head>
 
 <body>
-    <div id="loader"></div>
     <div class="config">
+    <div id="loader"></div>
         <header>
             <div class="headerGrid">
                 <hIcon class="logo"><img src="/cheapo.png" alt="CheapoCAA"
@@ -341,6 +341,18 @@
             </div>
             <br/>
             <h3>Stepper Driver Configuration</h3>
+            <div class="cfln">
+                <cfitm>Disable on Error:</cfitm>
+                <cfvl>
+                    <div class="crdg">
+                        <select name="DROE" id="DROES" data-cdc="%DROE%">
+                            <option id="DROE No" value="0">No</option>
+                            <option id="DROE Yes" value="1">Yes</option>
+                        </select>
+                    </div>
+                </cfvl>
+                <cfact><button type="button" class="cbtn" id="DROE">Update</button></cfact>
+            </div>
             <div class="cfln">
                 <cfitm>Driver Run Current:</cfitm>
                 <cfvl>

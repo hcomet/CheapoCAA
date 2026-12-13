@@ -54,6 +54,7 @@
 #define CCAA_DEFAULT_ROTATOR_WRAP_POSITION 180.0F // Default wrap position (0.0F to 360.0F) to prevent wire wrapping
 #define CCAA_DEFAULT_ROTATOR_ACTIVE_DEGREES 390.0F // Number of degrees the rotator can move centered opposite the wrap position
 #define CCAA_DEFAULT_MICRO_SWITCH_DEGREES 7.5F // Width of one slope of the micro switch stop on the rotator pulley in degrees.
+#define CCAA_DEFAULT_DISABLE_ON_STATUS_ERROR 1 // Disable Rotator on TMC2209 initialization error, 0 = No, 1 = Yes (default 1)
 #define MAXIMUM_GPIO_PIN_NUMBER 48 // Maximum GPIO pin number for ESP32 S3
 #define CCAA_DISABLE_GPIO_PIN -1 // Disable function associated with GPIO pin
 
@@ -126,7 +127,7 @@
 #define CCAA_DEFAULT_TCP_SERVER_STATE 1    // 0 = Off, 1 = On
 
 // *************************************************************************************
-// Configure Ascom Alpaca Service
+// Configure ASCOM Alpaca Service
 // *************************************************************************************
 #define CCAA_DEFAULT_ALPACA_SERVER_STATE 0  // 0 = Off, 1 = On
 #define CCAA_DEFAULT_ALPACA_UDP_PORT 32227U // Alpaca UDP device discovery port

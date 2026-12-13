@@ -126,6 +126,7 @@ public:
         void setRotatorRawStepsPosition(long steps);
         void setRotatorAbsolutePosition(float position, bool force = false);
         void setRotatorNotMoving() { this->_rotatorMoving = false; };
+        void setDisableOnStatusError(int setting);
 
         int getDirPin() { return this->_dirPin; };
         int getStepPin() { return this->_stepPin; };
@@ -164,6 +165,7 @@ public:
         float getRotatorAbsoluteOffset();
         bool getRotatorMoving();
         int getRotatorEnabled() { return (int) this->_rotatorEnabled; };
+        int getRotatorDisableOnStatusError() { return this->_rotatorDisableOnStatusError; };
 
         bool rotatorAbortMove();
         void updateMotorTemperature( bool updateNow = true );
@@ -196,62 +198,63 @@ private:
         void _savePreCalibrating();
         void _restorePostCalibrating();
 
-        bool _rotatorEnabled;
-        int _dirPin;                  // DIR GPIO pin
-        int _stepPin;                 // STEP GPIO pin
-        int _enPin;                   // EN GPIO pin
-        int _msPin;                  // Micro switch GPIO pin
-        int _txPin;                   // Hardware Serial TX GPIO pin
-        int _rxPin;                   // Hardware Serial RX GPIO pin
-        int _dirPinLowHigh;          // Stepper Dir Pin Low=0 High=1
-        int _DriverRunCurrent;     // TMC2209 Run Current (0-100)
-        int _DriverHoldCurrent;    // TMC2209 Hold Current (0-100)
-        bool _motorTemperatureAvailable; // Motor temperature sensor configured
-        int _motorTemperaturePin;     // Motor Temperature Sensor GPIO pin
-        float _motorTemperature;        // Motor Temperature (degrees C)
-        int _motorStepsPerRotation;         // Steps for one full rotation of the stepper motor
-        float _gearRatio;                // Gear ratio of stepper motor to rotator
-        int _motorGearTeethCount; // Motor Gear Teeth Count
-        int _rotatorGearTeethCount; // Rotator Gear Teeth Count
-        int _microSteps;               // MICRO STEPS of the stepper motor
-        CCAA_ROTATOR_MODE _rotatorMode; // Rotator mode: 0=Operating mode, 1=Calibration mode
-        int _backlash;                 // Backlash in steps
-        long _pulleyOffsetSteps;           // Amount of pulley error over 360 degrees in steps
+        bool _rotatorEnabled = false;
+        int _dirPin = -1;                  // DIR GPIO pin
+        int _stepPin = -1;                 // STEP GPIO pin
+        int _enPin = -1;                   // EN GPIO pin
+        int _msPin = -1;                  // Micro switch GPIO pin
+        int _txPin = -1;                   // Hardware Serial TX GPIO pin
+        int _rxPin = -1;                   // Hardware Serial RX GPIO pin
+        int _dirPinLowHigh  = 1;          // Stepper Dir Pin Low=0 High=1
+        int _DriverRunCurrent = 0;     // TMC2209 Run Current (0-100)
+        int _DriverHoldCurrent = 0;    // TMC2209 Hold Current (0-100)
+        bool _motorTemperatureAvailable = false; // Motor temperature sensor configured
+        int _motorTemperaturePin = -1;     // Motor Temperature Sensor GPIO pin
+        float _motorTemperature = -128.0F;        // Motor Temperature (degrees C)
+        int _motorStepsPerRotation = 0;         // Steps for one full rotation of the stepper motor
+        float _gearRatio = 0.0F;                // Gear ratio of stepper motor to rotator
+        int _motorGearTeethCount = 0; // Motor Gear Teeth Count
+        int _rotatorGearTeethCount = 0; // Rotator Gear Teeth Count
+        int _microSteps = 0;               // MICRO STEPS of the stepper motor
+        CCAA_ROTATOR_MODE _rotatorMode = CCAA_ROTATOR_MODE_OPERATING; // Rotator mode: 0=Operating mode, 1=Calibration mode
+        int _backlash = 0;                 // Backlash in steps
+        long _pulleyOffsetSteps = 0L;           // Amount of pulley error over 360 degrees in steps
         long _rotatorStepAdjustment;       // Total step adjustment over 360 degrees in steps
-        float _rotatorPosition;             // current position of the rotator in degrees
-        float _lastMoveToPosition;              // last position moved to
-        int _rotatorSpeed;                 // Maximum speed of the stepper motor in steps per second
-        int _rotatorAcceleration;             // Acceleration of the stepper motor in steps per second squared
-        long _rotatorStepsPerRotation; // Steps for one full rotation of the rotator
-        float _rotatorStepsPerDegree; // Steps per degree of the rotator
-        double _rotatorDegreesPerStep; // Degrees per step of the rotator
-        bool _rotatorReverseDirection; 
-        long _rotatorLastDirection; // Last direction of the rotator
-        long _homePosition = 0; // Home position in steps
-        float _rotatorWrapPosition; // Wrap position to prevent wire wrapping
-        long _rotatorWrapOffset; // Wire wrap position offset in steps
-        float _rotatorAbsolutePosition; // Used before Rotator is enabled to restore offset during enable
-        long _rotatorAbsolutePositionOffset; // Absolute position offset in steps
-        float _rotatorActiveDegrees; // Number of degrees the rotator can move centered opposite the wrap position
-        long _rotatorActiveZoneStart; // Start of active zone in steps
-        long _rotatorActiveZoneEnd;   // End of active zone in steps
-        long _rotatorActiveDirection; // Direction towards active zone midpoint (1 = increasing steps, -1 = decreasing steps, 0 = at midpoint)
-        int _rotatorWrapZoneExit; // Wrap zone exit direction (1 = increasing steps, -1 = decreasing steps, 0 = not in wrap zone)
-        bool _rotatorMoving; // Flag to indicate if the rotator is currently moving
-        bool _rotatorHoming; // Flag to indicate if the rotator is currently homing
-        bool _rotatorCalibrating; // Flag to indicate rotator is calibrating 360 rotation adjustment
-        int _rotatorHomingDirection; // Direction of homing
-        bool _rotatorHomeNow; // Flag to indicate if the rotator should home now
-        long _rotatorRawStepsToHome;
-        CCAA_ROTATOR_HOME_TYPE _rotatorHomeType;
-        long _rotatorHomeOffset; // Home offset in steps
-        bool _rotatorHomeOnPowerUp; // Flag to indicate if the rotator should home on power-up
+        float _rotatorPosition = 0.0F;             // current position of the rotator in degrees
+        float _lastMoveToPosition = 0.0F;              // last position moved to
+        int _rotatorSpeed = 0;                 // Maximum speed of the stepper motor in steps per second
+        int _rotatorAcceleration = 0;             // Acceleration of the stepper motor in steps per second squared
+        long _rotatorStepsPerRotation = 0L; // Steps for one full rotation of the rotator
+        float _rotatorStepsPerDegree = 0.0F; // Steps per degree of the rotator
+        double _rotatorDegreesPerStep = 0.0; // Degrees per step of the rotator
+        bool _rotatorReverseDirection = false; 
+        long _rotatorLastDirection = 1L; // Last direction of the rotator
+        long _homePosition = 0L; // Home position in steps
+        float _rotatorWrapPosition = 0.0F; // Wrap position to prevent wire wrapping
+        long _rotatorWrapOffset = 0L; // Wire wrap position offset in steps
+        float _rotatorAbsolutePosition = 0.0F; // Used before Rotator is enabled to restore offset during enable
+        long _rotatorAbsolutePositionOffset = 0L; // Absolute position offset in steps
+        float _rotatorActiveDegrees = 0.0F; // Number of degrees the rotator can move centered opposite the wrap position
+        long _rotatorActiveZoneStart = 0L; // Start of active zone in steps
+        long _rotatorActiveZoneEnd = 0L;   // End of active zone in steps
+        long _rotatorActiveDirection = 1L; // Direction towards active zone midpoint (1 = increasing steps, -1 = decreasing steps, 0 = at midpoint)
+        int _rotatorWrapZoneExit = 0; // Wrap zone exit direction (1 = increasing steps, -1 = decreasing steps, 0 = not in wrap zone)
+        bool _rotatorMoving = false; // Flag to indicate if the rotator is currently moving
+        bool _rotatorHoming = false; // Flag to indicate if the rotator is currently homing
+        bool _rotatorCalibrating = false; // Flag to indicate rotator is calibrating 360 rotation adjustment
+        int _rotatorHomingDirection = 1; // Direction of homing
+        bool _rotatorHomeNow = false; // Flag to indicate if the rotator should home now
+        long _rotatorRawStepsToHome = 0L;
+        CCAA_ROTATOR_HOME_TYPE _rotatorHomeType = CCAA_ROTATOR_HOME_TO_ZERO;
+        long _rotatorHomeOffset = 0L; // Home offset in steps
+        bool _rotatorHomeOnPowerUp = false; // Flag to indicate if the rotator should home on power-up
         CCAA_ROTATOR_HOME_TYPE _saveRotatorHomeType = CCAA_ROTATOR_HOME_TO_ZERO;
         int _saveRotatorHomeDirection = 0;
         long _saveRotatorHomeOffset = 0L;
         int _saveRotatorDirection = 0;
         int _saveRotatorBacklash = 0;
         long _saveRotatorStepAdjustment = 0L;
+        int _rotatorDisableOnStatusError = 1; // Disable Rotator on TMC2209 initialization error, 0 = No, 1 = Yes (default 1)
 
 };
 

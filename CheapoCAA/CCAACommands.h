@@ -13,7 +13,7 @@
 
 struct CCAACommand
 {
-    int number;
+    uint8_t number;
     uint8_t saveToConfig;
     std::string units;
 };
@@ -58,6 +58,7 @@ enum CCAACommandNumbers
     CCAA_CMD_IP,        // IP Address
     CCAA_CMD_HN,        // Host name
     CCAA_CMD_RSTA,      // Rotator Status (0 = Disabled, 1 = Enabled)
+    CCAA_CMD_DROE,      // Rotator Disable on Error (0 = No, 1 = Yes)
     CCAA_CMD_RCUR,      // Driver Run Current (0-100)
     CCAA_CMD_HCUR,      // Driver Hold Current (0-100)
     CCAA_CMD_RSTR,      // Rotator Steps per full rotation (Calculated)
@@ -94,10 +95,10 @@ enum CCAACommandNumbers
     CCAA_CMD_UURL,      // Update URL - points to the HTTP OTA update manifest.json
     CCAA_CMD_TCPS,      // TCP API Server State (0 = Off, 1 = On) - default On
     CCAA_CMD_TCPP,      // TCP API Server port - default 58000
-    CCAA_CMD_ALPS,      // Ascom Alpaca Server State (0 = Off, 1 = On) - default Off
-    CCAA_CMD_ALPU,      // Ascom Alpaca Server UDP Discovery Port (unsigned int) - default 32227
-    CCAA_CMD_ALPP,      // Ascom Alpaca Server Port (unsigned int) - default 11111
-    CCAA_CMD_ALDI,      // Ascom Alpaca unique Device ID - string representation of the ESP32 MAC
+    CCAA_CMD_ALPS,      // ASCOM Alpaca Server State (0 = Off, 1 = On) - default Off
+    CCAA_CMD_ALPU,      // ASCOM Alpaca Server UDP Discovery Port (unsigned int) - default 32227
+    CCAA_CMD_ALPP,      // ASCOM Alpaca Server Port (unsigned int) - default 11111
+    CCAA_CMD_ALDI,      // ASCOM Alpaca unique Device ID - string representation of the ESP32 MAC
     TOTAL_CCAA_COMMANDS // Total number of commands
 };
 

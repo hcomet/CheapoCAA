@@ -38,6 +38,7 @@ std::unordered_map<std::string, CCAACommand> CCAACommands = {
   {"IP", {CCAA_CMD_IP, 0, CCAA_UNITS_NONE}},   // IP Address
   {"HN", {CCAA_CMD_HN, 0, CCAA_UNITS_NONE}},   // Host name
   {"RSTA", {CCAA_CMD_RSTA, 0, CCAA_UNITS_NONE}},   // Rotator Status (0 = Disabled, 1 = Enabled)
+  {"DROE", {CCAA_CMD_DROE, 1, CCAA_UNITS_NONE}},   // Disable Rotator on Error (0 = No, 1 = Yes)
   {"RCUR", {CCAA_CMD_RCUR, 1, CCAA_UNITS_PERCENT}},   // Driver Run Current (0-100)
   {"HCUR", {CCAA_CMD_HCUR, 1, CCAA_UNITS_PERCENT}},   // Driver Hold Current (0-100)
   {"RSTR", {CCAA_CMD_RSTR, 0, CCAA_UNITS_NONE}},     // Rotator Steps per full rotation (Calculated)
@@ -74,10 +75,10 @@ std::unordered_map<std::string, CCAACommand> CCAACommands = {
   {"UURL", {CCAA_CMD_UURL, 1, CCAA_UNITS_NONE}},   // Update URL - points to the HTTP OTA update manifest.json
   {"TCPS", {CCAA_CMD_TCPS, 1, CCAA_UNITS_NONE}},   // TCP API Server State (0 = Off, 1 = On) - default On
   {"TCPP", {CCAA_CMD_TCPP, 1, CCAA_UNITS_NONE}},   // TCP API Server port (unsigned int) - default 58000
-  {"ALPS", {CCAA_CMD_ALPS, 1, CCAA_UNITS_NONE}},   // Ascom Alpaca Server State (0 = Off, 1 = On) - default Off
-  {"ALPU", {CCAA_CMD_ALPU, 1, CCAA_UNITS_NONE}},   // Ascom Alpaca Server UDP Discovery Port (unsigned int) - default 32227
-  {"ALPP", {CCAA_CMD_ALPP, 1, CCAA_UNITS_NONE}},   // Ascom Alpaca Server Port (unsigned int) - default 11111
-  {"ALDI", {CCAA_CMD_ALDI, 0, CCAA_UNITS_NONE}}    // Ascom Alpaca unique Device ID - string representation of the ESP32 MAC
+  {"ALPS", {CCAA_CMD_ALPS, 1, CCAA_UNITS_NONE}},   // ASCOM Alpaca Server State (0 = Off, 1 = On) - default Off
+  {"ALPU", {CCAA_CMD_ALPU, 1, CCAA_UNITS_NONE}},   // ASCOM Alpaca Server UDP Discovery Port (unsigned int) - default 32227
+  {"ALPP", {CCAA_CMD_ALPP, 1, CCAA_UNITS_NONE}},   // ASCOM Alpaca Server Port (unsigned int) - default 11111
+  {"ALDI", {CCAA_CMD_ALDI, 0, CCAA_UNITS_NONE}}    // ASCOM Alpaca unique Device ID - string representation of the ESP32 MAC
 };  
 
 // ******************************************************************
@@ -246,6 +247,11 @@ cmdResponse getCmdProcessor(const String &var)
   case CCAA_CMD_RSTA:
   {
     newResponse.response = String(theRotator->getRotatorEnabled());
+    break;
+  }
+  case CCAA_CMD_DROE:
+  {
+    newResponse.response = String(theRotator->getRotatorDisableOnStatusError());
     break;
   }
   case CCAA_CMD_RCUR:
@@ -466,7 +472,8 @@ cmdResponse getCmdProcessor(const String &var)
 //************************************************************************************************
 bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
 {
-  int command;
+  uint8_t command;
+  CCAACommand setCommand;
 
   if ((caller < 0) || ( caller >= MAXCMDCALLERS))
   {
@@ -482,8 +489,15 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
 
   LOG_DEBUG("setCmdProcessor", "SET Command: " << var << "  Value: " << newValue);
 
-  command = CCAACommands.at(var.c_str()).number;
+  setCommand = CCAACommands.at(var.c_str());
+  command = setCommand.number;
   LOG_DEBUG("setCmdProcessor", "SET Command: " << var << " maps to " << command);
+
+  if ((caller == LOADCONFIG) && (setCommand.saveToConfig == 0 ))
+  {
+    LOG_DEBUG("setCmdProcessor", "Command cannot be loaded from config file: " << var);
+    return false;
+  }
 
   switch (command)
   {
@@ -582,6 +596,18 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
     }
     theRotator->setMotorTemperaturePin(pin);
     break;
+  }
+  case CCAA_CMD_DROE:
+  {
+    int setting = 0;
+
+    if (!isValidValue(newValue, setting, 1, 0))
+    {
+      LOG_ERROR("setCmdProcessor", invalidValue << newValue);
+      return false;
+    }
+    theRotator->setDisableOnStatusError(setting);
+    break;    
   }
   case CCAA_CMD_RCUR:
   {
@@ -968,8 +994,12 @@ bool setCmdProcessor(const String &var, String newValue, cmdCaller caller)
   }
   // Commands that have values in the configuration file but cannot be set 
   case CCAA_CMD_FW:      // Set FW not supported but stored in the CCAAConfig file for versioning 
-    return false;   
-    break;
+  {
+    if (caller == LOADCONFIG)
+    { 
+      return true;
+    }
+  }
   default:
   {
     LOG_ALERT("setCmdProcessor", "SET function not supported for: " << var);

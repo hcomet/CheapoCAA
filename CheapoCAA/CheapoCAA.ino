@@ -14,7 +14,7 @@
 #include "CCAASetup.h"
 
 char programName[] = "CheapoCAA"; // Program name
-char programVersion[] = "0.0.3";  // program version
+char programVersion[] = "0.0.4";  // program version
 
 esp_reset_reason_t cheapocaaResetReason;
 
@@ -127,11 +127,12 @@ void updateMotorTempTimer(int timeCheck)
 void setup()
 {
   bool rotatorError = false;
+
   cheapocaaResetReason = esp_reset_reason();
   sleep(1);
   Serial.begin(115200);
   sleep(1);
-  LOG_ALERT("setup","Initializing " << programName << ". FW: " << programVersion);
+  LOG_ALERT("Main-setup","Initializing " << programName << ". FW: " << programVersion);
   
   theRotator = new CCAARotator();
   theSetup = new CCAASetup();
@@ -155,16 +156,13 @@ void setup()
     LOG_ERROR("Main-setup", "Wifi connection failure");
   }
 
-  if (!theRotator->setEnabled())
-  {
-    rotatorError = true;
-    LOG_ERROR("Main-setup", "Enable Rotator failure.");
-  }
+  rotatorError = !theRotator->setEnabled();
 
   setupServers();
 
   if (rotatorError)
   {
+    LOG_ERROR("Main-setup", "Enable Rotator failure.");
     theSetup->blinkStatusLEDEvery(50);
     theSetup->statusLEDOn();
     theSetup->statusLEDDelay(DISABLE_DELAY);
