@@ -4,13 +4,13 @@
 <title>CheapoCAA File Management</title>
 <link rel=icon type=image/png href=/favicon.png>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<link rel=stylesheet href=./cheapoStyle.css>
+<link rel=stylesheet href=./cheapoStyle.css.gz>
 </head>
 <body>
 <div class=config>
 <header>
 <div class=headerGrid>
-<hIcon class=logo><img src=/cheapo.png alt=CheapoCAA onclick='window.location.href="https://github.com/hcomet/CheapoCAA"'>
+<hIcon class=logo><img src=/cheapo.png alt=CheapoCAA onclick='window.open("https://github.com/hcomet/CheapoCAA","_blank")'>
 </hIcon>
 <hTitle class=title>File Management</hTitle>
 <logoutIcon onclick=logoutCDC()><img src=/logout.png alt=Logout></logoutIcon>
@@ -42,7 +42,7 @@
 </footer>
 </div>
 <script>document.getElementById("file2").addEventListener("change",(function(){document.getElementById("iupload").disabled=!1}))</script>
-<script src=cheapoJS.js></script>
-<script src=filemgmtJS.js></script>
+<script src=cheapoJS.js.gz></script>
+<script src=filemgmtJS.js.gz></script>
 </body>
 </html>

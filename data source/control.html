@@ -3,7 +3,7 @@
     <head>
     <title>CheapoCAA Rotator Controls</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="stylesheet" href="./cheapoStyle.css" />
+    <link rel="stylesheet" href="./cheapoStyle.css.gz" />
 </head>
 
 <body>
@@ -11,7 +11,7 @@
         <div id="loader"></div>
         <header>
             <div class="headerGrid">
-                <hIcon class="logo"><img src="/cheapo.png" alt="CheapoCAA" onclick="window.location.href='https://github.com/hcomet/CheapoCAA'" /></hIcon>
+                <hIcon class="logo"><img src="/cheapo.png" alt="CheapoCAA" onclick='window.open("https://github.com/hcomet/CheapoCAA", "_blank")' /></hIcon>
                 <hTitle class="title">Rotator Controls</hTitle>
                 <logoutIcon onclick="logoutCDC()"><img src="/logout.png" alt="Logout" /></logoutIcon>
             </div>
@@ -307,7 +307,7 @@
             <hr class="confighr" />
             <h2>Wire Wrap Control</h2>
             <div class="cfln">
-                <cfitm>Wrap from Home:</cfitm>
+                <cfitm>Wrap Position:</cfitm>
                 <cfvl>
                     <div class="crdg"><input type="number" name="RWP" step="10.0" min="0.0" max="360.0" class="cinp" id="RWPI" 
                             data-cdc="%RWP%" /></div>

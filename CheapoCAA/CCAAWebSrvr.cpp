@@ -296,6 +296,12 @@ void setupServers(void) {
   CCAAWebServer->on("/cheapoStyle.css", HTTP_GET, [](AsyncWebServerRequest *request){
     request->send(LittleFS, "/cheapoStyle.css", "text/css");
   });
+  
+  CCAAWebServer->on("/cheapoStyle.css.gz", HTTP_GET, [](AsyncWebServerRequest *request){
+    AsyncWebServerResponse *response = request->beginResponse(LittleFS, "/cheapoStyle.css.gz", "text/css");
+    response->addHeader("Content-Encoding", "gzip");
+    request->send(response);
+  });
 
   CCAAWebServer->on("/control", HTTP_GET, [](AsyncWebServerRequest *request) {
     request->send(LittleFS, "/control.html", "text/html", false, processor);

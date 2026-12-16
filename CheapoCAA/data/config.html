@@ -1,434 +1,458 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang=en>
 <head>
-    <title>CheapoCAA Rotator Configuration</title>
-    <link rel="icon" type="image/png" href="/favicon.png">
-    <link rel="stylesheet" href="./cheapoStyle.css?v=1.1">
+<title>CheapoCAA Rotator Configuration</title>
+<link rel=icon type=image/png href=/favicon.png>
+<link rel=stylesheet href=./cheapoStyle.css.gz>
 </head>
-
 <body>
-    <div id="loader"></div>
-    <div class="config">
-        <header>
-            <div class="headerGrid">
-                <hIcon class="logo"><img src="/cheapo.png" alt="CheapoCAA"
-                        onclick="window.location.href='https://github.com/hcomet/CheapoCAA'">
-                </hIcon>
-                <hTitle class="title">Rotator Configuration</hTitle>
-                <logoutIcon onclick="logoutCDC()"><img src="/logout.png" alt="Logout"></logoutIcon>
-            </div>
-        </header>
-        <main>
-            <h2>WiFi Configuration</h2>
-            <div class="cf2clm">
-                <div class="cfcl1">
-                    <h3>Network Information</h3>
-                    <div class="cfln">
-                        <cfitm>WiFi Mode:</cfitm>
-                        <cfvl>
-                            <div class="crdg"><input type="text" name="WIFI" class="cinp" id="WIFII"
-                                    disabled data-cdc="%WIFI%" /></div>
-                        </cfvl>
-                        <cfact><button type="button" class="cbtn hidden" id="WIFI">Update</button>
-                        </cfact>
-                    </div>
-                    <div class="cfln">
-                        <cfitm>Hostname:</cfitm>
-                        <cfvl>
-                            <div class="crdg"><input type="text" name="hostname" class="cinp"
-                                    id="hostname" value="%HN%" data-cdc="%HN%" /></div>
-                        </cfvl>
-                        <cfact><button type="button" class="cbtn" id="hnButton"
-                                onclick="updateHostname()">Update</button></cfact>
-                    </div>
-                    <div class="cfln">
-                        <cfitm>IP Address:</cfitm>
-                        <cfvl>
-                            <div class="crdg"><input type="text" name="IP" class="cinp" id="IPI"
-                                    disabled data-cdc="%IP%" /></div>
-                        </cfvl>
-                        <cfact><button type="button" class="cbtn hidden" id="IP">Update</button>
-                        </cfact>
-                    </div>
-                </div>
-                <div class="cfcl2">
-                    <h3>Configure WiFi</h3>
-                    <div class="cfln">
-                        <cfitm>Name:</cfitm>
-                        <cfvl>
-                            <div class="crdg"><select name="wifiName" id="wifiName"></select></div>
-                        </cfvl>
-                        <cfact><button type="button" class="cbtn hidden" disabled>Update</button>
-                        </cfact>
-                    </div>
-                    <div class="cfln">
-                        <cfitm>SSID:</cfitm>
-                        <cfvl>
-                            <div class="crdg"><input type="text" name="wifiSSID" id="wifiSSID"
-                                    class="cinp" />
-                            </div>
-                        </cfvl>
-                        <cfact><button type="button" class="cbtn hidden" disabled>Update</button>
-                        </cfact>
-                    </div>
-                    <div class="cfln">
-                        <cfitm>Password:</cfitm>
-                        <cfvl>
-                            <div class="crdg"><input type="password" name="wifiPassword"
-                                    id="wifiPassword" class="cinp" />
-                            </div>
-                        </cfvl>
-                        <cfact><button type="button" class="cbtn" id="wifiButton" disabled
-                                onclick="updateWifi()">Update</button></cfact>
-                    </div>
-                    <div class="cfln">
-                        <cfitm></cfitm>
-                        <cfvl><input type="checkbox" id="wifiPwdCheck"
-                                onclick="showWifiPassword()">Show Password</cfvl>
-                        <cfact></cfact>
-                    </div>
-                </div>
-            </div>
-            <p id="wifiMessage" class="in30 errorText" display="hidden"></p>
-            <hr class="confighr">
-            <h2>Change Password</h2>
-            <form id="passwordForm" method="POST" action="/setpassword">
-                <input type="password" name="newpassword" id="newpassword"
-                    placeholder="New Password" required>
-                <input type="password" name="confpassword" id="confpassword"
-                    placeholder="Confirm New Password" required>
-                <input type="password" name="oldpassword" id="oldpassword"
-                    placeholder="Current Password" required>
-                <button type="button" id="passwordButton" onclick="changePassword()"
-                    disabled>Update</button>
-            </form> <br>
-            <hr class="confighr">
-            <h2>GPIO Configuration</h2>
-            <div class="cfln">
-                <cfitm>Stepper Step:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="STPP" step="1" min="0" max="48"
-                            class="cinp" id="STPPI" data-cdc="%STPP%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">GPIO</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="STPP">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Stepper Dir:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="DIRP" step="1" min="0" max="48"
-                            class="cinp" id="DIRPI" data-cdc="%DIRP%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">GPIO</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="DIRP">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Stepper Enable:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="ENP" step="1" min="0" max="48"
-                            class="cinp" id="ENPI" data-cdc="%ENP%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">GPIO</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="ENP">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Homing Switch:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="RMSP" step="1" min="0" max="48"
-                            class="cinp" id="RMSPI" data-cdc="%RMSP%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">GPIO</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="RMSP">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>UART0 TX:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="TXP" step="1" min="0" max="48"
-                            class="cinp" id="TXPI" data-cdc="%TXP%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">GPIO</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="TXP">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>UART0 RX:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="RXP" step="1" min="0" max="48"
-                            class="cinp" id="RXPI" data-cdc="%RXP%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">GPIO</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="RXP">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Motor Temperature:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="MTPP" step="1" min="-1" max="48"
-                            class="cinp" id="MTPPI" data-cdc="%MTPP%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">GPIO</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="MTPP">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Status LED:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="LEDP" step="1" min="-1" max="39"
-                            class="cinp" id="LEDPI" data-cdc="%LEDP%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">GPIO</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="LEDP" disabled>Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Status LED High:</cfitm>
-                <cfvl>
-                    <div class="crdg"><select name="LEDH" id="LEDHS" data-cdc="%LEDH%"
-                            value="%LEDH%">
-                            <option id="0" value="0">0</option>
-                            <option id="1" value="1">1</option>
-                        </select>
-                    </div>
-                </cfvl>
-                <cfact><button type="button" class="cbtn" id="LEDH" disabled>Update</button></cfact>
-            </div>
-            <p class="in30"><strong>Note:</strong> GPIO changes require a <a
-                    href="#rebootDevice">reboot</a> before they take effect.</p>
-            <hr class="confighr">
-            <h2>Rotator Mechanical and Stepper Settings</h2>
-            <div class="cfln">
-                <cfitm>Rotator Mode:</cfitm>
-                <cfvl>
-                    <div class="crdg">
-                        <select name="RTMD" id="RTMDS" data-cdc="%RTMD%">
-                            <option id="Normal Mode" value="0">Normal Mode</option>
-                            <option id="Configure Mode" value="1">Configure Mode</option>
-                        </select>
-                    </div>
-                </cfvl>
-                <cfact><button type="button" class="cbtn" id="RTMD">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Motor Steps:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="MSTS" step="1" min="0" class="cinp"
-                            id="MSTSI" data-cdc="%MSTS%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">Steps/Rotation</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="MSTS">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Micro Steps:</cfitm>
-                <cfvl>
-                    <div class="crdg">
-                        <select name="MCST" id="MCSTS" data-cdc="%MCST%">
-                            <option id="MS-1" value="1">1 Micro Step/Step</option>
-                            <option id="MS-2" value="2">2 Micro Steps/Step</option>
-                            <option id="MS-4" value="4">4 Micro Steps/Step</option>
-                            <option id="MS-8" value="8">8 Micro Steps/Step</option>
-                            <option id="MS-16" value="16">16 Micro Steps/Step</option>
-                            <option id="MS-32" value="32">32 Micro Steps/Step</option>
-                            <option id="MS-64" value="64">64 Micro Steps/Step</option>
-                            <option id="MS-128" value="128">128 Micro Steps/Step</option>
-                        </select>
-                    </div>
-                </cfvl>
-                <cfact><button type="button" class="cbtn" id="MCST">Update</button></cfact>
-            </div>
-
-            <div class="cfln">
-                <cfitm>Motor Tooth Count:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="MGTC" step="1" min="1" class="cinp"
-                            id="MGTCI" data-cdc="%MGTC%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">Teeth</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="MGTC">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Rotator Tooth Count:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="RGTC" step="1" min="1" class="cinp"
-                            id="RGTCI" data-cdc="%RGTC%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">Teeth</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="RGTC">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Gear Ratio:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="RGR" step="1.0" min="1.0"
-                            class="cinp" id="RGRI" data-cdc="%RGR%" disabled/></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg"></div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn hidden" id="RGR">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Rotator Step Adjustment:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="SADJ" step="1" min="0" class="cinp"
-                            id="SADJI" data-cdc="%SADJ%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">Steps</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="SADJ">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Total Rotator Steps:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="RSTR" step="1" min="1" class="cinp"
-                            id="RSTRI" data-cdc="%RSTR%" disabled /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">Steps/360&deg;</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn hidden" id="RSTR">Update</button></cfact>
-            </div>
-            <br/>
-            <div class="cfln">
-                <cfitm>Wrap location:</cfitm>
-                <cfvl>
-                    <div class="crdg">
-                        <select name="RWP" id="RWPS" data-cdc="%RWP%">
-                            <option id="Wrap 0" value="0">0 Degrees</option>
-                            <option id="Wrap 90" value="1">90 Degrees</option>
-                            <option id="Wrap 180" value="2">180 Degrees</option>
-                            <option id="Wrap 270" value="3">270 Degrees</option>
-                        </select>
-                    </div>
-                </cfvl>
-                <cfact><button type="button" class="cbtn" id="RWP">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Active Zone:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" step="1" min="180.0" max="540.0" name="RACZ" class="cinp" id="RACZI" 
-                            data-cdc="%RACZ%" /></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">Degrees</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="RACZ">Update</button></cfact>
-            </div>
-            <br/>
-            <div class="cfln">
-                <cfitm>Driver Run Current:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="RCUR" step="1" min="1" max="100" class="cinp"
-                            id="RCURI" data-cdc="%RCUR%"/></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">&percnt;</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="RCUR">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Driver Hold Current:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="HCUR" step="1" min="1" max="100" class="cinp"
-                            id="HCURI" data-cdc="%HCUR%"/></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">&percnt;</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn" id="HCUR">Update</button></cfact>
-            </div>
-            <div class="cfln">
-                <cfitm>Motor Temperature:</cfitm>
-                <cfvl>
-                    <div class="crdg"><input type="number" name="MTP" class="cinp"
-                            id="MTPI" data-cdc="%MTP%" disabled/></div>
-                </cfvl>
-                <cfcmt>
-                    <div class="crdg">&deg;C</div>
-                </cfcmt>
-                <cfact><button type="button" class="cbtn hidden" id="MTP">Update</button></cfact>
-            </div>
-            <hr class="confighr">
-            <h2>Firmware Update</h2>
-            <h3>Update Progress</h3>
-            <p id="status" class="in30">No active update.</p>
-            <p id="loaded_n_total" class="in30"><span id="filename"></span><span
-                    id="filesize"></span></p>
-            <p id="otaerror" class="in30 errorText" display="hidden"></p>
-            <h3>Web OTA Update</h3>
-            <div id="fwUpdateAvailable" display="none" class="in30 dwn10">Release %FWUP% available.
-                Your password is required.
-                <!-- <input type="password" name="FWUP" class="cinp"  id="FWUPI" placeholder="Enter Password"/>
-            <button type="button" class="cbtn" id="FWUP" disabled>Update</button> -->
-                <input type="password" name="HTTPOTA" id="HTTPOTAPWD"
-                    placeholder="Enter Password" />
-                <input type="button" name="HTTPUPDATE" id="iupdate" value="Update"
-                    onclick="httpOTAUpload()" disabled />
-            </div>
-            <div id="fwUpdateNotAvailable" class="in30 dwn10" display="block">No update available.
-                Currently at latest version.</div>
-            <p class="in30" id="readfota">Please read the Web OTA Update&nbsp;<a
-                    href="https://hcomet.github.io/CheapoCAA/CheapoDCWebUpdate.html"
-                    target="_blank">FAQ</a>.</p>
-            <h3>Manual OTA Update</h3>
-            <form id="uploadOTAFileForm" method="POST" action="/upload" class="in30 dwn10"
-                enctype="multipart/form-data">
-                <input type="file" name="file1" id="file1" value="Choose FW" /><input type="button"
-                    name="upload" id="iupload" value="Update" title="Upload File"
-                    onclick="fileOTAUpload()" disabled />
-            </form>
-            <hr class="confighr">
-            <h2 id="rebootDevice">Reboot Device</h2>
-            <p class="in30">Uptime: %UPT% (HHH:MM:SS:MSec)</p>
-            <button type="button" class="reboot" onclick="rebootDevice()">Reboot</button>
-
-        </main>
-        <footer>
-            <hr class="footerThr">
-            <button type="button" class="bfooter" onclick="document.location='../control'">Rotator
-                Controls</button>
-            <button type="button" class="bfooterDisabled" disabled>Rotator Configuration</button>
-            <!-- onclick="document.location='../config'"-->
-            <button type="button" class="bfooter" onclick="document.location='../listFiles'">File
-                Management</button>
-            <hr class="footerBhr">
-            <div class="attribution">Cheapo Camera Angle Adjuster - &copy; 2025 - Release: %FW%
-                <br />(Heap: %HP%, File space:
-                %LFS%)</div>
-        </footer>
-    </div>
-    <script>
-        // otaindex.html specific JS
-        window.onload = function () { httpOTAAvailability("%FWUP%"); loadWifi(); };
-        document.getElementById('file1').addEventListener('change', function () { document.getElementById('iupload').disabled = false; });
-        document.getElementById('oldpassword').addEventListener('input', function () { checkPasswordUpdate() });
-        document.getElementById('newpassword').addEventListener('input', function () { checkPasswordUpdate() });
-        document.getElementById('confpassword').addEventListener('input', function () { checkPasswordUpdate() });
-        document.getElementById('HTTPOTAPWD').addEventListener('input', function () { document.getElementById('iupdate').disabled = false; });
-        document.getElementById("wifiName").addEventListener("change", function () { wifiSelectChange(); });
-        document.getElementById("wifiSSID").addEventListener("input", function () { document.getElementById("wifiButton").disabled = false; });
-        document.getElementById("wifiPassword").addEventListener("input", function () { document.getElementById("wifiButton").disabled = false; });
-        document.getElementById("hostname").addEventListener("input", function () { document.getElementById("hnButton").disabled = false; });
-    </script>
-    <script src="cheapoJS.js"></script>
+<div class=config>
+<div id=loader></div>
+<header>
+<div class=headerGrid>
+<hIcon class=logo><img src=/cheapo.png alt=CheapoCAA onclick='window.open("https://github.com/hcomet/CheapoCAA","_blank")'>
+</hIcon>
+<hTitle class=title>Rotator Configuration</hTitle>
+<logoutIcon onclick=logoutCDC()><img src=/logout.png alt=Logout></logoutIcon>
+</div>
+</header>
+<main>
+<div class=hidden>
+<input type=number id=RSTAH class=hidenValue data-cdc=%RSTA% disabled>
+<input type=number id=RMVGH class=hidenValue data-cdc=%RMVG% disabled>
+<input type=number id=RHMGH class=hidenValue data-cdc=%RHMG% disabled>
+</div>
+<div class="warning hidden" id=rotatorDisabled>
+<h2><strong>Error:</strong> Rotator disabled. Check console for errors.</h2>
+</div>
+<h2>WiFi Configuration</h2>
+<div class=cf2clm>
+<div class=cfcl1>
+<h3>Network Information</h3>
+<div class=cfln>
+<cfitm>WiFi Mode:</cfitm>
+<cfvl>
+<div class=crdg>
+<input name=WIFI class=cinp id=WIFII data-cdc=%WIFI% disabled>
+</div>
+</cfvl>
+<cfact><button type=button class="cbtn hidden" id=WIFI>Update</button>
+</cfact>
+</div>
+<div class=cfln>
+<cfitm>Hostname:</cfitm>
+<cfvl>
+<div class=crdg><input name=hostname class=cinp id=hostname value=%HN% data-cdc=%HN%></div>
+</cfvl>
+<cfact><button type=button class=cbtn id=hnButton onclick=updateHostname()>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>IP Address:</cfitm>
+<cfvl>
+<div class=crdg><input name=IP class=cinp id=IPI disabled data-cdc=%IP%></div>
+</cfvl>
+<cfact><button type=button class="cbtn hidden" id=IP>Update</button>
+</cfact>
+</div>
+</div>
+<div class=cfcl2>
+<h3>Configure WiFi</h3>
+<div class=cfln>
+<cfitm>Name:</cfitm>
+<cfvl>
+<div class=crdg><select name=wifiName id=wifiName></select></div>
+</cfvl>
+<cfact><button type=button class="cbtn hidden" disabled>Update</button>
+</cfact>
+</div>
+<div class=cfln>
+<cfitm>SSID:</cfitm>
+<cfvl>
+<div class=crdg><input name=wifiSSID id=wifiSSID class=cinp>
+</div>
+</cfvl>
+<cfact><button type=button class="cbtn hidden" disabled>Update</button>
+</cfact>
+</div>
+<div class=cfln>
+<cfitm>Password:</cfitm>
+<cfvl>
+<div class=crdg><input type=password name=wifiPassword id=wifiPassword class=cinp>
+</div>
+</cfvl>
+<cfact><button type=button class=cbtn id=wifiButton disabled onclick=updateWifi()>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm></cfitm>
+<cfvl><input type=checkbox id=wifiPwdCheck onclick=showWifiPassword()>Show Password</cfvl>
+<cfact></cfact>
+</div>
+</div>
+</div>
+<p id=wifiMessage class="in30 errorText" display=hidden></p>
+<hr class=confighr>
+<h2>Change Password</h2>
+<form id=passwordForm method=POST action=/setpassword>
+<input type=password name=newpassword id=newpassword placeholder="New Password" required>
+<input type=password name=confpassword id=confpassword placeholder="Confirm New Password" required>
+<input type=password name=oldpassword id=oldpassword placeholder="Current Password" required>
+<button type=button id=passwordButton onclick=changePassword() disabled>Update</button>
+</form> <br>
+<hr class=confighr>
+<h2>GPIO Configuration</h2>
+<div class=cfln>
+<cfitm>Stepper Step:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=STPP step=1 min=0 max=48 class=cinp id=STPPI data-cdc=%STPP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>GPIO</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=STPP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Stepper Dir:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=DIRP step=1 min=0 max=48 class=cinp id=DIRPI data-cdc=%DIRP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>GPIO</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=DIRP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Stepper Dir Low/High:</cfitm>
+<cfvl>
+<div class=crdg>
+<select name=SDLH id=SDLHS data-cdc=%SDLH%>
+<option id=SDLH-1 value=0>Low</option>
+<option id=SDLH-2 value=1>High</option>
+</select>
+</div>
+</cfvl>
+<cfact><button type=button class=cbtn id=SDLH disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Stepper Enable:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=ENP step=1 min=0 max=48 class=cinp id=ENPI data-cdc=%ENP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>GPIO</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=ENP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Homing Switch:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=RMSP step=1 min=0 max=48 class=cinp id=RMSPI data-cdc=%RMSP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>GPIO</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=RMSP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>UART0 TX:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=TXP step=1 min=0 max=48 class=cinp id=TXPI data-cdc=%TXP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>GPIO</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=TXP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>UART0 RX:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=RXP step=1 min=0 max=48 class=cinp id=RXPI data-cdc=%RXP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>GPIO</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=RXP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Motor Temperature:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=MTPP step=1 min=-1 max=48 class=cinp id=MTPPI data-cdc=%MTPP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>GPIO</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=MTPP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Status LED:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=LEDP step=1 min=-1 max=39 class=cinp id=LEDPI data-cdc=%LEDP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>GPIO</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=LEDP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Status LED On:</cfitm>
+<cfvl>
+<div class=crdg><select name=LEDH id=LEDHS data-cdc=%LEDH% value=%LEDH%>
+<option id=LEDH-0 value=0>Low</option>
+<option id=LEDH-1 value=1>High</option>
+</select>
+</div>
+</cfvl>
+<cfact><button type=button class=cbtn id=LEDH disabled>Update</button></cfact>
+</div>
+<p class=in30><strong>Note:</strong> GPIO changes require a <a href=#rebootDevice>reboot</a> before they take effect.</p>
+<hr class=confighr>
+<h2>Rotator Mechanical and Stepper Configuration</h2>
+<h3>Mechanical Configuration</h3>
+<div class=cfln>
+<cfitm>Motor Steps:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=MSTS step=1 min=0 class=cinp id=MSTSI data-cdc=%MSTS%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>Steps/Rotation</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=MSTS disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Micro Steps:</cfitm>
+<cfvl>
+<div class=crdg>
+<select name=MCST id=MCSTS data-cdc=%MCST%>
+<option id=MS-1 value=1>1 Micro Step/Step</option>
+<option id=MS-2 value=2>2 Micro Steps/Step</option>
+<option id=MS-4 value=4>4 Micro Steps/Step</option>
+<option id=MS-8 value=8>8 Micro Steps/Step</option>
+<option id=MS-16 value=16>16 Micro Steps/Step</option>
+<option id=MS-32 value=32>32 Micro Steps/Step</option>
+<option id=MS-64 value=64>64 Micro Steps/Step</option>
+<option id=MS-128 value=128>128 Micro Steps/Step</option>
+</select>
+</div>
+</cfvl>
+<cfact><button type=button class=cbtn id=MCST disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Motor Tooth Count:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=MGTC step=1 min=1 class=cinp id=MGTCI data-cdc=%MGTC%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>Teeth</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=MGTC disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Rotator Tooth Count:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=RGTC step=1 min=1 class=cinp id=RGTCI data-cdc=%RGTC%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>Teeth</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=RGTC disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Gear Ratio:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=RGR step=1.0 min=1.0 class=cinp id=RGRI data-cdc=%RGR% disabled></div>
+</cfvl>
+<cfcmt>
+<div class=crdg></div>
+</cfcmt>
+<cfact><button type=button class="cbtn hidden" id=RGR>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Rotator Mode:</cfitm>
+<cfvl>
+<div class=crdg>
+<select name=RTMD id=RTMDS data-cdc=%RTMD%>
+<option id="Normal Mode" value=0>Normal Mode</option>
+<option id="Calibration Mode" value=1>Calibration Mode</option>
+</select>
+</div>
+</cfvl>
+<cfact><button type=button class=cbtn id=RTMD>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Rotator Step Adjustment:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=SADJ step=1 min=0 class=cinp id=SADJI data-cdc=%SADJ%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>Steps</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=SADJ disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Total Rotator Steps:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=RSTR step=1 min=1 class=cinp id=RSTRI data-cdc=%RSTR% disabled></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>Steps/360&deg;</div>
+</cfcmt>
+<cfact><button type=button class="cbtn hidden" id=RSTR>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Backlash:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=BKLS step=1 class=cinp id=BKLSI data-cdc=%BKLS%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>Steps</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=BKLS disabled>Update</button></cfact>
+</div>
+<br>
+<h3>Stepper Driver Configuration</h3>
+<div class=cfln>
+<cfitm>Disable on Error:</cfitm>
+<cfvl>
+<div class=crdg>
+<select name=DROE id=DROES data-cdc=%DROE%>
+<option id="DROE No" value=0>No</option>
+<option id="DROE Yes" value=1>Yes</option>
+</select>
+</div>
+</cfvl>
+<cfact><button type=button class=cbtn id=DROE>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Driver Run Current:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=RCUR step=1 min=1 max=100 class=cinp id=RCURI data-cdc=%RCUR%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>&percnt;</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=RCUR disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Driver Hold Current:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=HCUR step=1 min=1 max=100 class=cinp id=HCURI data-cdc=%HCUR%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>&percnt;</div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=HCUR disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Motor Temperature:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=MTP class=cinp id=MTPI data-cdc=%MTP% disabled></div>
+</cfvl>
+<cfcmt>
+<div class=crdg>&deg;C</div>
+</cfcmt>
+<cfact><button type=button class="cbtn hidden" id=MTP>Update</button></cfact>
+</div>
+<hr class=confighr>
+<h2>TCP API Server Configuration</h2>
+<div class=cfln>
+<cfitm>TCP API Server Port:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=TCPP step=1 min=1 max=65535 class=cinp id=TCPPI data-cdc=%TCPP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg></div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=TCPP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>TCP API Server State:</cfitm>
+<cfvl>
+<div class=crdg>
+<select name=TCPS id=TCPSS data-cdc=%TCPS%>
+<option id=TCP-1 value=0>Off</option>
+<option id=TCP-2 value=1>On</option>
+</select>
+</div>
+</cfvl>
+<cfact><button type=button class=cbtn id=TCPS disabled>Update</button></cfact>
+</div>
+<hr class=confighr>
+<h2>ASCOM Alpaca Configuration</h2>
+<div class=cfln>
+<cfitm>Alpaca Discovery UDP Port:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=ALPU step=1 min=1 max=65535 class=cinp id=ALPUI data-cdc=%ALPU%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg></div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=ALPU disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Alpaca Server TCP Port:</cfitm>
+<cfvl>
+<div class=crdg><input type=number name=ALPP step=1 min=1 max=65535 class=cinp id=ALPPI data-cdc=%ALPP%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg></div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=ALPP disabled>Update</button></cfact>
+</div>
+<div class=cfln>
+<cfitm>Alpaca Server State:</cfitm>
+<cfvl>
+<div class=crdg>
+<select name=ALPS id=ALPSS data-cdc=%ALPS%>
+<option id=ALP-1 value=0>Off</option>
+<option id=ALP-2 value=1>On</option>
+</select>
+</div>
+</cfvl>
+<cfact><button type=button class=cbtn id=ALPS disabled>Update</button></cfact>
+</div>
+<hr class=confighr>
+<h2>Firmware Update</h2>
+<h3>Update Progress</h3>
+<p id=status class=in30>No active update.</p>
+<p id=loaded_n_total class=in30><span id=filename></span><span id=filesize></span></p>
+<p id=otaerror class="in30 errorText" display=hidden></p>
+<h3>Web OTA Update</h3>
+<div class="cfln hidden">
+<cfitm>Web OTA URL:</cfitm>
+<cfvl>
+<div class=crdg><input name=UURL class=cinp id=UURLI data-cdc=%UURL%></div>
+</cfvl>
+<cfcmt>
+<div class=crdg></div>
+</cfcmt>
+<cfact><button type=button class=cbtn id=UURL disabled>Update</button></cfact>
+</div>
+<div id=fwUpdateAvailable display=none class="in30 dwn10">Release %FWUP% available. Your password is required.
+<input type=password name=HTTPOTA id=HTTPOTAPWD placeholder="Enter Password">
+<input type=button name=HTTPUPDATE id=iupdate value=Update onclick=httpOTAUpload() disabled>
+</div>
+<div id=fwUpdateNotAvailable class="in30 dwn10" display=block>No update available. Currently at latest version.</div>
+<p class=in30 id=readfota>Please read the Web OTA Update&nbsp;<a href=https://hcomet.github.io/CheapoCAA/CheapoDCWebUpdate.html target=_blank>FAQ</a>.</p>
+<h3>Manual OTA Update</h3>
+<form id=uploadOTAFileForm method=POST action=/upload class="in30 dwn10" enctype=multipart/form-data>
+<input type=file name=file1 id=file1 value="Choose FW"><input type=button name=upload id=iupload value=Update title="Upload File" onclick=fileOTAUpload() disabled>
+</form>
+<hr class=confighr>
+<h2 id=rebootDevice>Reboot Device</h2>
+<p class=in30>Uptime: %UPT% (HHH:MM:SS:MSec)</p>
+<button type=button class=reboot onclick=rebootDevice()>Reboot</button>
+</main>
+<footer>
+<hr class=footerThr>
+<button type=button class=bfooter onclick='document.location="../control"'>Rotator Controls</button>
+<button type=button class=bfooterDisabled disabled>Rotator Configuration</button>
+<button type=button class=bfooter onclick='document.location="../listFiles"'>File Management</button>
+<hr class=footerBhr>
+<div class=attribution>Cheapo Camera Angle Adjuster - &copy; 2026 - Release: %FW%
+<br>(Heap: %HP%, File space: %LFS%)</div>
+</footer>
+</div>
+<script src=configJS.js.gz></script>
+<script src=cheapoJS.js.gz></script>
+<script>window.onload=function(){httpOTAAvailability("%FWUP%"),loadWifi()},document.getElementById("file1").addEventListener("change",(function(){document.getElementById("iupload").disabled=!1})),document.getElementById("oldpassword").addEventListener("input",(function(){checkPasswordUpdate()})),document.getElementById("newpassword").addEventListener("input",(function(){checkPasswordUpdate()})),document.getElementById("confpassword").addEventListener("input",(function(){checkPasswordUpdate()})),document.getElementById("HTTPOTAPWD").addEventListener("input",(function(){document.getElementById("iupdate").disabled=!1})),document.getElementById("wifiName").addEventListener("change",(function(){wifiSelectChange()})),document.getElementById("wifiSSID").addEventListener("input",(function(){document.getElementById("wifiButton").disabled=!1})),document.getElementById("wifiPassword").addEventListener("input",(function(){document.getElementById("wifiButton").disabled=!1})),document.getElementById("hostname").addEventListener("input",(function(){document.getElementById("hnButton").disabled=!1}))</script>
 </body>
-
 </html>

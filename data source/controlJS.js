@@ -56,7 +56,7 @@ function updateHAndWPointers() {
         var absolutePosition = +removeUnits(document.getElementById("RABPI").dataset.cdc);
         var homePointerDegrees = 0 - removeUnits(document.getElementById("RABOH").dataset.cdc);
         var wrapPointerDegrees = 0.0;
-        var activeZoneDegrees = +removeUnits(document.getElementById("RACZH").dataset.cdc);
+        var activeZoneDegrees = +removeUnits(document.getElementById("RACZI").dataset.cdc);
         var wrapZonePathElement = document.getElementById("wrapZone");
 
         if (homePointerDegrees < 0) {

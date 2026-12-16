@@ -4,7 +4,7 @@
 <head>
     <title>CheapoCAA Rotator Configuration</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="stylesheet" href="./cheapoStyle.css" />
+    <link rel="stylesheet" href="./cheapoStyle.css.gz" />
 </head>
 
 <body>
@@ -13,7 +13,7 @@
         <header>
             <div class="headerGrid">
                 <hIcon class="logo"><img src="/cheapo.png" alt="CheapoCAA"
-                        onclick="window.location.href='https://github.com/hcomet/CheapoCAA'" />
+                        onclick='window.open("https://github.com/hcomet/CheapoCAA", "_blank")' />
                 </hIcon>
                 <hTitle class="title">Rotator Configuration</hTitle>
                 <logoutIcon onclick="logoutCDC()"><img src="/logout.png" alt="Logout" /></logoutIcon>
@@ -455,7 +455,7 @@
                     id="filesize"></span></p>
             <p id="otaerror" class="in30 errorText" display="hidden"></p>
             <h3>Web OTA Update</h3>
-            <div class="cfln">
+            <div class="cfln hidden">
                 <cfitm>Web OTA URL:</cfitm>
                 <cfvl>
                     <div class="crdg"><input type="text" name="UURL" class="cinp" id="UURLI" data-cdc="%UURL%" /></div>

@@ -10,7 +10,7 @@ CheapoCAA capabilities:
 * Provides a step size around 0.01&deg; of rotation with an achievable accuracy of 0.1&deg;.
 * Thickness of 12.5 mm in the optical train.
 * Weighs approximately 650 g.
-* Supports homing, reverse, position sync, wire wrap prevention, shortest path movement.
+* Supports homing, reverse, position sync, wire-wrap prevention, shortest path movement.
 * No coding or Arduino IDE experience necessary with both [WebFlash](https://hcomet.github.io/CheapoCAA/CheapoCAAFlash.html) and [HTTP OTA Update](https://hcomet.github.io/CheapoCAA/CheapoCAAWebUpdate.html) support.
 * Comprehensive [Web UI](#web-ui) for runtime configuration and control.
 * Extensive [API](#cheapocaa-api) for integration with 3rd party products.
@@ -29,7 +29,7 @@ The CheapoCAA uses the following components:
 * Assorted 6mm GT2 pulleys and a belt, < $US10.
 * 3D printed components and screws to assemble the rotator, < US$10.
 
-Read the [build document](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for detailed information on the hardware components required to complete the project.
+Read the [build document](https://hcomet.github.io/CheapoCAA/CheapoCAABuild.html) for detailed information on the hardware components required to complete the project. The [User Guide](https://hcomet.github.io/CheapoCAA/CheapoCAAUserGuide.html) provides information on setting up and using the CheapoCAA.
 
 ## Web UI
 
@@ -45,7 +45,7 @@ The Rotator Control page provides access to the CheapoCAA positioning, movement,
 
 #### Rotator Position Display
 
-At the top of the page is a widget that displays the current rotator position, home position and wire wrap position while providing access to the emergency stop and homing buttons. The [CheapoCAA Rotator Movement](https://hcomet.github.io/CheapoCAA/CheapoCAAMovement.html) document provides details on the CheapoCAA positioning and homing controls.
+At the top of the page is a widget that displays the current rotator position, home position and wire-wrap position while providing access to the emergency stop and homing buttons. The [CheapoCAA Rotator Movement](https://hcomet.github.io/CheapoCAA/CheapoCAAMovement.html) document provides details on the CheapoCAA positioning and homing controls.
 
 #### Rotator Positioning
 
@@ -64,7 +64,7 @@ At the top of the page is a widget that displays the current rotator position, h
 
 #### Rotator Movement
 
-* **Rotator Direction:** Select between *Normal* (CCW) and *Reverse* (CW) directions. When changing from one direction to the other, the current position will be maintained but all mechanical positions calculated relative to *Home* (0&deg;) will be recalculated. This includes the absolute position, raw steps, and wire wrap position. The homing direction will be reversed to maintain the direction to the homing micro switch.
+* **Rotator Direction:** Select between *Normal* (CCW) and *Reverse* (CW) directions. When changing from one direction to the other, the current position will be maintained but all mechanical positions calculated relative to *Home* (0&deg;) will be recalculated. This includes the absolute position, raw steps, and wire-wrap position. The homing direction will be reversed to maintain the direction to the homing micro switch.
 * **Rotator Speed:** Select from 5&deg;/sec, 7.5&deg;/sec, and 10&deg;/sec.
 * **Rotator Acceleration:** Select from:
   * *Slow*: Reaches full speed in 4 seconds.
@@ -82,15 +82,17 @@ At the top of the page is a widget that displays the current rotator position, h
   * *Same as Rotator*: Homing will move in the same direction as the rotator rotates (forward).
   * *Opposite to Rotator*: Homing with move in the opposite direction as the rotator rotates (reverse).
 * **Home Offset:** The offset in steps used for *Home to Offset*.
-* **Home on Power-up:** Select *Yes* to automatically perform a homing operation when the CheapoCAA is powered on (power cycle required not just a reboot). **NOT** generally recommended since homing ignores wire wrap settings. Default is *No*.
+* **Home on Power-up:** Select *Yes* to automatically perform a homing operation when the CheapoCAA is powered on (power cycle required not just a reboot). **NOT** generally recommended since homing ignores wire-wrap settings. Default is *No*.
 
 #### Wire Wrap Control
 
-* **Wrap from Home:** Sets the distance from Home (0&deg;) where rotation should stop to prevent wire wrap. May be a value from 0&deg; to 360&deg; but is also restricted based on the *Active Zone* setting. Home (0&deg;) cannot be in a wrap protected zone.
-* **Active Zone:** A Zone centered opposite the *Wrap from Home* position that indicates rotator positions accessible without causing wire wrap. Value may be from 180&deg; to 450&deg;.
-  * Value < 360&deg;: Create a protected zone around the *Wrap from Home* position. The protected zone is (360&deg; - *Active Zone*)/2 degrees on either side of the *Wrap from Home* position. The rotator will not rotate to an *Absolute Position* within the protected zone.
-  * Value = 360&deg;: All positions around the rotator are accessible but the rotator will not cross the *Wrap from Home* position.
-  * Value > 360&deg;: Creates an overlap zone on either side of the *Wrap from Home* position equal to (*Active Zone* - 360&deg;)/2. All positions on the rotator are accessible; the rotator may enter and access positions within the overlap zone but must exit the overlap zone from the entry side to rotate around to positions beyond the overlap zone.
+* **Wrap Position:** Sets the position, relative to Home (0&deg;), for the wire-wrap position. May be a value from 0&deg; to 360&deg; but is also restricted based on the *Active Zone* setting.
+* **Active Zone:** A zone centered opposite the *Wrap Position* that indicates rotator active positions which are accessible without causing wire wrap. Value may be from 180&deg; to 450&deg;.
+  * Value < 360&deg;: Creates a wire-wrap exclusion zone around the *Wrap Position*. The exclusion zone is (360&deg; - *Active Zone*)/2 degrees on either side of the *Wrap Position*. The rotator will not rotate to an *Absolute Position* within the exclusion zone.
+  * Value = 360&deg;: All positions around the rotator are accessible but the rotator will not cross the *Wrap Position*.
+  * Value > 360&deg;: Creates a wire-wrap inclusion zone on either side of the *Wrap Position* equal to (*Active Zone* - 360&deg;)/2. All positions on the rotator are accessible. The rotator may cross the *Wrap Position* and access positions within the inclusion zone but must exit the inclusion zone from the entry side when rotating to a positions beyond the inclusion zone.
+
+  **Note:** An exclusion zone cannot overlap the Home position. The Home position must be reachable in regular rotator movements. If a change to the *Wrap Position* causes a conflict then the change will be ignored. Similarly, if a change to the *Active Zone* causes a conflict then the change will be ignored.
 
 ### CheapoCAA Rotator Configuration
 
