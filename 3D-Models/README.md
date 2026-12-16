@@ -53,7 +53,7 @@ print.
 |Bearing Pry Bar|[Bearing-pry-bar.3mf](./Bearing-pry-bar.3mf)|
 
 The *CheapoCAA-V1.step* file includes all 3D-printable components used in the
-CheapoCAA rotator. 
+CheapoCAA rotator.  View the model on [ONLINE 3D VIEWER](https://3dviewer.net/#model=https://raw.githubusercontent.com/hcomet/CheapoCAA/refs/heads/main/3D-Models/CheapoCAA-V1.step).
 
 Two 3D-printable helper parts are provided. The Nut Inset Helper can
 be used to help insert the 45&deg; angled M3 nut into the Nema 17 motor mount. The Bearing Pry Bar can be used to help separate the Main Rotator Pulley and Upper Housing once they've been snapped together. 
