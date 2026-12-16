@@ -324,11 +324,13 @@ success has HTTP status code of 200.
 
 See the Configuration Files section in [Building and Installing CheapoCAA](./CheapoCAA/README.md#configuration-files).
 
+## [ASCOM Alpaca](https://ASCOM-standards.org/About/Overview.htm)
+
+ASCOM Alpaca support is built into the CheapoCAA firmware with support for moth the common and rotator specific API methods.
+
 ## [INDI Driver](https://www.indilib.org/)
 
-An INDI driver is now available in the master branch as of INDI release 2.0.7, April 1, 2024. Details should become available on the [INDI website devices list](https://www.indilib.org/) as well as the [StellarMate website devices list](https://www.stellarmate.com/devices.html).
-
-Driver version 1.0 supports the latest versions of the CheapoCAA firmware adding support for the four Additional Controller Outputs. Up to date driver documentation is maintained [here](https://hcomet.github.io/CheapoCAA/indi/CheapoCAA.html).
+An INDI driver is under development. Target for release in early 2027.
 
 # Third Party Acknowledgements
 

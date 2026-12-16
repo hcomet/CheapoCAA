@@ -32,7 +32,7 @@ If you prefer to build the firmware yourself using the Arduino IDE please contin
    * [TMC2209 by Peter Polidoro](https://github.com/janelia-arduino/TMC2209)  
      Version: 10.1.1
    * [DallasTemperature by Miles Burton](https://github.com/milesburton/Arduino-Temperature-Control-Library)  
-     Version: 4.0.6
+     Version: 4.1.0
    * [OneWire](http://www.pjrc.com/teensy/td_libs_OneWire.html)  
      Version: 2.3.8
    * [ESP32CertBundle by Tanaka Masayuki](https://github.com/tanakamasayuki/ESP32CertBundle)  

@@ -1,19 +1,21 @@
 # CheapoCAA 3D Model Files
 
-All CheapoCAA components may be printed in PLA except for the NEMA 17 motor mount and the Temperature Sensor (DS18B20) Bracket. Both of these components are in contact with the stepper motor and need to printed in a
-heat resistant material such as PETG or ABS.
+All CheapoCAA components may be printed in PLA except for the NEMA 17 Motor Mount and the Temperature Sensor (DS18B20) Bracket. Both of these components are in contact with the stepper motor and need to printed in a
+heat-resistant material such as PETG or ABS.
 
 The Motor Cover and the Inspection Cover are multipart objects to support 
 multicolor printing. When imported into your slicer you may see an import request:
 
-    `The object from file Motor-Cover-Branded-V8.3mf is too small, and may be in meters or inches.
-    Do you want to scale to millimeters?`
+```text
+    The object from file Motor-Cover-Branded-V8.3mf is too small, and may be in meters or inches.
+    Do you want to scale to millimeters?
+```
 
 Answer *No*.
 
-The import process may create multiple objects instead of one object with multiple parts. If this occurs you will need to **Assemble** the parts into a 
-single object if you wish to do a multicolor print. If you do not want to do
-a multicolor print then delete the CheapoCAA branding parts.
+The import process may create multiple objects instead of one object with multiple parts. If this occurs and you wish to do a multicolor print you will 
+need to **Assemble** the parts into a single object. If you do not want to do
+a multicolor print then delete the CheapoCAA branding objects.
 
 All components were printed with 0.20 mm layers, 0.4 mm nozzle,
  4 walls, 5 top/bottom shells and 35% Gyroid infill. All components should import into the slicer in the correct orientation for printing.
@@ -25,9 +27,10 @@ The Motor Cover may require supports for the vents and the holes for the
 barrel jack, rocker switch and USB jack. Tree supports worked well for me.
 
 The Main Rotator Pulley is the hardest to achieve a good print result. It needs to be printed with the bearing surface up to get the best finish for supporting
-the PTFE tubing used as a bearing. The bottom side requires normal supports but
+the PTFE tubing used as a bearing. In this orientation the bottom side requires support
 over most of the surface. The Main Rotator Pulley is also a multipart component
-with a small disc that can be printed in another color to help identify where the limit switch trigger is on the pulley.
+with a small disc that can be printed in another color to help identify where the limit switch trigger is on the pulley. It may be removed for a single color
+print.
 
 
 |Component|Printer File|
